@@ -322,7 +322,7 @@ export function AppHeader({
                 <Link to="/help" className={rowCls(pathname.startsWith("/help"))}>
                   <RowCell icon={ICON.bulb} title="Help & FAQs" desc="Answers to common questions" />
                 </Link>
-                <Link to="/settings" className={rowCls(pathname.startsWith("/settings"))}>
+                <Link to="/settings" search={{ registrationSearch: "", registrationPage: 0, registrationFilter: "all" }} className={rowCls(pathname.startsWith("/settings"))}>
                   <RowCell icon={ICON.user} title="Settings" desc="Dark mode, fingerprint, default class" />
                 </Link>
                 <button type="button" onClick={() => { void shareApp(); }} className={`${rowCls(false)} w-full text-left`}>

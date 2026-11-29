@@ -129,6 +129,41 @@ export function getTimetable(school: School, classId: ClassId): Timetable {
 }
 
 const toMin = (t: string) => { const [h, m] = t.split(":").map(Number); return (h ?? 0) * 60 + (m ?? 0); };
+
+/** Change one exact start/end time and carry the adjustment through the rest of the day. */
+export function cascadePeriodTime(tt: Timetable, index: number, key: "start" | "end", value: string): Timetable | null {
+  const original = tt.periods[index];
+  if (!original || !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) return null;
+  const oldStart = toMin(original.start);
+  const oldEnd = toMin(original.end);
+  const start = key === "start" ? toMin(value) : oldStart;
+  const end = key === "end" ? toMin(value) : toMin(value) + (oldEnd - oldStart);
+  const previous = tt.periods[index - 1];
+  if (end <= start || end > 24 * 60 || (previous && start < toMin(previous.end))) return null;
+  const shift = end - oldEnd;
+  const periods = tt.periods.map((period, i) => {
+    if (i < index) return { ...period };
+    if (i === index) return { ...period, start: hhmm(start), end: hhmm(end) };
+    const movedStart = toMin(period.start) + shift;
+    const movedEnd = toMin(period.end) + shift;
+    return { ...period, start: hhmm(movedStart), end: hhmm(movedEnd) };
+  });
+  return validTimetableTimes({ ...tt, periods }) ? { ...tt, periods } : null;
+}
+
+export function validTimetableTimes(tt: Timetable): boolean {
+  let previousEnd = -1;
+  for (const period of tt.periods) {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(period.start) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(period.end)) return false;
+    const start = toMin(period.start), end = toMin(period.end);
+    if (start < previousEnd || end <= start) return false;
+    previousEnd = end;
+  }
+  return tt.periods.length > 0;
+}
+
+export const periodMinutes = (period: Period): number => Math.max(0, toMin(period.end) - toMin(period.start));
+
 export const fmt12 = (t: string) => { const m = toMin(t); const h = Math.floor(m / 60); return `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`; };
 
 export type LessonAlert = { classId: ClassId; className: string; subject: string; start: string; minutes: number };

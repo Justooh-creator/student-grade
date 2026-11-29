@@ -225,6 +225,13 @@
       "when": 1795824354694,
       "tag": "0031_staff_tools_registration_and_duty_weeks",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1795918678072,
+      "tag": "0032_registration_push_insights_and_announcement_doorbells",
+      "breakpoints": true
     }
   ]
 }

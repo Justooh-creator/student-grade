@@ -28,6 +28,15 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-brand-green: #1d5c41;
+  --color-welcome: var(--welcome);
+  --color-feature-blue: var(--feature-blue);
+  --color-feature-green: var(--feature-green);
+  --color-feature-peach: var(--feature-peach);
+  --color-feature-violet: var(--feature-violet);
+  --color-feature-foreground: var(--feature-foreground);
+  --color-ghana-red: var(--ghana-red);
+  --color-ghana-gold: var(--ghana-gold);
+  --color-ghana-green: var(--ghana-green);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -72,6 +81,15 @@
   --certificate-gold-shine: #fff1b6;
   --certificate-ribbon: #123f91;
   --certificate-ribbon-shadow: #0a2558;
+  --welcome: oklch(0.965 0.035 85);
+  --feature-blue: oklch(0.91 0.055 235);
+  --feature-green: oklch(0.92 0.055 155);
+  --feature-peach: oklch(0.93 0.05 60);
+  --feature-violet: oklch(0.92 0.045 300);
+  --feature-foreground: oklch(0.3 0.035 255);
+  --ghana-red: oklch(0.55 0.2 27);
+  --ghana-gold: oklch(0.82 0.16 88);
+  --ghana-green: oklch(0.48 0.12 155);
 }
 
 .dark {

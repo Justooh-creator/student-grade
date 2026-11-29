@@ -24,16 +24,36 @@ export function AnnouncementBanner() {
     setLoadedFor(null);
     if (!user) return;
     let alive = true;
+    let request = 0;
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined;
     const load = async () => {
+      const current = ++request;
+      setRows([]);
+      setLoadedFor(null);
       const { data, error } = await supabase.rpc("list_my_announcements");
-      if (alive && !error) { setRows(data ?? []); setLoadedFor(user.id); }
+      if (alive && current === request && !error) { setRows(data ?? []); setLoadedFor(user.id); }
+    };
+    const scheduleLoad = () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => void load(), 250);
     };
     const visible = () => { if (document.visibilityState === "visible") void load(); };
+    const topic = `announcements:${user.id}`;
+    const channel = supabase.channel(topic, { config: { private: true } })
+      .on("broadcast", { event: "announcement_changed" }, scheduleLoad)
+      .subscribe((status) => { if (status === "SUBSCRIBED") void load(); });
     void load();
     window.addEventListener(CHANGE, load);
     window.addEventListener("online", load);
     document.addEventListener("visibilitychange", visible);
-    return () => { alive = false; window.removeEventListener(CHANGE, load); window.removeEventListener("online", load); document.removeEventListener("visibilitychange", visible); };
+    return () => {
+      alive = false;
+      if (refreshTimer) clearTimeout(refreshTimer);
+      void supabase.removeChannel(channel);
+      window.removeEventListener(CHANGE, load);
+      window.removeEventListener("online", load);
+      document.removeEventListener("visibilitychange", visible);
+    };
   }, [user?.id]);
 
   const dismiss = async (row: Announcement) => {

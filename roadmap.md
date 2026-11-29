@@ -52,6 +52,13 @@
 - [ ] Batch 2: head-only bin clearing, 15-day display countdown, collapsed developer bin/permanent clearing, targeted developer announcements.
 - [ ] Verify both batches with tests and signed-in preview/print flows.
 
+## November 29 build
+- [x] Redesign the public sign-up page with Ghanaian hero artwork, colourful feature cards and refined form styling.
+- [x] Prevent deactivated broadcast flashes and refresh active announcements live without exposing school records.
+- [x] Support unequal timetable periods, cascading time edits and school-specific closing times with regression tests.
+- [x] Add developer registration notification badges, totals and a no-school filter without lengthening Settings.
+- [x] Run regression tests and verify the main desktop/mobile flows.
+
 ## Current staff and developer bundle
 - [ ] Header subtitle, EduReport share icon and centered Settings credits.
 - [ ] Headteacher-only School Cloud backup controls; preserve teacher uploads.

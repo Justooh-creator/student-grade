@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, LoaderCircle, LogOut } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Cloud, Eye, EyeOff, FileCheck2, LoaderCircle, LockKeyhole, LogOut, Mail, ClipboardCheck, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/lib/auth";
 import { accountHome, signupNextStep } from "@/lib/accountAccess";
@@ -10,6 +10,7 @@ import { signOutWithFingerprint } from "@/lib/biometric";
 import { FeatureShowcase } from "@/components/FeatureShowcase";
 import { ShareAppButtons } from "@/components/ShareAppButtons";
 import { LandingFaq } from "@/components/LandingFaq";
+import ghanaianLearners from "@/assets/ghanaian-learners.webp";
 
 export function AuthPage() {
   const { user, ready } = useUser();
@@ -108,7 +109,7 @@ export function AuthPage() {
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/reset-password` });
       showMessage(error ? error.message : "Check your email for a link to set a new password.", Boolean(error));
-    } catch { showMessage("Could not send the email. Please try again.", true); }
+    } catch { showMessage("Could not connect. Please try again.", true); }
     finally { setBusy(false); }
   }
 
@@ -130,56 +131,71 @@ export function AuthPage() {
     } finally { setBusy(false); }
   }
 
-  const input = "mt-1.5 h-12 w-full rounded-md border border-input bg-card px-3 text-base outline-none focus:border-primary focus:ring-2 focus:ring-primary/20";
+  const input = "h-12 w-full rounded-xl border border-input bg-background pl-11 pr-3 text-base outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-primary px-6 py-5 text-primary-foreground">
+      <header className="border-b border-primary-foreground/15 bg-primary px-5 py-4 text-primary-foreground">
         <div className="mx-auto flex max-w-5xl items-center gap-3">
-          <img src="/icon-192.png" alt="EduReport logo" className="h-14 w-14 rounded-md object-contain" />
-          <div className="min-w-0"><p className="font-display text-2xl font-black tracking-tight sm:text-3xl">EduReport Ghana</p><p className="text-sm font-medium text-primary-foreground/90">Manage Students. Simplify Assessments. Create Reports with Ease.</p></div>
+          <img src="/icon-192.png" alt="EduReport logo" className="h-12 w-12 rounded-xl object-contain" />
+          <div className="min-w-0"><p className="font-display text-xl font-black tracking-tight sm:text-2xl">EduReport Ghana</p><p className="text-xs font-medium text-primary-foreground/90 sm:text-sm">Manage Students. Simplify Assessments. Create Reports with Ease.</p></div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-md px-5 py-10 sm:py-14">
-        {!user && <p className="font-display text-3xl font-black tracking-tight text-primary sm:text-4xl">EduReport Ghana</p>}
-        <h1 className="mt-1 font-display text-2xl font-bold text-foreground">{user ? "Your account" : mode === "up" ? "Create Free Account" : "Welcome back"}</h1>
-        {!user && <p className="mt-3 text-base text-muted-foreground">{mode === "up" ? "Official GES terminal report cards and SBA for KG 1 to Basic 9." : "Sign in to access your school records, SBA, and report cards."}</p>}
-        {!user && <FeatureBadges />}
-        {!user && pendingEmail ? (
-          <div className="mt-7 rounded-lg border border-primary/30 bg-primary/5 p-5 text-center" role="status">
-            <p className="text-5xl" aria-hidden>✉️</p>
-            <h2 className="mt-3 font-display text-xl font-bold">Check your inbox to verify your email</h2>
-            <p className="mt-2 text-sm text-muted-foreground">We sent a verification link to <strong className="break-all text-foreground">{pendingEmail}</strong>.</p>
-            <ol className="mt-4 space-y-1 text-left text-sm">
-              <li>1. Open your email (check Spam or Promotions too).</li>
-              <li>2. Tap the link from EduReport to verify.</li>
-              <li>3. Come back here and sign in.</li>
-            </ol>
-            <Button variant="outline" className="mt-5 h-12 w-full" disabled={busy} onClick={() => resend(pendingEmail)}>Resend verification link</Button>
-            <Button className="mt-3 h-12 w-full" onClick={() => { setPendingEmail(""); setMode("in"); showMessage(""); }}>Back to Sign in<ArrowRight /></Button>
-          </div>
-        ) : !ready || entering ? <p className="mt-8 flex items-center gap-2 text-muted-foreground" role="status"><LoaderCircle className="h-5 w-5 animate-spin motion-reduce:animate-none" />{entering ? "Opening EduReport…" : "Checking your account…"}</p> : user ? (
-          <div className="mt-7 space-y-4">
-            <p className="break-all text-sm text-muted-foreground">Signed in as <strong className="text-foreground">{user.email}</strong></p>
-            <Button className="h-12 w-full" onClick={openApp} disabled={busy}>Continue to EduReport<ArrowRight /></Button>
-            <Button variant="outline" className="h-12 w-full" onClick={signOut} disabled={busy}><LogOut />Sign out</Button>
-          </div>
-        ) : (
-          <div className="mt-7">
-            <form onSubmit={submit} className="space-y-4">
-              {mode === "up" && <label className="block text-sm font-semibold">👤 Your name<input required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={input} /></label>}
-              <label className="block text-sm font-semibold">📧 Email<input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={input} /></label>
-              <label className="relative block text-sm font-semibold">🔒 Password<button type="button" onClick={() => setShowPw(!showPw)} aria-label={showPw ? "Hide password" : "Show password"} className="absolute bottom-2 right-3 text-xl">{showPw ? "🙈" : "👁️"}</button><input required type={showPw ? "text" : "password"} minLength={6} autoComplete={mode === "up" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} className={input} /></label>
-              <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-primary" />Remember me</label>
-              <Button disabled={busy} className="h-12 w-full">{busy ? <><LoaderCircle className="animate-spin motion-reduce:animate-none" />Please wait…</> : <>{mode === "up" ? "Create Free Account" : "Sign in"}<ArrowRight /></>}</Button>
-            </form>
-            <Button variant="link" className="mt-3 h-auto w-full whitespace-normal py-2 text-center" disabled={busy} onClick={() => { setMode(mode === "in" ? "up" : "in"); showMessage(""); }}>{mode === "up" ? "Already have an account? Sign in" : "New to EduReport? Sign up"}</Button>
-            {mode === "in" && <Button variant="link" className="h-auto w-full py-2 text-muted-foreground" disabled={busy} onClick={forgotPassword}>Forgot password?</Button>}
-          </div>
+      <main className="mx-auto w-full max-w-lg px-4 py-6 sm:px-5 sm:py-9">
+        {!user && (
+          <section className="relative overflow-hidden rounded-3xl border border-accent/25 bg-welcome shadow-sm" aria-labelledby="welcome-title">
+            <div className="grid h-2 grid-cols-3" aria-hidden="true"><span className="bg-ghana-red" /><span className="bg-ghana-gold" /><span className="bg-ghana-green" /></div>
+            <div className="relative z-10 px-5 pt-5 text-center">
+              <p className="text-sm font-bold text-muted-foreground">Welcome to</p>
+              <h1 id="welcome-title" className="font-display text-3xl font-black tracking-tight text-primary sm:text-4xl">EduReport <span className="text-accent">Ghana</span></h1>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">School records, assessments and beautiful reports — made simple for Ghanaian teachers.</p>
+            </div>
+            <img src={ghanaianLearners} width={1024} height={768} alt="Two smiling Ghanaian school learners giving a thumbs-up" className="mx-auto -mb-1 mt-1 h-44 w-auto max-w-full object-contain object-bottom sm:h-52" />
+          </section>
         )}
-        {msg && <p role={errorMessage ? "alert" : "status"} className={`mt-4 text-sm ${errorMessage ? "text-destructive" : "text-primary"}`}>{msg}</p>}
-        {unverified && !pendingEmail && <Button variant="outline" className="mt-3 h-11 w-full" disabled={busy} onClick={() => resend(email.trim())}>Resend verification link</Button>}
-        {!user && <p className="mt-6 border-t border-border pt-5 text-center text-sm text-muted-foreground">No payment required to start.<br />An active license or gift code is required to print or save report PDFs.</p>}
+        {!user && <FeatureBadges />}
+        <div className="mt-6 text-center">
+          <div className="flex items-center gap-3" aria-hidden="true"><span className="h-px flex-1 bg-accent/50" /><span className="size-2 rotate-45 bg-accent" /><span className="h-px flex-1 bg-accent/50" /></div>
+          <h2 className="mt-3 font-display text-2xl font-black text-foreground">{user ? "Your account" : mode === "up" ? "Create Free Account" : "Welcome back"}</h2>
+          {!user && <p className="mt-1 text-sm text-muted-foreground">{mode === "up" ? "Start managing your class in a few simple steps." : "Sign in to continue to your school records."}</p>}
+        </div>
+        <section className="mt-5 rounded-2xl border border-border bg-card p-5 shadow-lg shadow-primary/5 sm:p-6">
+          {!user && pendingEmail ? (
+            <div className="text-center" role="status">
+              <p className="text-5xl" aria-hidden>✉️</p>
+              <h3 className="mt-3 font-display text-xl font-bold">Check your inbox to verify your email</h3>
+              <p className="mt-2 text-sm text-muted-foreground">We sent a verification link to <strong className="break-all text-foreground">{pendingEmail}</strong>.</p>
+              <ol className="mt-4 space-y-1 text-left text-sm">
+                <li>1. Open your email (check Spam or Promotions too).</li>
+                <li>2. Tap the link from EduReport to verify.</li>
+                <li>3. Come back here and sign in.</li>
+              </ol>
+              <Button variant="outline" className="mt-5 h-12 w-full" disabled={busy} onClick={() => resend(pendingEmail)}>Resend verification link</Button>
+              <Button className="mt-3 h-12 w-full" onClick={() => { setPendingEmail(""); setMode("in"); showMessage(""); }}>Back to Sign in<ArrowRight /></Button>
+            </div>
+          ) : !ready || entering ? <p className="flex items-center justify-center gap-2 py-5 text-muted-foreground" role="status"><LoaderCircle className="h-5 w-5 animate-spin motion-reduce:animate-none" />{entering ? "Opening EduReport…" : "Checking your account…"}</p> : user ? (
+            <div className="space-y-4">
+              <p className="break-all text-sm text-muted-foreground">Signed in as <strong className="text-foreground">{user.email}</strong></p>
+              <Button className="h-12 w-full" onClick={openApp} disabled={busy}>Continue to EduReport<ArrowRight /></Button>
+              <Button variant="outline" className="h-12 w-full" onClick={signOut} disabled={busy}><LogOut />Sign out</Button>
+            </div>
+          ) : (
+            <div>
+              <form onSubmit={submit} className="space-y-4">
+                {mode === "up" && <label className="block text-sm font-bold">Your name<span className="relative mt-1.5 block"><UserRound className="pointer-events-none absolute left-3.5 top-3.5 size-5 text-primary" aria-hidden="true" /><input required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={input} placeholder="Enter your full name" /></span></label>}
+                <label className="block text-sm font-bold">Email address<span className="relative mt-1.5 block"><Mail className="pointer-events-none absolute left-3.5 top-3.5 size-5 text-primary" aria-hidden="true" /><input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={input} placeholder="you@example.com" /></span></label>
+                <label className="block text-sm font-bold">Password<span className="relative mt-1.5 block"><LockKeyhole className="pointer-events-none absolute left-3.5 top-3.5 size-5 text-primary" aria-hidden="true" /><input required type={showPw ? "text" : "password"} minLength={6} autoComplete={mode === "up" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} className={`${input} pr-12`} placeholder="At least 6 characters" /><button type="button" onClick={() => setShowPw(!showPw)} aria-label={showPw ? "Hide password" : "Show password"} className="absolute bottom-0 right-0 flex h-12 w-12 items-center justify-center text-muted-foreground">{showPw ? <EyeOff className="size-5" /> : <Eye className="size-5" />}</button></span></label>
+                <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-primary" />Remember my email</label>
+                <Button disabled={busy} className="h-12 w-full rounded-xl text-base font-bold shadow-md shadow-primary/20">{busy ? <><LoaderCircle className="animate-spin motion-reduce:animate-none" />Please wait…</> : <>{mode === "up" ? "Create Free Account" : "Sign in"}<ArrowRight /></>}</Button>
+              </form>
+              <Button variant="link" className="mt-3 h-auto w-full whitespace-normal py-2 text-center" disabled={busy} onClick={() => { setMode(mode === "in" ? "up" : "in"); showMessage(""); }}>{mode === "up" ? "Already have an account? Sign in" : "New to EduReport? Sign up"}</Button>
+              {mode === "in" && <Button variant="link" className="h-auto w-full py-2 text-muted-foreground" disabled={busy} onClick={forgotPassword}>Forgot password?</Button>}
+            </div>
+          )}
+          {msg && <p role={errorMessage ? "alert" : "status"} className={`mt-4 text-sm ${errorMessage ? "text-destructive" : "text-primary"}`}>{msg}</p>}
+          {unverified && !pendingEmail && <Button variant="outline" className="mt-3 h-11 w-full" disabled={busy} onClick={() => resend(email.trim())}>Resend verification link</Button>}
+        </section>
+        {!user && <p className="mt-5 text-center text-sm text-muted-foreground"><strong className="text-foreground">No payment required to start.</strong><br />An active license or gift code is required to print or save report PDFs.</p>}
       </main>
       {!user && (
         <div className="space-y-12 border-t border-border bg-muted/40 py-10">
@@ -202,27 +218,27 @@ export function AuthPage() {
 }
 
 const BADGES = [
-  { label: "🇬🇭 GES Standard", text: "Built to GES and NaCCA standards: 50% class SBA and 50% exam, the 1–9 grading scale, BECE Best Six (four core subjects plus two best electives) and the official KG learning areas." },
-  { label: "⚡ Works Offline", text: "No data bundle needed in class. Enter marks, learner details and attendance offline. Everything saves on your device and syncs to the cloud once you are online." },
-  { label: "☁️ School Cloud", text: "The headteacher registers the school and shares a School Code. Every teacher joins with it, so all classes, marks and reports are kept safely in one shared school record." },
-  { label: "📲 WhatsApp Sharing", text: "Send report cards straight to parents on WhatsApp in one tap. Free and unlimited for licensed users, with no SMS or printing costs." },
+  { label: "GES Standard", note: "KG 1 to Basic 9", icon: BookOpenCheck, color: "bg-feature-blue", text: "Built for GES and NaCCA report cards: class SBA and examination scores, the 1–9 grading scale, BECE Best Six and the official KG learning areas." },
+  { label: "SBA Support", note: "Simple assessments", icon: ClipboardCheck, color: "bg-feature-green", text: "Enter class assessments and examination scores with automatic totals, grades, remarks and class rankings. Work offline and sync when connected." },
+  { label: "Easy Reporting", note: "A4 in a few taps", icon: FileCheck2, color: "bg-feature-peach", text: "Create neat terminal report cards and share them with parents on WhatsApp. No laptop is needed in class." },
+  { label: "Cloud Sync", note: "School-wide records", icon: Cloud, color: "bg-feature-violet", text: "The headteacher registers the school and shares a School Code. Teachers join with it so classes, marks and reports stay safely connected." },
 ];
 
 function FeatureBadges() {
   const [open, setOpen] = useState<number | null>(null);
-  const pill = "rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-primary whitespace-nowrap hover:bg-primary/20 active:scale-95 transition";
   const b = open === null ? null : BADGES[open];
   return (
     <>
-      <div className="mt-4 grid grid-cols-2 gap-2 text-sm font-semibold">
-        {BADGES.map((x, i) => (
-          <button key={x.label} type="button" className={pill} onClick={() => setOpen(i)}>{x.label}</button>
-        ))}
+      <div className="mt-4 grid grid-cols-2 gap-2.5">
+        {BADGES.map((x, i) => {
+          const Icon = x.icon;
+          return <button key={x.label} type="button" className={`${x.color} rounded-2xl border border-foreground/5 p-3 text-left text-feature-foreground shadow-sm transition hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]`} onClick={() => setOpen(i)}><Icon className="size-5" aria-hidden="true" /><span className="mt-2 block text-sm font-black">{x.label}</span><span className="mt-0.5 block text-xs opacity-75">{x.note}</span></button>;
+        })}
       </div>
       {b && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-5" onClick={() => setOpen(null)} role="dialog" aria-modal="true">
-          <div className="w-full max-w-sm rounded-xl bg-card p-5 text-card-foreground shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <h3 className="font-display text-lg font-bold text-primary">{b.label}</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-5" onClick={() => setOpen(null)} role="dialog" aria-modal="true" aria-labelledby="feature-title">
+          <div className="w-full max-w-sm rounded-2xl bg-card p-5 text-card-foreground shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h3 id="feature-title" className="font-display text-lg font-bold text-primary">{b.label}</h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{b.text}</p>
             <button type="button" className="mt-4 w-full rounded-lg bg-primary py-2 font-semibold text-primary-foreground" onClick={() => setOpen(null)}>Got it</button>
           </div>

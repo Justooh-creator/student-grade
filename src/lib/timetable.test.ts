@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canEditTimetable, defaultTimetable, retimeTimetable } from "./timetable";
+import { canEditTimetable, cascadePeriodTime, defaultTimetable, periodMinutes, retimeTimetable, validTimetableTimes } from "./timetable";
 
 const close = (id: Parameters<typeof defaultTimetable>[0]) => defaultTimetable(id).periods.at(-1)!.end;
 
@@ -20,6 +20,34 @@ describe("retimeTimetable", () => {
   });
   it("rejects a closing time before the opening time", () => {
     expect(retimeTimetable(defaultTimetable("b4"), "13:00", "08:00")).toBeNull();
+  });
+});
+
+describe("flexible exact period times", () => {
+  it("changes a lesson to 35 minutes and cascades every later slot", () => {
+    const base = defaultTimetable("b4");
+    const next = cascadePeriodTime(base, 1, "end", "08:35")!;
+    expect(periodMinutes(next.periods[1]!)).toBe(35);
+    expect(next.periods[2]!.start).toBe("08:35");
+    expect(next.periods.at(-1)!.end).toBe("13:15");
+    expect(next.cells).toEqual(base.cells);
+  });
+  it("moves opening time and keeps every unequal period duration", () => {
+    const base = defaultTimetable("b4");
+    const next = cascadePeriodTime(base, 0, "start", "07:45")!;
+    expect(next.periods[0]!.start).toBe("07:45");
+    expect(next.periods[0]!.end).toBe("08:15");
+    expect(next.periods.map(periodMinutes)).toEqual(base.periods.map(periodMinutes));
+  });
+  it("allows a school-specific closing time", () => {
+    const next = cascadePeriodTime(defaultTimetable("b4"), 8, "end", "14:20")!;
+    expect(next.periods.at(-1)!.end).toBe("14:20");
+    expect(validTimetableTimes(next)).toBe(true);
+  });
+  it("rejects overlaps and zero-length periods", () => {
+    const base = defaultTimetable("b4");
+    expect(cascadePeriodTime(base, 2, "start", "07:00")).toBeNull();
+    expect(cascadePeriodTime(base, 1, "end", "08:00")).toBeNull();
   });
 });
 

@@ -5,7 +5,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { useAppData } from "@/lib/store";
 import { useCloud } from "@/lib/cloud";
 import { CLASS_LEVELS, getClassLevel, schoolClassIds, type ClassId } from "@/lib/ges";
-import { LEVEL_HOURS, LEVEL_NAMES, TT_DAYS, canEditTimetable, defaultTimetable, fmt12, getTimetable, levelOf, retimeTimetable, type Timetable, type TimetableLevel } from "@/lib/timetable";
+import { LEVEL_HOURS, LEVEL_NAMES, TT_DAYS, canEditTimetable, cascadePeriodTime, defaultTimetable, fmt12, getTimetable, levelOf, periodMinutes, retimeTimetable, validTimetableTimes, type Timetable, type TimetableLevel } from "@/lib/timetable";
 
 export const Route = createFileRoute("/_authenticated/timetable")({
   head: () => ({
@@ -53,8 +53,15 @@ function TimetablePage() {
 
   const subjects = getClassLevel(classId).subjects;
   const setCell = (d: string, i: number, v: string) => setTt((t) => ({ ...t, cells: { ...t.cells, [d]: (t.cells[d] ?? []).map((x, j) => (j === i ? v : x)) } }));
-  const setPer = (i: number, k: "start" | "end", v: string) => setTt((t) => ({ ...t, periods: t.periods.map((p, j) => (j === i ? { ...p, [k]: v } : p)) }));
-  const save = () => { setSchool({ timetables: { ...(school.timetables ?? {}), [classId]: tt } }); setEdit(false); toast.success("Timetable saved"); };
+  const setPer = (i: number, k: "start" | "end", v: string) => setTt((t) => {
+    const next = cascadePeriodTime(t, i, k, v);
+    if (!next) { toast.error("Choose a later, non-overlapping time within the school day."); return t; }
+    return next;
+  });
+  const save = () => {
+    if (!validTimetableTimes(tt)) { toast.error("Check the period times: each must be later than the previous one."); return; }
+    setSchool({ timetables: { ...(school.timetables ?? {}), [classId]: tt } }); setEdit(false); toast.success("Timetable saved");
+  };
   const addSlot = (isBreak: boolean) => setTt((t) => {
     const last = t.periods[t.periods.length - 1];
     const start = last?.end ?? "14:00";
@@ -132,6 +139,7 @@ function TimetablePage() {
         {!canEdit && (
           <p className="no-print rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">View only — the class teacher assigned in School Cloud or the headteacher can change this timetable.</p>
         )}
+        {edit && <p className="no-print rounded-md border border-primary/20 bg-primary/5 px-3 py-2 text-sm text-muted-foreground"><strong className="text-foreground">Flexible times:</strong> enter any exact start or end time. Periods can have different lengths, and every later period moves forward automatically.</p>}
         {hoursOpen && isHead && (
           <section className="no-print space-y-3 rounded-lg border border-border bg-card p-4">
             <p className="font-bold">⏰ School hours by level</p>
@@ -144,7 +152,7 @@ function TimetablePage() {
               <label className="text-sm font-bold">Opening time<input type="time" className={`${inp} mt-1 h-10`} value={openT} onChange={(e) => setOpenT(e.target.value)} /></label>
               <label className="text-sm font-bold">Closing time<input type="time" className={`${inp} mt-1 h-10`} value={closeT} onChange={(e) => setCloseT(e.target.value)} /></label>
             </div>
-            <p className="text-xs text-muted-foreground">Usual hours: KG 8:00 AM – 1:00 PM · Primary 7:30 AM – 1:30 PM · JHS 7:30 AM – 3:00 PM. Breaks keep their length; lessons adjust to fit. Class teachers can still fine-tune their own class.</p>
+            <p className="text-xs text-muted-foreground">Usual hours: KG 8:00 AM – 1:00 PM · Primary 7:30 AM – 1:30 PM · JHS 7:30 AM – 3:00 PM. Breaks keep their length; lessons adjust to fit your school's opening and closing times. Use Edit to give any period its own exact duration.</p>
             <button onClick={applyHours} className="w-full rounded-md bg-primary px-3 py-2 font-bold text-primary-foreground">Apply to all {LEVEL_NAMES[level]} classes</button>
           </section>
         )}
@@ -178,7 +186,7 @@ function TimetablePage() {
                   {tt.periods.map((p, i) => (
                     <tr key={i} className={p.isBreak ? "bg-muted" : ""}>
                       <td className="whitespace-nowrap border border-border p-2 font-bold">
-                        {edit ? <div className="flex gap-1"><input type="time" className={inp} value={p.start} onChange={(e) => setPer(i, "start", e.target.value)} /><input type="time" className={inp} value={p.end} onChange={(e) => setPer(i, "end", e.target.value)} /><button onClick={() => delSlot(i)} aria-label="Delete slot" className="px-1 font-bold text-destructive">✕</button></div>
+                        {edit ? <div className="space-y-1"><div className="flex gap-1"><input type="time" aria-label={`${p.label} start time`} className={inp} value={p.start} onChange={(e) => setPer(i, "start", e.target.value)} /><input type="time" aria-label={`${p.label} end time`} className={inp} value={p.end} onChange={(e) => setPer(i, "end", e.target.value)} /><button onClick={() => delSlot(i)} aria-label="Delete slot" className="px-1 font-bold text-destructive">✕</button></div><span className="block text-xs font-medium text-muted-foreground">{periodMinutes(p)} minutes</span></div>
                           : `${fmt12(p.start)} – ${fmt12(p.end)}`}
                       </td>
                       {TT_DAYS.map((d) => <td key={d} className="border border-border p-2 text-center">{cell(d, i)}</td>)}
@@ -194,8 +202,9 @@ function TimetablePage() {
                   <div className={edit ? "w-32 shrink-0 space-y-1" : "w-28 shrink-0 font-bold"}>
                     {edit ? (
                       <>
-                        <input type="time" aria-label="Period start time" className={inp} value={p.start} onChange={(e) => setPer(i, "start", e.target.value)} />
-                        <input type="time" aria-label="Period end time" className={inp} value={p.end} onChange={(e) => setPer(i, "end", e.target.value)} />
+                        <input type="time" aria-label={`${p.label} start time`} className={inp} value={p.start} onChange={(e) => setPer(i, "start", e.target.value)} />
+                        <input type="time" aria-label={`${p.label} end time`} className={inp} value={p.end} onChange={(e) => setPer(i, "end", e.target.value)} />
+                        <span className="block text-xs font-medium text-muted-foreground">{periodMinutes(p)} minutes</span>
                         <button onClick={() => delSlot(i)} className="text-xs font-bold text-destructive">✕ Delete</button>
                       </>
                     ) : (

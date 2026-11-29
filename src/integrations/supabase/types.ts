@@ -1058,10 +1058,12 @@ export type Database = {
           teacher_count: number
         }[]
       }
-      dev_registration_list: {
-        Args: { _offset?: number; _search?: string }
-        Returns: Json
-      }
+      dev_registration_list:
+        | { Args: { _offset?: number; _search?: string }; Returns: Json }
+        | {
+            Args: { _filter?: string; _offset?: number; _search?: string }
+            Returns: Json
+          }
       dev_set_school_license: {
         Args: { _action: string; _school: string }
         Returns: undefined

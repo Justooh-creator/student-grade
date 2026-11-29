@@ -19,6 +19,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
   validateSearch: (search: Record<string, unknown>) => ({
     registrationSearch: typeof search["registrationSearch"] === "string" ? search["registrationSearch"].slice(0, 100) : "",
     registrationPage: Math.max(0, Math.min(125000, Math.floor(Number(search["registrationPage"]) || 0))),
+    registrationFilter: search["registrationFilter"] === "no-school" ? "no-school" : "all",
   }),
   head: () => ({
     meta: [
