@@ -146,13 +146,12 @@ export function AuthPage() {
           <section className="relative overflow-hidden rounded-3xl border border-accent/25 bg-welcome shadow-sm" aria-labelledby="welcome-title">
             <div className="grid h-2 grid-cols-3" aria-hidden="true"><span className="bg-ghana-red" /><span className="bg-ghana-gold" /><span className="bg-ghana-green" /></div>
             <div className="relative z-10 px-5 pt-5 text-center">
-              <p className="text-sm font-bold text-muted-foreground">Welcome to</p>
+              <p className="text-sm font-bold text-foreground/80">Welcome to</p>
               <h1 id="welcome-title" className="font-display text-3xl font-black tracking-tight text-primary sm:text-4xl">EduReport <span className="text-accent">Ghana</span></h1>
-              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">School records, assessments and beautiful reports — made simple for Ghanaian teachers.</p>
+              <p className="mx-auto mt-2 max-w-sm text-sm font-medium leading-relaxed text-foreground/80">School records, assessments and beautiful reports — made simple for Ghanaian teachers.</p>
             </div>
-            <div className="relative mt-2">
-              <img src={ghanaianLearnersAsset.url} width={1080} height={482} alt="Two smiling Ghanaian learners giving a thumbs-up in front of a Ghanaian primary school building" className="block w-full object-cover object-bottom" />
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-6 bg-linear-to-b from-welcome to-transparent" aria-hidden="true" />
+            <div className="mt-3 overflow-hidden">
+              <img src={ghanaianLearnersAsset.url} width={1080} height={527} alt="Two smiling Ghanaian learners giving a thumbs-up in front of a Ghanaian primary school building" className="block w-full object-cover object-bottom" />
             </div>
           </section>
         )}

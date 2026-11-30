@@ -31,6 +31,7 @@ function nextExpiry(s: SchoolRow, days: number): string {
 /** Developer-only one-tap license manager for every registered school. Renders nothing for others. */
 export function DevSchoolLicensePanel() {
   const [isDev, setIsDev] = useState(false);
+  const [open, setOpen] = useState(false);
   const [rows, setRows] = useState<SchoolRow[]>([]);
   const [selected, setSelected] = useState("");
   const [busy, setBusy] = useState(false);
@@ -68,9 +69,17 @@ export function DevSchoolLicensePanel() {
   };
 
   const st = s ? status(s) : null;
+  const activeSchools = rows.filter((r) => status(r).active).length;
   return (
     <section className="rounded-lg border-2 border-amber-400 bg-card p-4 shadow-sm">
-      <h2 className="mb-1 font-display text-base font-bold text-primary">🛠️ Developer: School licenses</h2>
+      <Button variant="ghost" className="h-auto w-full justify-between whitespace-normal p-0 text-left" aria-expanded={open} aria-controls="developer-school-licenses" onClick={() => setOpen(!open)}>
+        <span className="min-w-0">
+          <span className="block font-display text-base font-bold text-primary">🛠️ Developer: School licenses</span>
+          <span className="mt-1 block text-xs text-muted-foreground">{rows.length} registered school{rows.length === 1 ? "" : "s"} · {activeSchools} active</span>
+        </span>
+        <span className="ml-2 shrink-0 text-xs">{open ? "Hide" : "Show"}</span>
+      </Button>
+      {open && <div id="developer-school-licenses" className="mt-3">
       <label className="block text-sm font-bold">Registered schools ({rows.length})
         <select aria-label="Registered schools" value={selected} onChange={(e) => setSelected(e.target.value)}
           className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
@@ -97,6 +106,7 @@ export function DevSchoolLicensePanel() {
       )}
       {rows.length === 0 && <p className="mt-2 text-sm text-muted-foreground">No schools registered yet.</p>}
       <p className="mt-2 text-xs text-muted-foreground">Only visible to the developer account. 1 term = 100 days, 1 year = 365 days, added on top of any days left.</p>
+      </div>}
     </section>
   );
 }

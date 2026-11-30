@@ -84,6 +84,7 @@ export function AnnouncementBanner() {
 
 export function DevAnnouncementPanel() {
   const [isDev, setIsDev] = useState(false);
+  const [open, setOpen] = useState(false);
   const [rows, setRows] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -147,8 +148,16 @@ export function DevAnnouncementPanel() {
     changed();
   };
   if (!isDev) return null;
+  const activeCount = rows.filter((r) => r.active).length;
   return <section className="rounded-lg border border-border bg-card p-4 shadow-sm">
-    <h2 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-primary"><Megaphone className="size-5" />Developer Announcer</h2>
+    <Button variant="ghost" className="h-auto w-full justify-between whitespace-normal p-0 text-left" aria-expanded={open} aria-controls="developer-announcer" onClick={() => setOpen(!open)}>
+      <span className="min-w-0">
+        <span className="flex items-center gap-2 font-display text-base font-bold text-primary"><Megaphone className="size-5 shrink-0" />Developer Announcer</span>
+        <span className="mt-1 block text-xs text-muted-foreground">{loading ? "Loading…" : `${rows.length} announcement${rows.length === 1 ? "" : "s"} · ${activeCount} active`}</span>
+      </span>
+      <span className="ml-2 shrink-0 text-xs">{open ? "Hide" : "Show"}</span>
+    </Button>
+    {open && <div id="developer-announcer" className="mt-3">
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void save(true); }}>
       <label className="block text-sm font-semibold">Headline<Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} required /></label>
       <label className="block text-sm font-semibold">Message<Textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} rows={4} required /></label>
@@ -168,5 +177,6 @@ export function DevAnnouncementPanel() {
         <Button asChild size="sm" variant="outline"><a href={`https://wa.me/?text=${encodeURIComponent(`${row.title}\n\n${row.body}`)}`} target="_blank" rel="noreferrer"><MessageCircle className="size-3" />Share via WhatsApp</a></Button>
       </div>
     </article>)}</div>
+    </div>}
   </section>;
 }

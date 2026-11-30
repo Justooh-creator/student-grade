@@ -13,6 +13,7 @@ const daysAgo = (d: string) => {
 /** Developer-only list of accounts whose email is not yet verified. Renders nothing for others. */
 export function DevUnverifiedPanel() {
   const [isDev, setIsDev] = useState(false);
+  const [open, setOpen] = useState(false);
   const [rows, setRows] = useState<Row[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -48,11 +49,17 @@ export function DevUnverifiedPanel() {
 
   return (
     <section className="rounded-lg border-2 border-amber-400 bg-card p-4 shadow-sm">
-      <h2 className="mb-1 font-display text-base font-bold text-primary">🛠️ Developer: Email verification reminder</h2>
-      <p className="text-sm font-semibold">
-        {rows.length === 0 ? "✅ All accounts are verified." : `⚠️ ${rows.length} account${rows.length === 1 ? "" : "s"} not yet verified`}
-      </p>
-      <div className="mt-3 grid gap-2">
+      <Button variant="ghost" className="h-auto w-full justify-between whitespace-normal p-0 text-left" aria-expanded={open} aria-controls="developer-unverified" onClick={() => setOpen(!open)}>
+        <span className="min-w-0">
+          <span className="block font-display text-base font-bold text-primary">🛠️ Developer: Email verification reminder</span>
+          <span className="mt-1 block text-xs text-muted-foreground">
+            {rows.length === 0 ? "✅ All accounts are verified." : `⚠️ ${rows.length} account${rows.length === 1 ? "" : "s"} not yet verified`}
+          </span>
+        </span>
+        <span className="ml-2 shrink-0 text-xs">{open ? "Hide" : "Show"}</span>
+      </Button>
+      {open && <div id="developer-unverified" className="mt-3">
+      <div className="grid gap-2">
         {rows.map((r) => (
           <div key={r.id} className="rounded-md border border-border p-3 text-sm">
             <p className="font-bold">{r.display_name || "—"}</p>
@@ -67,6 +74,7 @@ export function DevUnverifiedPanel() {
         ))}
       </div>
       <p className="mt-2 text-xs text-muted-foreground">Only visible to the developer account.</p>
+      </div>}
     </section>
   );
 }
