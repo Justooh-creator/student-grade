@@ -124,17 +124,20 @@ export function useDutyRosters() {
   const [acks, setAcks] = useState<{ roster_id: string; user_id: string }[]>([]);
 
   const load = useCallback(async () => {
-    if (!cloud.schoolId) { setRosters([]); setLoaded(false); return; }
+    if (!cloud.schoolId) { setRosters([]); setAcks([]); setLoaded(false); return; }
     const { data, error } = await supabase.from("duty_rosters").select("*").eq("school_id", cloud.schoolId)
       .gte("week_start", mondayOf(new Date(), -20)).order("week_start", { ascending: false });
     if (error) return;
-    setLoaded(true);
     const list = (data ?? []) as unknown as DutyRoster[];
-    setRosters(list);
+    let nextAcks: { roster_id: string; user_id: string }[] = [];
     if (list.length) {
-      const { data: a } = await supabase.from("duty_roster_acks").select("roster_id, user_id").in("roster_id", list.map((r) => r.id));
-      setAcks(a ?? []);
+      const { data: a, error: ackError } = await supabase.from("duty_roster_acks").select("roster_id, user_id").in("roster_id", list.map((r) => r.id));
+      if (ackError) return;
+      nextAcks = a ?? [];
     }
+    setAcks(nextAcks);
+    setRosters(list);
+    setLoaded(true);
   }, [cloud.schoolId]);
 
   useEffect(() => {
@@ -154,7 +157,7 @@ export function useDutyRosters() {
 
   const thisWeek = mondayOf();
   const nextWeek = mondayOf(new Date(), 1);
-  const reminderInfo = dutyReminderContext(rosters, acks, cloud.userId);
+  const reminderInfo = dutyReminderContext(loaded ? rosters : [], acks, cloud.userId);
   const reminders = reminderInfo.reminders;
 
   useEffect(() => {

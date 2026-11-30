@@ -10,7 +10,7 @@ import { signOutWithFingerprint } from "@/lib/biometric";
 import { FeatureShowcase } from "@/components/FeatureShowcase";
 import { ShareAppButtons } from "@/components/ShareAppButtons";
 import { LandingFaq } from "@/components/LandingFaq";
-import ghanaianLearners from "@/assets/ghanaian-learners.webp";
+import ghanaianLearnersAsset from "@/assets/ghanaian-school-learners.webp.asset.json";
 
 export function AuthPage() {
   const { user, ready } = useUser();
@@ -135,7 +135,7 @@ export function AuthPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-primary-foreground/15 bg-primary px-5 py-4 text-primary-foreground">
+      <header className="sticky top-0 z-30 border-b border-primary-foreground/15 bg-primary px-5 py-4 text-primary-foreground shadow-md">
         <div className="mx-auto flex max-w-5xl items-center gap-3">
           <img src="/icon-192.png" alt="EduReport logo" className="h-12 w-12 rounded-xl object-contain" />
           <div className="min-w-0"><p className="font-display text-xl font-black tracking-tight sm:text-2xl">EduReport Ghana</p><p className="text-xs font-medium text-primary-foreground/90 sm:text-sm">Manage Students. Simplify Assessments. Create Reports with Ease.</p></div>
@@ -150,7 +150,10 @@ export function AuthPage() {
               <h1 id="welcome-title" className="font-display text-3xl font-black tracking-tight text-primary sm:text-4xl">EduReport <span className="text-accent">Ghana</span></h1>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">School records, assessments and beautiful reports — made simple for Ghanaian teachers.</p>
             </div>
-            <img src={ghanaianLearners} width={1024} height={768} alt="Two smiling Ghanaian school learners giving a thumbs-up" className="mx-auto -mb-1 mt-1 h-44 w-auto max-w-full object-contain object-bottom sm:h-52" />
+            <div className="relative mt-2">
+              <img src={ghanaianLearnersAsset.url} width={1080} height={482} alt="Two smiling Ghanaian learners giving a thumbs-up in front of a Ghanaian primary school building" className="block w-full object-cover object-bottom" />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-6 bg-linear-to-b from-welcome to-transparent" aria-hidden="true" />
+            </div>
           </section>
         )}
         {!user && <FeatureBadges />}

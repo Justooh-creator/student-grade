@@ -39,15 +39,19 @@ export function useStaffNotices() {
   const [reads, setReads] = useState<{ notice_id: string; user_id: string }[]>([]);
 
   const load = useCallback(async () => {
-    if (!cloud.schoolId) { setNotices([]); return; }
-    const { data } = await supabase.from("staff_notices").select("*").eq("school_id", cloud.schoolId).order("created_at", { ascending: false }).limit(30);
+    if (!cloud.schoolId) { setNotices([]); setReads([]); setReadIds(new Set()); return; }
+    const { data, error } = await supabase.from("staff_notices").select("*").eq("school_id", cloud.schoolId).order("created_at", { ascending: false }).limit(30);
+    if (error) return;
     const list = (data ?? []) as StaffNotice[];
-    setNotices(list);
+    let nextReads: { notice_id: string; user_id: string }[] = [];
     if (list.length) {
-      const { data: r } = await supabase.from("staff_notice_reads").select("notice_id, user_id").in("notice_id", list.map((n) => n.id));
-      setReads(r ?? []);
-      setReadIds(new Set((r ?? []).filter((x) => x.user_id === cloud.userId).map((x) => x.notice_id)));
+      const { data: r, error: readError } = await supabase.from("staff_notice_reads").select("notice_id, user_id").in("notice_id", list.map((n) => n.id));
+      if (readError) return;
+      nextReads = r ?? [];
     }
+    setReads(nextReads);
+    setReadIds(new Set(nextReads.filter((x) => x.user_id === cloud.userId).map((x) => x.notice_id)));
+    setNotices(list);
   }, [cloud.schoolId, cloud.userId]);
 
   useEffect(() => {
