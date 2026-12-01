@@ -59,6 +59,13 @@
 - [x] Add developer registration notification badges, totals and a no-school filter without lengthening Settings.
 - [x] Run regression tests and verify the main desktop/mobile flows.
 
+## December 1 build
+- [ ] Repair shared-device phone alert handover and verify account ownership.
+- [ ] Keep welcome text readable in light and dark mode.
+- [ ] Move the existing feature slideshow above the account form.
+- [ ] Allow heads and developer to clear restored recycle-bin entries without changing active learners.
+- [ ] Run regression tests and verify the affected flows.
+
 ## Current staff and developer bundle
 - [ ] Header subtitle, EduReport share icon and centered Settings credits.
 - [ ] Headteacher-only School Cloud backup controls; preserve teacher uploads.
