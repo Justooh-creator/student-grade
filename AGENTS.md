@@ -43,5 +43,6 @@
 - The register photo scanner calls Google Gemini directly with the project GEMINI_API (or GEMINI_API_KEY) secret, falling back across flash models on 404/5xx, so scanning does not consume workspace AI credits; errors name the real cause (quota, key, busy) instead of blaming photo clarity.
 - dev_list_schools lists only schools with at least one member so abandoned draft schools stay out of the developer license dropdown.
 - Developer announcements use developer-only RLS writes and list_my_announcements for server-validated audiences; account-scoped revision dismissals avoid leaking targeted notices. Refreshes use private per-account realtime doorbells, never table-row broadcasts.
-- Headteacher bin clearing sets head_hidden_at through empty_student_bin; developer clearing removes only unrestored archives, keeping school clearing independent of recovery retention.
+- Bin clearing handles pending/restored archives via empty_student_bin: heads hide their school view; developers delete archives, never active learners.
 - Broadsheet subject summaries print on their own named landscape page and reuse subjectSummary, preserving score-sheet pagination and Excel parity.
+- Push ownership uses register_device_push with matching device keys and caller-derived membership; sign-out detaches this browser so shared devices cannot retain the previous recipient.

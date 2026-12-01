@@ -33,13 +33,16 @@ export function notificationsOptedOut() {
   try { return localStorage.getItem(OPT_OUT_KEY) === "1"; } catch { return false; }
 }
 
-export async function getDeviceNotificationState(): Promise<NotificationState> {
+export async function getDeviceNotificationState(userId?: string | null): Promise<NotificationState> {
   const state = getNotificationState();
   if (state !== "granted") return state;
   if (!("serviceWorker" in navigator)) return "off";
   try {
     const reg = await navigator.serviceWorker.getRegistration();
-    return reg && await reg.pushManager.getSubscription() ? "granted" : "off";
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    if (!sub || !userId) return "off";
+    const { data, error } = await supabase.from("push_subscriptions").select("id").eq("user_id", userId).eq("endpoint", sub.endpoint).limit(1);
+    return !error && data?.length ? "granted" : "off";
   } catch { return "off"; }
 }
 
@@ -75,20 +78,33 @@ async function syncPushSubscription(opts: { userId?: string | null | undefined; 
     });
     const json = sub.toJSON();
     if (!json.endpoint) return false;
-    const { error } = await supabase.from("push_subscriptions").upsert({
-      user_id: opts.userId,
-      school_id: opts.schoolId ?? null,
-      endpoint: json.endpoint,
-      p256dh: json.keys?.["p256dh"] ?? "",
-      auth: json.keys?.["auth"] ?? "",
-      updated_at: new Date().toISOString(),
-    }, { onConflict: "endpoint" });
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (sessionData.session?.user.id !== opts.userId) return false;
+    // The database derives owner and school from the verified caller, never these options.
+    // Matching device keys authorize handover without exposing another account's row.
+    const { error } = await supabase.rpc("register_device_push", {
+      _endpoint: json.endpoint,
+      _p256dh: json.keys?.["p256dh"] ?? "",
+      _auth: json.keys?.["auth"] ?? "",
+    });
     if (error) return false;
     window.dispatchEvent(new Event(NOTIFICATION_CHANGE));
     return true;
   } catch {
     return false;
   }
+}
+
+/** Detach only this device before sign-out, without recording an explicit opt-out. */
+export async function releaseDeviceNotifications(userId: string) {
+  if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+  const reg = await navigator.serviceWorker.getRegistration();
+  const sub = reg ? await reg.pushManager.getSubscription() : null;
+  if (!sub) return;
+  if (!await sub.unsubscribe()) throw new Error("Could not disconnect phone alerts. Try again.");
+  const { error } = await supabase.from("push_subscriptions").delete().eq("user_id", userId).eq("endpoint", sub.endpoint);
+  if (error) throw error;
+  window.dispatchEvent(new Event(NOTIFICATION_CHANGE));
 }
 
 /** Request OS notification permission and register a Web Push subscription when VAPID key is configured. */

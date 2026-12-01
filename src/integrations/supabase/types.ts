@@ -1139,6 +1139,10 @@ export type Database = {
       }
       redeem_code: { Args: { _code: string }; Returns: Json }
       regenerate_join_code: { Args: { _school: string }; Returns: string }
+      register_device_push: {
+        Args: { _auth: string; _endpoint: string; _p256dh: string }
+        Returns: undefined
+      }
       remove_member: { Args: { _member: string }; Returns: undefined }
       restore_deleted_student: { Args: { _id: string }; Returns: Json }
       save_daily_attendance: {

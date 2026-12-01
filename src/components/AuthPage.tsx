@@ -11,6 +11,7 @@ import { FeatureShowcase } from "@/components/FeatureShowcase";
 import { ShareAppButtons } from "@/components/ShareAppButtons";
 import { LandingFaq } from "@/components/LandingFaq";
 import ghanaianLearnersAsset from "@/assets/ghanaian-school-learners.webp.asset.json";
+import { releaseDeviceNotifications } from "@/lib/pushNotifications";
 
 export function AuthPage() {
   const { user, ready } = useUser();
@@ -119,6 +120,7 @@ export function AuthPage() {
     showMessage("");
     try {
       const confirmed = await signOutWithFingerprint(user.id, async () => {
+        await releaseDeviceNotifications(user.id);
         const { error } = await supabase.auth.signOut();
         if (error) throw error;
       });
@@ -146,9 +148,9 @@ export function AuthPage() {
           <section className="relative overflow-hidden rounded-3xl border border-accent/25 bg-welcome shadow-sm" aria-labelledby="welcome-title">
             <div className="grid h-2 grid-cols-3" aria-hidden="true"><span className="bg-ghana-red" /><span className="bg-ghana-gold" /><span className="bg-ghana-green" /></div>
             <div className="relative z-10 px-5 pt-5 text-center">
-              <p className="text-sm font-bold text-foreground/80">Welcome to</p>
+              <p className="text-sm font-bold text-feature-foreground">Welcome to</p>
               <h1 id="welcome-title" className="font-display text-3xl font-black tracking-tight text-primary sm:text-4xl">EduReport <span className="text-accent">Ghana</span></h1>
-              <p className="mx-auto mt-2 max-w-sm text-sm font-medium leading-relaxed text-foreground/80">School records, assessments and beautiful reports — made simple for Ghanaian teachers.</p>
+              <p className="mx-auto mt-2 max-w-sm text-sm font-medium leading-relaxed text-feature-foreground">School records, assessments and beautiful reports — made simple for Ghanaian teachers.</p>
             </div>
             <div className="mt-3 overflow-hidden">
               <img src={ghanaianLearnersAsset.url} width={1080} height={527} alt="Two smiling Ghanaian learners giving a thumbs-up in front of a Ghanaian primary school building" className="block w-full object-cover object-bottom" />
@@ -156,6 +158,7 @@ export function AuthPage() {
           </section>
         )}
         {!user && <FeatureBadges />}
+        {!user && <div className="mt-8"><FeatureShowcase /></div>}
         <div className="mt-6 text-center">
           <div className="flex items-center gap-3" aria-hidden="true"><span className="h-px flex-1 bg-accent/50" /><span className="size-2 rotate-45 bg-accent" /><span className="h-px flex-1 bg-accent/50" /></div>
           <h2 className="mt-3 font-display text-2xl font-black text-foreground">{user ? "Your account" : mode === "up" ? "Create Free Account" : "Welcome back"}</h2>
@@ -201,7 +204,6 @@ export function AuthPage() {
       </main>
       {!user && (
         <div className="space-y-12 border-t border-border bg-muted/40 py-10">
-          <FeatureShowcase />
           <LandingFaq />
           <section aria-labelledby="share-app" className="mx-auto w-full max-w-md px-5 text-center">
             <h2 id="share-app" className="font-display text-xl font-bold text-foreground">Know a teacher who needs this?</h2>

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useUser } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { fingerprintEnabled, RELOCK_AFTER_MS, verifyFingerprint, signOutWithFingerprint } from "@/lib/biometric";
+import { releaseDeviceNotifications } from "@/lib/pushNotifications";
 
 export function FingerprintLock() {
   const { user } = useUser();
@@ -101,6 +102,7 @@ export function FingerprintLock() {
         setError("");
         try {
           const confirmed = await signOutWithFingerprint(user.id, async () => {
+            await releaseDeviceNotifications(user.id);
             const { error: signOutError } = await supabase.auth.signOut();
             if (signOutError) throw signOutError;
           });

@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { getClassLevel, type ClassId } from "@/lib/ges";
-import { daysUntilPurge, headDaysLeft, headCanRestore, HEAD_RESTORE_DAYS } from "@/lib/recycleBin";
+import { canEmptyBin, daysUntilPurge, headDaysLeft, headCanRestore, HEAD_RESTORE_DAYS } from "@/lib/recycleBin";
 import { ChevronDown, Trash2 } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { loadSchool } from "@/lib/cloud";
@@ -42,8 +42,8 @@ export function StudentRecycleBin({ mode, schoolId, userId }: { mode: "head" | "
 
   const emptyBin = async () => {
     const prompt = mode === "developer"
-      ? "Permanently delete all un-restored learners from every school's recycle bin? Their marks and records cannot be recovered."
-      : "Empty your school's recycle bin? The developer can still recover these learners within 30 days of deletion.";
+      ? "Permanently clear all pending and restored entries from every school's recycle bin? Pending learners cannot be recovered. Learners already restored to their classes will not be changed."
+      : "Clear all pending and restored entries from your school's recycle bin? Restored learners stay in their classes. The developer can still recover pending learners within 30 days of deletion.";
     if (!window.confirm(prompt)) return;
     setBusy("empty");
     const { error: err } = await supabase.rpc("empty_student_bin", mode === "developer" ? {} : { _school: schoolId ?? "" });
@@ -124,7 +124,7 @@ export function StudentRecycleBin({ mode, schoolId, userId }: { mode: "head" | "
       )}
       <div className="mt-3 flex flex-wrap gap-2">
         <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void load()}>🔄 Refresh</Button>
-        <Button variant="destructive" size="sm" disabled={busy !== null || !waiting.length} onClick={() => void emptyBin()}><Trash2 className="size-4" />{busy === "empty" ? "Emptying…" : "Empty Bin"}</Button>
+        <Button variant="destructive" size="sm" disabled={busy !== null || !canEmptyBin(rows)} onClick={() => void emptyBin()}><Trash2 className="size-4" />{busy === "empty" ? "Emptying…" : "Empty Bin"}</Button>
       </div>
       </CollapsibleContent>
     </Collapsible>

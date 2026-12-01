@@ -3,6 +3,11 @@ export const HEAD_RESTORE_DAYS = 14;
 export const KEEP_DAYS = 30;
 const DAY = 86400000;
 
+/** Restored archive entries count too; clearing never removes active learners. */
+export function canEmptyBin(entries: readonly { restored_at: string | null }[] | null): boolean {
+  return (entries?.length ?? 0) > 0;
+}
+
 export function daysSince(deletedAt: string, now = Date.now()): number {
   return Math.max(0, Math.floor((now - new Date(deletedAt).getTime()) / DAY));
 }

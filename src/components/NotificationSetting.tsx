@@ -9,7 +9,7 @@ export function NotificationSetting({ userId, schoolId }: { userId?: string | nu
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let alive = true;
-    const refresh = async () => { const next = await getDeviceNotificationState(); if (alive) setState(next); };
+    const refresh = async () => { const next = await getDeviceNotificationState(userId); if (alive) setState(next); };
     void refresh();
     window.addEventListener(NOTIFICATION_CHANGE, refresh);
     window.addEventListener("focus", refresh);
@@ -28,7 +28,7 @@ export function NotificationSetting({ userId, schoolId }: { userId?: string | nu
         toast.success("Phone notifications are OFF. In-app duty reminders remain visible.");
       }
     } catch (error) { toast.error(error instanceof Error ? error.message : "Could not change notifications. Try again."); }
-    finally { setState(await getDeviceNotificationState()); setBusy(false); }
+    finally { setState(await getDeviceNotificationState(userId)); setBusy(false); }
   };
 
   return <div className="space-y-2 text-sm">
