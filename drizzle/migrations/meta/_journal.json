@@ -239,6 +239,13 @@
       "when": 1796091794415,
       "tag": "0033_shared_device_push_and_restored_bin_clearing",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796172999360,
+      "tag": "0034_dev_pulse_overview",
+      "breakpoints": true
     }
   ]
 }
