@@ -20,6 +20,7 @@ export type Database = {
           revision: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           announcement_id: string
           revision: number
@@ -52,6 +53,7 @@ export type Database = {
           status: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -85,6 +87,7 @@ export type Database = {
           name: string
           school_id: string
         }
+        ComputedFields: never
         Insert: {
           admission_no?: string
           class_id: string
@@ -116,6 +119,7 @@ export type Database = {
           school_id: string
           started_at: string
         }
+        ComputedFields: never
         Insert: {
           school_id: string
           started_at?: string
@@ -138,16 +142,17 @@ export type Database = {
         Row: {
           attendance_date: string
           class_id: string
-          entries: Json
+          entries: NonNullable<Json>
           id: string
           recorded_by: string
           school_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attendance_date: string
           class_id: string
-          entries?: Json
+          entries?: NonNullable<Json>
           id?: string
           recorded_by: string
           school_id: string
@@ -156,7 +161,7 @@ export type Database = {
         Update: {
           attendance_date?: string
           class_id?: string
-          entries?: Json
+          entries?: NonNullable<Json>
           id?: string
           recorded_by?: string
           school_id?: string
@@ -186,6 +191,7 @@ export type Database = {
           updated_at: string
           whatsapp_phone: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           audience?: string
@@ -220,6 +226,7 @@ export type Database = {
           roster_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           acked_at?: string
           roster_id: string
@@ -244,7 +251,7 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string
-          entries: Json
+          entries: NonNullable<Json>
           id: string
           notes: string
           school_id: string
@@ -252,10 +259,11 @@ export type Database = {
           week_number: number | null
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
-          entries?: Json
+          entries?: NonNullable<Json>
           id?: string
           notes?: string
           school_id: string
@@ -266,7 +274,7 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string
-          entries?: Json
+          entries?: NonNullable<Json>
           id?: string
           notes?: string
           school_id?: string
@@ -294,6 +302,7 @@ export type Database = {
           school_id: string
           sort: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           daily_rate?: number
@@ -335,6 +344,7 @@ export type Database = {
           recorded_by: string
           school_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -387,6 +397,7 @@ export type Database = {
           redeemed_by: string | null
           redeemed_school: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -411,26 +422,27 @@ export type Database = {
       }
       learner_fee_profiles: {
         Row: {
-          enrolled: Json
+          enrolled: NonNullable<Json>
           learner_id: string
           parent_phone: string
-          rate_overrides: Json
+          rate_overrides: NonNullable<Json>
           school_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          enrolled?: Json
+          enrolled?: NonNullable<Json>
           learner_id: string
           parent_phone?: string
-          rate_overrides?: Json
+          rate_overrides?: NonNullable<Json>
           school_id: string
           updated_at?: string
         }
         Update: {
-          enrolled?: Json
+          enrolled?: NonNullable<Json>
           learner_id?: string
           parent_phone?: string
-          rate_overrides?: Json
+          rate_overrides?: NonNullable<Json>
           school_id?: string
           updated_at?: string
         }
@@ -459,6 +471,7 @@ export type Database = {
           user_id: string
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_pesewas: number
           created_at?: string
@@ -496,6 +509,7 @@ export type Database = {
           email: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string
@@ -521,6 +535,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth?: string
           created_at?: string
@@ -555,16 +570,17 @@ export type Database = {
         Row: {
           class_id: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           recipient_id: string
           sender_id: string
           sender_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           class_id: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           recipient_id: string
           sender_id: string
           sender_name?: string
@@ -573,7 +589,7 @@ export type Database = {
         Update: {
           class_id?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           recipient_id?: string
           sender_id?: string
           sender_name?: string
@@ -588,6 +604,7 @@ export type Database = {
           momo_number: string
           school_id: string
         }
+        ComputedFields: never
         Insert: {
           momo_name?: string
           momo_network?: string
@@ -618,6 +635,7 @@ export type Database = {
           school_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -645,15 +663,16 @@ export type Database = {
       school_students: {
         Row: {
           class_id: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           school_id: string
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           class_id: string
-          data?: Json
+          data?: NonNullable<Json>
           id: string
           school_id: string
           updated_at?: string
@@ -661,7 +680,7 @@ export type Database = {
         }
         Update: {
           class_id?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           school_id?: string
           updated_at?: string
@@ -679,10 +698,10 @@ export type Database = {
       }
       school_sync_conflicts: {
         Row: {
-          base_value: Json
-          cloud_value: Json
+          base_value: NonNullable<Json>
+          cloud_value: NonNullable<Json>
           id: string
-          local_value: Json
+          local_value: NonNullable<Json>
           path: string[]
           raised_at: string
           raised_by: string
@@ -691,11 +710,12 @@ export type Database = {
           resolved_by: string | null
           school_id: string
         }
+        ComputedFields: never
         Insert: {
-          base_value?: Json
-          cloud_value?: Json
+          base_value?: NonNullable<Json>
+          cloud_value?: NonNullable<Json>
           id?: string
-          local_value?: Json
+          local_value?: NonNullable<Json>
           path?: string[]
           raised_at?: string
           raised_by?: string
@@ -705,10 +725,10 @@ export type Database = {
           school_id: string
         }
         Update: {
-          base_value?: Json
-          cloud_value?: Json
+          base_value?: NonNullable<Json>
+          cloud_value?: NonNullable<Json>
           id?: string
-          local_value?: Json
+          local_value?: NonNullable<Json>
           path?: string[]
           raised_at?: string
           raised_by?: string
@@ -730,7 +750,7 @@ export type Database = {
       schools: {
         Row: {
           created_by: string
-          details: Json
+          details: NonNullable<Json>
           first_printed_at: string | null
           id: string
           join_code: string
@@ -741,9 +761,10 @@ export type Database = {
           print_term_key: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_by: string
-          details?: Json
+          details?: NonNullable<Json>
           first_printed_at?: string | null
           id?: string
           join_code: string
@@ -756,7 +777,7 @@ export type Database = {
         }
         Update: {
           created_by?: string
-          details?: Json
+          details?: NonNullable<Json>
           first_printed_at?: string | null
           id?: string
           join_code?: string
@@ -775,6 +796,7 @@ export type Database = {
           read_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           notice_id: string
           read_at?: string
@@ -809,6 +831,7 @@ export type Database = {
           title: string
           venue: string
         }
+        ComputedFields: never
         Insert: {
           agenda?: string
           created_at?: string
@@ -863,6 +886,7 @@ export type Database = {
           student_id: string
           student_name: string
         }
+        ComputedFields: never
         Insert: {
           class_id?: string
           data?: Json | null
@@ -901,11 +925,11 @@ export type Database = {
       }
       student_sync_conflicts: {
         Row: {
-          base_value: Json
-          cloud_value: Json
+          base_value: NonNullable<Json>
+          cloud_value: NonNullable<Json>
           id: string
           kind: string
-          local_value: Json
+          local_value: NonNullable<Json>
           path: string[]
           raised_at: string
           raised_by: string
@@ -916,12 +940,13 @@ export type Database = {
           student_id: string
           student_name: string
         }
+        ComputedFields: never
         Insert: {
-          base_value?: Json
-          cloud_value?: Json
+          base_value?: NonNullable<Json>
+          cloud_value?: NonNullable<Json>
           id?: string
           kind?: string
-          local_value?: Json
+          local_value?: NonNullable<Json>
           path?: string[]
           raised_at?: string
           raised_by?: string
@@ -933,11 +958,11 @@ export type Database = {
           student_name?: string
         }
         Update: {
-          base_value?: Json
-          cloud_value?: Json
+          base_value?: NonNullable<Json>
+          cloud_value?: NonNullable<Json>
           id?: string
           kind?: string
-          local_value?: Json
+          local_value?: NonNullable<Json>
           path?: string[]
           raised_at?: string
           raised_by?: string
@@ -969,6 +994,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           expires_at?: string | null
           first_printed_at?: string | null
@@ -1009,7 +1035,7 @@ export type Database = {
         Args: { _name: string }
         Returns: {
           created_by: string
-          details: Json
+          details: NonNullable<Json>
           first_printed_at: string | null
           id: string
           join_code: string
@@ -1029,7 +1055,7 @@ export type Database = {
       }
       dev_confirm_user: { Args: { _user: string }; Returns: undefined }
       dev_deleted_students: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           class_id: string
           deleted_at: string
@@ -1045,7 +1071,7 @@ export type Database = {
         }[]
       }
       dev_list_schools: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           first_printed_at: string
           id: string
@@ -1058,6 +1084,7 @@ export type Database = {
           teacher_count: number
         }[]
       }
+      dev_pulse_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       dev_registration_list:
         | { Args: { _offset?: number; _search?: string }; Returns: Json }
         | {
@@ -1069,7 +1096,7 @@ export type Database = {
         Returns: undefined
       }
       dev_unverified_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           display_name: string
@@ -1080,8 +1107,8 @@ export type Database = {
       empty_student_bin: { Args: { _school?: string }; Returns: number }
       ensure_default_fees: { Args: { _school: string }; Returns: undefined }
       fee_admin_ok: { Args: { _school: string }; Returns: boolean }
-      get_my_license: { Args: never; Returns: Json }
-      is_developer: { Args: never; Returns: boolean }
+      get_my_license: { Args: Record<PropertyKey, never>; Returns: Json }
+      is_developer: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_school_admin: { Args: { _school: string }; Returns: boolean }
       is_school_member: { Args: { _school: string }; Returns: boolean }
       join_school: { Args: { _code: string }; Returns: string }
@@ -1104,7 +1131,7 @@ export type Database = {
         }[]
       }
       list_my_announcements: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           active: boolean
           audience: string
@@ -1155,7 +1182,7 @@ export type Database = {
         Returns: {
           attendance_date: string
           class_id: string
-          entries: Json
+          entries: NonNullable<Json>
           id: string
           recorded_by: string
           school_id: string
@@ -1179,7 +1206,7 @@ export type Database = {
         Returns: {
           attendance_date: string
           class_id: string
-          entries: Json
+          entries: NonNullable<Json>
           id: string
           recorded_by: string
           school_id: string

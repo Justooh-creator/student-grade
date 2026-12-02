@@ -13,6 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { extractSignature } from "@/lib/images";
 import { GHANA_REGIONS, REGION_NAMES } from "@/lib/ghana";
 import { PromotionRollover } from "@/components/PromotionRollover";
+import { ConnectSchoolCard } from "@/components/ConnectSchoolCard";
 import { baseClassId, classStream, STREAM_LETTERS, type ClassId } from "@/lib/ges";
 
 function shrinkImage(file: File): Promise<string> {
@@ -110,6 +111,7 @@ function SetupPage() {
     <div className="min-h-screen bg-background pb-16">
       <AppHeader schoolName={school.name} term={school.term} year={school.academicYear} activeClass={search.class} />
       <main className="mx-auto max-w-3xl px-4">
+        <ConnectSchoolCard />
         <section className="mt-6 rounded-xl border border-border bg-card p-4 sm:p-6">
           <h1 className="text-lg font-bold">School and term details</h1>
           <p className="mt-1 text-sm text-muted-foreground">
