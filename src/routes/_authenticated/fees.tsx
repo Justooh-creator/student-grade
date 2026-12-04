@@ -7,6 +7,7 @@ import { Wallet, Plus, Trash2, MessageCircle } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { compareNames, safeText } from "@/lib/safeText";
 import { useCloud } from "@/lib/cloud";
 import { useAppData } from "@/lib/store";
 import { supabase } from "@/integrations/supabase/client";
@@ -53,9 +54,9 @@ function FeesPage() {
       ]);
       for (const r of [fees, profiles, pays, days, momo, pupils, early]) if (r.error) throw new Error(r.error.message);
       const learners = [
-        ...(pupils.data ?? []).map((p) => ({ id: p.id, classId: p.class_id, name: String((p.data as { name?: string }).name ?? "") })),
-        ...(early.data ?? []).map((p) => ({ id: p.id, classId: p.class_id, name: p.name })),
-      ].sort((a, b) => a.name.localeCompare(b.name));
+        ...(pupils.data ?? []).map((p) => ({ id: p.id, classId: p.class_id, name: safeText((p.data as { name?: unknown } | null)?.name) })),
+        ...(early.data ?? []).map((p) => ({ id: p.id, classId: p.class_id, name: safeText(p.name) })),
+      ].sort(compareNames);
       return {
         fees: (fees.data ?? []).map((f) => ({ ...f, daily_rate: Number(f.daily_rate) })) as FeeItem[],
         profiles: profiles.data ?? [],

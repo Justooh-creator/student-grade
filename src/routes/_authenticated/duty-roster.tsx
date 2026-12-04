@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
 import { supabase } from "@/integrations/supabase/client";
+import { safeText } from "@/lib/safeText";
 import { useAppData } from "@/lib/store";
 import { openSms, openWhatsApp } from "@/lib/whatsapp";
 import { addDutyWeeks, dutyWeekNumber, nextDutyWeek } from "@/lib/dutyWeeks";
@@ -115,7 +116,7 @@ function DutyRosterPage() {
 
   const save = async () => {
     if (!isAdmin || !cloud.schoolId || !cloud.userId) return;
-    const rows = weeks.map((ws) => ({ ws, clean: (plan[ws] ?? []).filter((e) => e.teacherName.trim()) })).filter((x) => x.clean.length)
+    const rows = weeks.map((ws) => ({ ws, clean: (plan[ws] ?? []).filter((e) => safeText(e.teacherName).trim()) })).filter((x) => x.clean.length)
       .map(({ ws, clean }) => ({ school_id: cloud.schoolId!, created_by: cloud.userId!, week_start: ws, week_number: weekNumber(ws), entries: clean, notes, updated_at: new Date().toISOString() }));
     if (!rows.length) { toast.error("Add at least one teacher"); return; }
     setBusy(true);
@@ -142,7 +143,7 @@ function DutyRosterPage() {
   };
 
   const draftText = weeks.map((ws) => {
-    const names = (plan[ws] ?? []).map((e) => e.teacherName.trim() ? (e.duty === "Senior Student on Duty" ? `🎓 ${e.teacherName.trim()} (student)` : e.teacherName.trim()) : "").filter(Boolean);
+    const names = (plan[ws] ?? []).map((e) => safeText(e.teacherName).trim() ? (e.duty === "Senior Student on Duty" ? `🎓 ${safeText(e.teacherName).trim()} (student)` : safeText(e.teacherName).trim()) : "").filter(Boolean);
     return names.length ? `*Week ${weekNumber(ws)}* (${weekLabel(ws)})\n• ${names.join("\n• ")}` : "";
   }).filter(Boolean).join("\n\n");
   const shareText = `🗓️ *TEACHERS' DUTY ROSTER*${school?.name ? ` — ${school.name}` : ""}\n\n${draftText}${notes ? `\n\n${notes}` : ""}`;
@@ -174,7 +175,7 @@ function DutyRosterPage() {
                       <option value="">Pick teacher…</option>
                       {teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                     </select>
-                    <input className={input} placeholder={`Teacher ${i + 1} name`} value={e.teacherName} onChange={(ev) => updT(ws, i, "teacherName", ev.target.value)} />
+                    <input className={input} placeholder={`Teacher ${i + 1} name`} value={safeText(e.teacherName)} onChange={(ev) => updT(ws, i, "teacherName", ev.target.value)} />
                     <button onClick={() => setPlan((p) => ({ ...p, [ws]: (p[ws] ?? []).filter((_, j) => j !== i) }))} className="h-10 rounded-md border border-border px-2 text-sm font-bold text-destructive" aria-label="Remove teacher">✕</button>
                   </div>
                 ))}

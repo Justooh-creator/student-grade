@@ -2,6 +2,7 @@ import { getClassLevel, isJhs, isKg, ordinal, teacherRemarkFor } from "./ges";
 import { classRanking, computeStudentResult } from "./results";
 import type { School, Student } from "./store";
 import { kgProgress } from "./kgMilestones";
+import { safeText } from "./safeText";
 import { dobWithAge } from "./age";
 
 /** Normalise a Ghana phone number to WhatsApp international digits (e.g. 0241234567 -> 233241234567). */
@@ -174,9 +175,10 @@ export function buildPtaAnnouncement(student: Student, school: School, meeting: 
   if (meeting.date) lines.push(`📅 Date: ${meeting.date}`);
   if (meeting.time) lines.push(`🕒 Time: ${meeting.time}`);
   if (meeting.venue) lines.push(`📍 Venue: ${meeting.venue}`);
-  if (meeting.agenda.trim()) {
+  const agenda = safeText(meeting.agenda).trim();
+  if (agenda) {
     lines.push("");
-    lines.push(`Agenda: ${meeting.agenda.trim()}`);
+    lines.push(`Agenda: ${agenda}`);
   }
   lines.push("");
   lines.push("Your presence is very important for your ward's education. Thank you.");

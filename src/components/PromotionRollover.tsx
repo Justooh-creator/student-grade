@@ -2,11 +2,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { getData, updateData } from "@/lib/store";
 import { getClassLevel } from "@/lib/ges";
+import { archiveFilename } from "@/lib/archiveFilename";
 import { nextAcademicYear, rolloverStudents, rolloverSummary } from "@/lib/promotion";
 
 function downloadBackup() {
   const d = getData();
-  const name = `EduReport-Archive-${d.school.academicYear.replace("/", "-")}-${d.school.term.replace(" ", "")}.json`;
+  const name = archiveFilename(d.school.academicYear, d.school.term);
   const blob = new Blob([JSON.stringify(d, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);

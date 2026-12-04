@@ -1,9 +1,10 @@
 import { MAX_STUDENTS_PER_CLASS, type ClassId } from "./ges";
+import { safeText } from "./safeText";
 import type { Student } from "./store";
 
 export interface LearnerImportRow { row: number; name: string; admissionNo: string; gender: string; dob?: string }
 export interface ImportIssue { row: number; message: string; }
-const key = (value: string) => value.trim().toLocaleLowerCase().replace(/\s+/g, " ");
+const key = (value: unknown) => safeText(value).trim().toLocaleLowerCase().replace(/\s+/g, " ");
 const header = (value: unknown) => String(value ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const NAME_HEADERS = ["name", "fullname", "learnername", "studentname"];
 const ADM_HEADERS = ["admissionno", "admissionnumber", "admno", "admission"];
@@ -81,7 +82,9 @@ export function planLearnerImport(rows: LearnerImportRow[], existing: Student[],
   const admissions = new Set(inClass.filter((s) => s.admissionNo).map((s) => key(s.admissionNo)));
   const accepted: LearnerImportRow[] = [];
   const skipped: ImportIssue[] = [];
-  rows.forEach((row) => {
+  rows.forEach((input) => {
+    const row = { ...input, name: safeText(input.name).trim().replace(/\s+/g, " "), admissionNo: safeText(input.admissionNo).trim(), gender: safeText(input.gender) };
+    if (!row.name) { skipped.push({ row: row.row, message: "Name is required — skipped." }); return; }
     if (names.has(key(row.name)) || (row.admissionNo && admissions.has(key(row.admissionNo)))) {
       skipped.push({ row: row.row, message: "Duplicate name or admission number — skipped." }); return;
     }

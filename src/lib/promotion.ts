@@ -1,4 +1,5 @@
 import { CLASS_LEVELS, parseClassId, type ClassId } from "./ges";
+import { safeText } from "./safeText";
 import type { Student } from "./store";
 
 /** Next level, keeping the stream: "b1a" → "b2a", "b4" → "b5", Basic 9 → null. */
@@ -10,9 +11,10 @@ export function nextClassId(id: ClassId): ClassId | null {
   return `${CLASS_LEVELS[i + 1]!.id}${p.stream ?? ""}` as ClassId;
 }
 
-export function nextAcademicYear(year: string): string {
-  const m = /^(\d{4})\s*\/\s*(\d{4})$/.exec(year.trim());
-  if (!m) return year;
+export function nextAcademicYear(year: string | null | undefined): string {
+  const text = safeText(year);
+  const m = /^(\d{4})\s*\/\s*(\d{4})$/.exec(text.trim());
+  if (!m) return text;
   return `${Number(m[1]) + 1}/${Number(m[2]) + 1}`;
 }
 

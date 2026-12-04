@@ -8,6 +8,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { compareNames, safeText } from "@/lib/safeText";
 import { useCloud } from "@/lib/cloud";
 import { useAppData } from "@/lib/store";
 import { canEditClass } from "@/lib/classAccess";
@@ -53,9 +54,9 @@ function AttendancePage() {
       ]);
       for (const response of [saved, pupils, early, access]) if (response.error) throw new Error(response.error.message);
       const roster: AttendanceEntry[] = [
-        ...(pupils.data ?? []).map((p) => { const data = p.data as { name?: string; admissionNo?: string }; return { id: p.id, name: data.name ?? "", admissionNo: data.admissionNo ?? "", present: false }; }),
-        ...(early.data ?? []).map((p) => ({ id: p.id, name: p.name, admissionNo: p.admission_no, present: false })),
-      ].sort((a,b) => a.name.localeCompare(b.name));
+        ...(pupils.data ?? []).map((p) => { const data = p.data as { name?: string; admissionNo?: string }; return { id: p.id, name: safeText(data?.name), admissionNo: safeText(data?.admissionNo), present: false }; }),
+        ...(early.data ?? []).map((p) => ({ id: p.id, name: safeText(p.name), admissionNo: safeText(p.admission_no), present: false })),
+      ].sort(compareNames);
       return { saved: saved.data, roster, access: access.data as unknown as AttendanceAccess };
     },
   });

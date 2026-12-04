@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useCanEditClass } from "@/components/ClassLock";
 import { appendLearnerImport, planLearnerImport, type LearnerImportRow, type ImportIssue } from "@/lib/studentImport";
+import { safeText } from "@/lib/safeText";
 import { getData, updateData, useAppData } from "@/lib/store";
 import { getCloud } from "@/lib/cloud";
 import { canEditClass } from "@/lib/classAccess";
@@ -54,7 +55,7 @@ export function LearnerImport({ classId }: { classId: ClassId }) {
 
   function confirm() {
     if (!parsed || sourceClass !== classId) return;
-    parsed.rows = parsed.rows.map((r) => ({ ...r, name: r.name.trim().replace(/\s+/g, " ") })).filter((r) => r.name);
+    parsed.rows = parsed.rows.map((r) => ({ ...r, name: safeText(r.name).trim().replace(/\s+/g, " ") })).filter((r) => r.name);
     try {
       const cloud = getCloud();
       const current = getData();
@@ -94,7 +95,7 @@ export function LearnerImport({ classId }: { classId: ClassId }) {
           {editable ? <div className="space-y-2">
             <p className="text-sm text-muted-foreground">Check each name and fix any spelling before adding.</p>
             <div className="max-h-80 space-y-2 overflow-auto">{parsed.rows.map((r, i) => <div key={i} className="grid grid-cols-[1fr_auto] gap-1.5 rounded-md border border-border p-2 sm:grid-cols-[2fr_1fr_7rem_9.5rem_auto]">
-              <input aria-label={`Learner ${i + 1} name`} value={r.name} onChange={(e) => editRow(i, { name: e.target.value })} className="col-span-1 rounded border border-input bg-background px-2" placeholder="Full name" />
+              <input aria-label={`Learner ${i + 1} name`} value={safeText(r.name)} onChange={(e) => editRow(i, { name: e.target.value })} className="col-span-1 rounded border border-input bg-background px-2" placeholder="Full name" />
               <button type="button" aria-label="Remove" onClick={() => removeRow(i)} className="row-span-1 px-2 text-destructive sm:order-last"><Trash2 className="size-4" /></button>
               <input aria-label="Admission no." value={r.admissionNo} onChange={(e) => editRow(i, { admissionNo: e.target.value })} className="rounded border border-input bg-background px-2" placeholder="Adm. no." />
               <select aria-label="Gender" value={r.gender} onChange={(e) => editRow(i, { gender: e.target.value })} className="rounded border border-input bg-background px-2"><option value="">Gender</option><option>Male</option><option>Female</option></select>

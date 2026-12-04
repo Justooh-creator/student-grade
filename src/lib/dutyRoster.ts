@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { notificationsOptedOut } from "@/lib/pushNotifications";
+import { safeText } from "./safeText";
 import { useCloud } from "@/lib/cloud";
 
 export const DUTY_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] as const;
@@ -34,7 +35,7 @@ export function weekLabel(weekStart: string) {
   return `${f(s)} – ${f(e)} ${e.getUTCFullYear()}`;
 }
 
-const cleanDutyLabel = (d: string) => d.replace(/\s*\(whole week\)/gi, "").trim() || "Teacher on Duty";
+const cleanDutyLabel = (d: string) => safeText(d).replace(/\s*\(whole week\)/gi, "").trim() || "Teacher on Duty";
 
 export function buildRosterText(r: Pick<DutyRoster, "week_start" | "entries" | "notes" | "week_number">, schoolName?: string, onlyTeacher?: string) {
   const list = onlyTeacher ? r.entries.filter((e) => e.teacherId === onlyTeacher || e.teacherName === onlyTeacher) : r.entries;

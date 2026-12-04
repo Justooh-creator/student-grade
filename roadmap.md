@@ -52,6 +52,11 @@
 - [ ] Batch 2: head-only bin clearing, 15-day display countdown, collapsed developer bin/permanent clearing, targeted developer announcements.
 - [ ] Verify both batches with tests and signed-in preview/print flows.
 
+## Missing-information crash safeguards
+- [ ] Protect learner/register sorting, attendance and Account Office name handling.
+- [ ] Protect duty sharing/saving, learner imports, archive filenames and PTA sharing.
+- [ ] Run regression tests and check the affected preview flow without publishing.
+
 ## November 29 build
 - [x] Redesign the public sign-up page with Ghanaian hero artwork, colourful feature cards and refined form styling.
 - [x] Prevent deactivated broadcast flashes and refresh active announcements live without exposing school records.

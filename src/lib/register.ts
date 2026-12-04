@@ -1,4 +1,5 @@
 import type { AttendanceEntry } from "./attendance";
+import { compareNames, safeText } from "./safeText";
 
 /** School days (Mon–Fri) of a month, as yyyy-MM-dd strings. */
 export function schoolDays(year: number, month: number): string[] {
@@ -51,15 +52,15 @@ export function weekGroups(days: string[]): number[][] {
 }
 
 export type Sex = "M" | "F" | "";
-export function sexOf(gender?: string): Sex {
-  const g = (gender ?? "").trim().toLowerCase();
+export function sexOf(gender?: string | null): Sex {
+  const g = safeText(gender).trim().toLowerCase();
   return g.startsWith("m") || g === "boy" ? "M" : g.startsWith("f") || g === "girl" ? "F" : "";
 }
 
 /** Sort learners in Ghana GES order: boys A–Z, then girls A–Z, then unspecified gender A–Z. */
-export function sortLearnersBoysFirst<T extends { name: string; gender?: string }>(learners: T[]): T[] {
-  const rank = (g?: string) => { const s = sexOf(g); return s === "M" ? 0 : s === "F" ? 1 : 2; };
-  return [...learners].sort((a, b) => rank(a.gender) - rank(b.gender) || a.name.trim().localeCompare(b.name.trim(), undefined, { sensitivity: "base" }));
+export function sortLearnersBoysFirst<T extends { name?: unknown; gender?: string | null }>(learners: T[]): T[] {
+  const rank = (g?: string | null) => { const s = sexOf(g); return s === "M" ? 0 : s === "F" ? 1 : 2; };
+  return [...learners].sort((a, b) => rank(a.gender) - rank(b.gender) || safeText(a.name).trim().localeCompare(safeText(b.name).trim(), undefined, { sensitivity: "base" }));
 }
 
 /** Running cumulative weekly attendance for one learner; unmarked/future weeks return null. */
@@ -102,8 +103,8 @@ export const REGISTER_GAP_ROWS = 3;
  * GES register order: boys A–Z, a few blank rows, then girls A–Z, then any learner whose sex is not recorded.
  * `null` marks a blank gap row. The gap is only added when boys are followed by other learners.
  */
-export function registerOrder<T extends { name: string; gender: string }>(learners: T[], gap = REGISTER_GAP_ROWS): (T | null)[] {
-  const byName = (a: T, b: T) => a.name.localeCompare(b.name);
+export function registerOrder<T extends { name?: unknown; gender?: string | null }>(learners: T[], gap = REGISTER_GAP_ROWS): (T | null)[] {
+  const byName = compareNames;
   const pick = (sex: Sex) => learners.filter((l) => sexOf(l.gender) === sex).sort(byName);
   const boys = pick("M");
   const rest = [...pick("F"), ...pick("")];
