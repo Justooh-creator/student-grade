@@ -46,3 +46,4 @@
 - Bin clearing handles pending/restored archives via empty_student_bin: heads hide their school view; developers delete archives, never active learners.
 - Broadsheet subject summaries print on their own named landscape page and reuse subjectSummary, preserving score-sheet pagination and Excel parity.
 - Push ownership uses register_device_push with matching device keys and caller-derived membership; sign-out detaches this browser so shared devices cannot retain the previous recipient.
+- Guard stored learner names with a trigger; new sync rows merge against an empty base to avoid clashes.
