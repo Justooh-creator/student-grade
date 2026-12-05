@@ -3,7 +3,7 @@ import { getClassLevel, isJhs, isKg, schoolClassIds, type ClassId } from "./ges"
 import type { School } from "./store";
 
 export const TT_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] as const;
-export type Period = { start: string; end: string; label: string; isBreak?: boolean };
+export type Period = { start: string; end: string; label: string; isBreak?: boolean; isActivity?: boolean };
 /** cells[day][periodIndex] = subject */
 export type Timetable = { periods: Period[]; cells: Record<string, string[]> };
 
@@ -79,7 +79,7 @@ export function retimeTimetable(tt: Timetable, open: string, close: string): Tim
     const d = Math.max(0, toMin(p.end) - toMin(p.start));
     const gap = i === 0 ? 0 : Math.max(0, toMin(p.start) - toMin(ps[i - 1]!.end));
     fixed += gap;
-    if (p.isBreak) fixed += d; else lessons += d;
+    if (p.isBreak || p.isActivity) fixed += d; else lessons += d;
   });
   const room = c - o - fixed;
   if (lessons === 0 || room < 5) return null;
@@ -90,7 +90,7 @@ export function retimeTimetable(tt: Timetable, open: string, close: string): Tim
     const d = Math.max(0, toMin(p.end) - toMin(p.start));
     const gap = i === 0 ? 0 : Math.max(0, toMin(p.start) - toMin(ps[i - 1]!.end));
     const s0 = cur + gap;
-    cur = s0 + (p.isBreak ? d : d * factor);
+    cur = s0 + (p.isBreak || p.isActivity ? d : d * factor);
     const end = i === ps.length - 1 ? c : r5(cur);
     return { ...p, start: hhmm(r5(s0)), end: hhmm(end) };
   });
@@ -129,6 +129,19 @@ export function getTimetable(school: School, classId: ClassId): Timetable {
 }
 
 const toMin = (t: string) => { const [h, m] = t.split(":").map(Number); return (h ?? 0) * 60 + (m ?? 0); };
+
+/** Named non-subject activities share the timetable's existing save and time-edit flow. */
+export function addCustomPeriod(tt: Timetable, name: string, minutes = 40): Timetable | null {
+  const label = name.trim();
+  const start = tt.periods.at(-1)?.end ?? "08:00";
+  if (!label || !/^([01]\d|2[0-3]):[0-5]\d$/.test(start) || !Number.isInteger(minutes) || minutes <= 0) return null;
+  const end = toMin(start) + minutes;
+  if (end >= 24 * 60) return null;
+  return {
+    periods: [...tt.periods, { start, end: hhmm(end), label, isActivity: true }],
+    cells: Object.fromEntries(TT_DAYS.map((day) => [day, [...(tt.cells[day] ?? []), label]])),
+  };
+}
 
 /** Change one exact start/end time and carry the adjustment through the rest of the day. */
 export function cascadePeriodTime(tt: Timetable, index: number, key: "start" | "end", value: string): Timetable | null {
@@ -181,7 +194,7 @@ export function upcomingLessons(school: School, userId: string | null | undefine
     const tt = getTimetable(school, c);
     tt.periods.forEach((p, i) => {
       const subject = tt.cells[day]?.[i] ?? "";
-      if (p.isBreak || !subject || isBreakLabel(subject)) return;
+      if (p.isBreak || p.isActivity || !subject || isBreakLabel(subject)) return;
       if (!(subs[subject] ?? []).includes(userId)) return;
       const diff = toMin(p.start) - nowMin;
       if (diff >= 0 && diff <= within) out.push({ classId: c, className: getClassLevel(c).name, subject, start: p.start, minutes: diff });

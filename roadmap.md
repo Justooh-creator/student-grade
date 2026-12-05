@@ -52,6 +52,10 @@
 - [ ] Batch 2: head-only bin clearing, 15-day display countdown, collapsed developer bin/permanent clearing, targeted developer announcements.
 - [ ] Verify both batches with tests and signed-in preview/print flows.
 
+## December 5 custom periods
+- [x] Add named custom activities alongside periods and breaks, preserving existing timetable saves.
+- [ ] Test custom activities and verify weekly/daily mobile preview without publishing.
+
 ## Missing-information crash safeguards
 - [ ] Protect learner/register sorting, attendance and Account Office name handling.
 - [ ] Protect duty sharing/saving, learner imports, archive filenames and PTA sharing.

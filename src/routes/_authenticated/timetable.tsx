@@ -2,10 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
 import { useAppData } from "@/lib/store";
 import { useCloud } from "@/lib/cloud";
 import { CLASS_LEVELS, getClassLevel, schoolClassIds, type ClassId } from "@/lib/ges";
-import { LEVEL_HOURS, LEVEL_NAMES, TT_DAYS, canEditTimetable, cascadePeriodTime, defaultTimetable, fmt12, getTimetable, levelOf, periodMinutes, retimeTimetable, validTimetableTimes, type Timetable, type TimetableLevel } from "@/lib/timetable";
+import { LEVEL_HOURS, LEVEL_NAMES, TT_DAYS, addCustomPeriod, canEditTimetable, cascadePeriodTime, defaultTimetable, fmt12, getTimetable, levelOf, periodMinutes, retimeTimetable, validTimetableTimes, type Timetable, type TimetableLevel } from "@/lib/timetable";
 
 export const Route = createFileRoute("/_authenticated/timetable")({
   head: () => ({
@@ -76,6 +78,13 @@ function TimetablePage() {
     periods: t.periods.filter((_, j) => j !== i),
     cells: Object.fromEntries(TT_DAYS.map((d) => [d, (t.cells[d] ?? []).filter((_, j) => j !== i)])),
   }));
+  const addActivity = () => {
+    const name = window.prompt("Custom period name (Worship, PLC, or another activity)", "Worship");
+    if (name === null) return;
+    const next = addCustomPeriod(tt, name);
+    if (!next) { toast.error("Enter an activity name and leave room before midnight."); return; }
+    setTt(next);
+  };
   const pickLevel = (l: TimetableLevel) => { setLevel(l); setOpenT(LEVEL_HOURS[l].open); setCloseT(LEVEL_HOURS[l].close); };
   const applyHours = () => {
     const ids = classList.filter((c) => levelOf(c) === level);
@@ -100,8 +109,9 @@ function TimetablePage() {
 
   const cell = (d: string, i: number) => {
     const v = tt.cells[d]?.[i] ?? "";
-    const p = tt.periods[i]!;
-    if (!edit || p.isBreak) return <span className={p.isBreak ? "italic text-muted-foreground" : "font-semibold"}>{v}</span>;
+    const p = tt.periods[i];
+    if (!p) return null;
+    if (!edit || p.isBreak || p.isActivity) return <span className={p.isBreak ? "italic text-muted-foreground" : "font-semibold"}>{v}</span>;
     return (
       <select className={inp} value={v} onChange={(e) => setCell(d, i, e.target.value)}>
         {[v, ...subjects.filter((s) => s !== v), "Free / Library"].map((s) => <option key={s}>{s}</option>)}
@@ -132,6 +142,7 @@ function TimetablePage() {
             <button onClick={save} className="rounded-md bg-primary px-3 py-2 font-bold text-primary-foreground">Save</button>
             <button onClick={() => addSlot(false)} className="rounded-md border border-border bg-card px-3 py-2 font-bold">+ Add period</button>
             <button onClick={() => addSlot(true)} className="rounded-md border border-border bg-card px-3 py-2 font-bold">+ Add break</button>
+            <Button variant="outline" onClick={addActivity}><Plus aria-hidden="true" />Add custom period</Button>
             <button onClick={reset} className="rounded-md border border-border bg-card px-3 py-2 font-bold">Load GES default</button>
             <button onClick={() => { setTt(getTimetable(school, classId)); setEdit(false); }} className="px-3 py-2 font-bold">Cancel</button>
           </>}

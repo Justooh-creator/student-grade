@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canEditTimetable, cascadePeriodTime, defaultTimetable, periodMinutes, retimeTimetable, validTimetableTimes } from "./timetable";
+import { TT_DAYS, addCustomPeriod, canEditTimetable, cascadePeriodTime, defaultTimetable, periodMinutes, retimeTimetable, validTimetableTimes } from "./timetable";
 
 const close = (id: Parameters<typeof defaultTimetable>[0]) => defaultTimetable(id).periods.at(-1)!.end;
 
@@ -57,4 +57,30 @@ describe("canEditTimetable", () => {
   it("assigned class teacher edits own class", () => { expect(canEditTimetable({ ...base, role: "teacher", userId: "t1" })).toBe(true); });
   it("other teachers cannot edit", () => { expect(canEditTimetable({ ...base, role: "teacher", userId: "t2" })).toBe(false); });
   it("offline users can edit", () => { expect(canEditTimetable({ inSchool: false, classId: "b4" })).toBe(true); });
+});
+
+describe("custom periods", () => {
+  it.each(["Worship", "PLC", "Clubs"])("adds %s to every day without altering existing lessons", (name) => {
+    const base = defaultTimetable("b7");
+    const next = addCustomPeriod(base, name);
+    expect(next?.periods.at(-1)).toEqual({ start: "15:00", end: "15:40", label: name, isActivity: true });
+    expect(next?.periods.slice(0, -1)).toEqual(base.periods);
+    for (const day of TT_DAYS) {
+      expect(next?.cells[day]?.at(-1)).toBe(name);
+      expect(next?.cells[day]?.slice(0, -1)).toEqual(base.cells[day]);
+    }
+  });
+  it("keeps a custom activity's duration when school hours change", () => {
+    const base = addCustomPeriod(defaultTimetable("b7"), "PLC", 30);
+    if (!base) throw new Error("Missing custom timetable");
+    const next = retimeTimetable(base, "07:30", "16:00");
+    const activity = next?.periods.at(-1);
+    expect(activity && periodMinutes(activity)).toBe(30);
+  });
+  it("rejects blank activity names", () => {
+    expect(addCustomPeriod(defaultTimetable("b7"), "  ")).toBeNull();
+  });
+  it("rejects activities extending beyond midnight", () => {
+    expect(addCustomPeriod({ periods: [{ start: "23:00", end: "23:45", label: "P1" }], cells: {} }, "PLC")).toBeNull();
+  });
 });
