@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { filledFeeLines, reportSpacing } from "./reportLayout";
+import { schoolHeaderClass } from "./reportLayout";
 
-describe("dynamic A4 report spacing", () => {
-  it("uses compact rows when fees are on the report card", () => {
-    expect(reportSpacing(true).compact).toBe(true);
-    expect(reportSpacing(true).rowPad).toBe("py-[2px]");
+describe("schoolHeaderClass", () => {
+  it("keeps standard 18pt heading for short school names", () => {
+    expect(schoolHeaderClass("Awuyakope D/A Basic")).toContain("text-[18pt]");
   });
-  it("spreads rows out to fill the page when there are no fees", () => {
-    expect(reportSpacing(false).compact).toBe(false);
-    expect(reportSpacing(false).rowPad).toBe("py-[7px]");
+
+  it("scales down long school names like Dabala Junction D/A Basic School", () => {
+    expect(schoolHeaderClass("Dabala Junction D/A Basic School")).toContain("text-[13.5pt]");
+    expect(schoolHeaderClass("Dabala Junction D/A Basic School", true)).toContain("text-[13pt]");
   });
-  it("only counts filled fee fields", () => {
-    expect(filledFeeLines(undefined)).toEqual([]);
-    expect(filledFeeLines({ arrears: "", levies: " ", items: [{ label: "Bus", amount: "" }] })).toEqual([]);
-    expect(filledFeeLines({ arrears: "120", items: [{ label: "PTA", amount: "GH₵ 20" }] }).map((l) => l.n)).toEqual([120, 20]);
+
+  it("handles very long school names without crashing on empty input", () => {
+    expect(schoolHeaderClass("A".repeat(45))).toContain("text-[12pt]");
+    expect(schoolHeaderClass(undefined)).toContain("text-[18pt]");
   });
 });

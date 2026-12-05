@@ -3,7 +3,7 @@ import {
   KG_LEVELS, getClassLevel, usesCat, nextClassName, ordinal, teacherRemarkFor,
 } from "@/lib/ges";
 import { classRanking, computeStudentResult } from "@/lib/results";
-import { filledFeeLines, reportSpacing } from "@/lib/reportLayout";
+import { filledFeeLines, reportSpacing, schoolHeaderClass } from "@/lib/reportLayout";
 import type { School, Student } from "@/lib/store";
 import { dobWithAge } from "@/lib/age";
 import { KgReportSheet } from "./KgReportSheet";
@@ -43,7 +43,7 @@ function TerminalReportSheet({ student, students, school, watermark = false }: {
               )}
             </div>
             <div className="mx-[25mm] min-h-[26mm]">
-            <h1 className="font-display text-[18pt] font-bold uppercase tracking-[0.08em]">
+            <h1 className={`font-display font-bold uppercase ${schoolHeaderClass(school.name)}`}>
               {school.name || "School Name"}
             </h1>
             {school.motto?.trim() && <p className="text-[9pt] font-bold italic">“{school.motto.trim()}”</p>}

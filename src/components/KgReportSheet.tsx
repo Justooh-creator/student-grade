@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { getClassLevel, nextClassName } from "@/lib/ges";
 import { KG_RATINGS, kgProgress } from "@/lib/kgMilestones";
 import { ageLabel, formatDob } from "@/lib/age";
-import { filledFeeLines } from "@/lib/reportLayout";
+import { filledFeeLines, schoolHeaderClass } from "@/lib/reportLayout";
 import type { School, Student } from "@/lib/store";
 
 /** KG 1–2 "Kindergarten Learners Progress Report": term checklist rated VG / G / NI / NSA on one A4 page. */
@@ -37,7 +37,7 @@ export function KgReportSheet({ student, school, watermark = false }: { student:
           {student.photo ? <img src={student.photo} alt="Learner passport" className="h-full w-full object-cover" /> : <span className="px-1 text-[7pt] font-bold uppercase leading-tight text-[#1b1a16]/45">Affix passport photo</span>}
         </div>
         <div className="mx-[24mm] min-h-[24mm]">
-          <h1 className="font-display text-[17pt] font-bold uppercase tracking-[0.06em]">{school.name || "School Name"}</h1>
+          <h1 className={`font-display font-bold uppercase ${schoolHeaderClass(school.name, true)}`}>{school.name || "School Name"}</h1>
           {school.motto?.trim() && <p className="text-[9pt] font-bold italic">“{school.motto.trim()}”</p>}
           <p className="text-[9pt] font-bold">{school.address || "School address"}</p>
           {school.contactPhone?.trim() && <p className="num text-[9pt] font-bold">School contact: {school.contactPhone.trim()}</p>}
