@@ -49,8 +49,8 @@ export const scanRegisterPhoto = createServerFn({ method: "POST" })
       contents: [{ role: "user", parts: [{ text: PROMPT }, { inline_data: { mime_type: m[1], data: m[2] } }] }],
       generationConfig: { temperature: 0, responseMimeType: "application/json", responseSchema: schema },
     });
-    // Newest first; fall through to the next model when one is busy or retired.
-    const models = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-flash-latest"];
+    // Active, high-availability models first; fall through when a model is busy, throttled, or retired.
+    const models = ["gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-3.8-flash"];
     let res: Response | null = null;
     for (const model of models) {
       try {
@@ -64,7 +64,7 @@ export const scanRegisterPhoto = createServerFn({ method: "POST" })
         res = null;
         continue;
       }
-      if (res.ok || ![404, 500, 503].includes(res.status)) break;
+      if (res.ok || ![404, 429, 500, 502, 503, 504].includes(res.status)) break;
       console.warn("scanRegisterPhoto model unavailable", model, res.status);
     }
     if (!res) throw new Error("Could not reach the photo scanner. Check your internet connection and try again.");
