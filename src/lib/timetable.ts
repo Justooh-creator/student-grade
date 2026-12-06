@@ -130,6 +130,9 @@ export function getTimetable(school: School, classId: ClassId): Timetable {
 
 const toMin = (t: string) => { const [h, m] = t.split(":").map(Number); return (h ?? 0) * 60 + (m ?? 0); };
 
+export const CUSTOM_PERIOD_PRESETS = ["Worship", "PLC", "Assembly", "Guidance & Counselling", "Clubs", "Library", "Sports"] as const;
+export const CUSTOM_PERIOD_DURATIONS = [15, 30, 40, 60] as const;
+
 /** Named non-subject activities share the timetable's existing save and time-edit flow. */
 export function addCustomPeriod(tt: Timetable, name: string, minutes = 40): Timetable | null {
   const label = name.trim();

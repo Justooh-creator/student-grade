@@ -83,4 +83,11 @@ describe("custom periods", () => {
   it("rejects activities extending beyond midnight", () => {
     expect(addCustomPeriod({ periods: [{ start: "23:00", end: "23:45", label: "P1" }], cells: {} }, "PLC")).toBeNull();
   });
+  it("supports custom durations and rejects zero or negative minutes", () => {
+    const base = defaultTimetable("b7");
+    const next = addCustomPeriod(base, "Worship", 15);
+    expect(next?.periods.at(-1)).toEqual({ start: "15:00", end: "15:15", label: "Worship", isActivity: true });
+    expect(addCustomPeriod(base, "Worship", 0)).toBeNull();
+    expect(addCustomPeriod(base, "Worship", -10)).toBeNull();
+  });
 });

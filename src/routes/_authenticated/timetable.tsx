@@ -3,11 +3,13 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Plus } from "lucide-react";
 import { useAppData } from "@/lib/store";
 import { useCloud } from "@/lib/cloud";
 import { CLASS_LEVELS, getClassLevel, schoolClassIds, type ClassId } from "@/lib/ges";
-import { LEVEL_HOURS, LEVEL_NAMES, TT_DAYS, addCustomPeriod, canEditTimetable, cascadePeriodTime, defaultTimetable, fmt12, getTimetable, levelOf, periodMinutes, retimeTimetable, validTimetableTimes, type Timetable, type TimetableLevel } from "@/lib/timetable";
+import { CUSTOM_PERIOD_DURATIONS, CUSTOM_PERIOD_PRESETS, LEVEL_HOURS, LEVEL_NAMES, TT_DAYS, addCustomPeriod, canEditTimetable, cascadePeriodTime, defaultTimetable, fmt12, getTimetable, levelOf, periodMinutes, retimeTimetable, validTimetableTimes, type Timetable, type TimetableLevel } from "@/lib/timetable";
 
 export const Route = createFileRoute("/_authenticated/timetable")({
   head: () => ({
@@ -39,6 +41,9 @@ function TimetablePage() {
   const [level, setLevel] = useState<TimetableLevel>("primary");
   const [openT, setOpenT] = useState(LEVEL_HOURS.primary.open);
   const [closeT, setCloseT] = useState(LEVEL_HOURS.primary.close);
+  const [customOpen, setCustomOpen] = useState(false);
+  const [customName, setCustomName] = useState("Worship");
+  const [customMins, setCustomMins] = useState(40);
   const classList = schoolClassIds(school);
   if (!classList.includes(classId)) {
     const fallback = classList.find((c) => c.startsWith("b7")) ?? classList[0]!;
@@ -79,11 +84,10 @@ function TimetablePage() {
     cells: Object.fromEntries(TT_DAYS.map((d) => [d, (t.cells[d] ?? []).filter((_, j) => j !== i)])),
   }));
   const addActivity = () => {
-    const name = window.prompt("Custom period name (Worship, PLC, or another activity)", "Worship");
-    if (name === null) return;
-    const next = addCustomPeriod(tt, name);
-    if (!next) { toast.error("Enter an activity name and leave room before midnight."); return; }
+    const next = addCustomPeriod(tt, customName, customMins);
+    if (!next) { toast.error("Enter an activity name, a valid duration, and leave room before midnight."); return; }
     setTt(next);
+    setCustomOpen(false);
   };
   const pickLevel = (l: TimetableLevel) => { setLevel(l); setOpenT(LEVEL_HOURS[l].open); setCloseT(LEVEL_HOURS[l].close); };
   const applyHours = () => {
@@ -142,7 +146,7 @@ function TimetablePage() {
             <button onClick={save} className="rounded-md bg-primary px-3 py-2 font-bold text-primary-foreground">Save</button>
             <button onClick={() => addSlot(false)} className="rounded-md border border-border bg-card px-3 py-2 font-bold">+ Add period</button>
             <button onClick={() => addSlot(true)} className="rounded-md border border-border bg-card px-3 py-2 font-bold">+ Add break</button>
-            <Button variant="outline" onClick={addActivity}><Plus aria-hidden="true" />Add custom period</Button>
+            <Button variant="outline" onClick={() => { setCustomName("Worship"); setCustomMins(40); setCustomOpen(true); }}><Plus aria-hidden="true" />Add custom period</Button>
             <button onClick={reset} className="rounded-md border border-border bg-card px-3 py-2 font-bold">Load GES default</button>
             <button onClick={() => { setTt(getTimetable(school, classId)); setEdit(false); }} className="px-3 py-2 font-bold">Cancel</button>
           </>}
@@ -195,7 +199,7 @@ function TimetablePage() {
                 </thead>
                 <tbody>
                   {tt.periods.map((p, i) => (
-                    <tr key={i} className={p.isBreak ? "bg-muted" : ""}>
+                    <tr key={i} className={p.isBreak ? "bg-muted" : p.isActivity ? "bg-accent/40" : ""}>
                       <td className="whitespace-nowrap border border-border p-2 font-bold">
                         {edit ? <div className="space-y-1"><div className="flex gap-1"><input type="time" aria-label={`${p.label} start time`} className={inp} value={p.start} onChange={(e) => setPer(i, "start", e.target.value)} /><input type="time" aria-label={`${p.label} end time`} className={inp} value={p.end} onChange={(e) => setPer(i, "end", e.target.value)} /><button onClick={() => delSlot(i)} aria-label="Delete slot" className="px-1 font-bold text-destructive">✕</button></div><span className="block text-xs font-medium text-muted-foreground">{periodMinutes(p)} minutes</span></div>
                           : `${fmt12(p.start)} – ${fmt12(p.end)}`}
@@ -209,7 +213,7 @@ function TimetablePage() {
           ) : (
             <div className="space-y-2">
               {tt.periods.map((p, i) => (
-                <div key={i} className={`flex items-center gap-3 rounded-md border border-border p-3 ${p.isBreak ? "bg-muted" : "bg-card"}`}>
+                <div key={i} className={`flex items-center gap-3 rounded-md border border-border p-3 ${p.isBreak ? "bg-muted" : p.isActivity ? "bg-accent/40" : "bg-card"}`}>
                   <div className={edit ? "w-32 shrink-0 space-y-1" : "w-28 shrink-0 font-bold"}>
                     {edit ? (
                       <>
@@ -229,6 +233,44 @@ function TimetablePage() {
           )}
         </div>
       </main>
+      <Dialog open={customOpen} onOpenChange={setCustomOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add custom period</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <p className="text-sm font-medium">Quick presets</p>
+              <div className="flex flex-wrap gap-1.5">
+                {CUSTOM_PERIOD_PRESETS.map((preset) => (
+                  <Button key={preset} type="button" size="sm" variant={customName === preset ? "default" : "outline"} onClick={() => setCustomName(preset)}>
+                    {preset}
+                  </Button>
+                ))}
+              </div>
+            </div>
+            <label className="block space-y-1.5 text-sm font-medium">
+              Activity name
+              <Input value={customName} onChange={(e) => setCustomName(e.target.value)} placeholder="e.g. Worship, PLC, Clubs" />
+            </label>
+            <div className="space-y-2">
+              <p className="text-sm font-medium">Duration (minutes)</p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {CUSTOM_PERIOD_DURATIONS.map((m) => (
+                  <Button key={m} type="button" size="sm" variant={customMins === m ? "default" : "outline"} onClick={() => setCustomMins(m)}>
+                    {m} min
+                  </Button>
+                ))}
+                <Input type="number" min={5} max={240} aria-label="Custom duration in minutes" className="w-20" value={customMins} onChange={(e) => setCustomMins(Math.max(0, Number(e.target.value)))} />
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setCustomOpen(false)}>Cancel</Button>
+            <Button type="button" onClick={addActivity}>Add period</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
