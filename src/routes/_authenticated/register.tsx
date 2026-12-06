@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCloud } from "@/lib/cloud";
 import { useAppData } from "@/lib/store";
+import { MAX_STUDENTS_PER_CLASS } from "@/lib/ges";
 import { supabase } from "@/integrations/supabase/client";
 import { attendanceClasses, attendanceClassName, type AttendanceEntry } from "@/lib/attendance";
 import { registerDays, registerMarks, weekGroups, sexOf, dailySexTotals, weeklyTotals, registerOrder, cumulativeWeekTotals } from "@/lib/register";
@@ -61,7 +62,7 @@ function RegisterPage() {
   const learners = order.filter((l): l is Learner => l !== null);
   const rows = registerMarks(learners.map((l) => l.id), days, blank ? {} : q.data?.byDay ?? {});
   const gapRows = order.length - learners.length;
-  const blankRows = Math.max(0, Math.min(5, 35 - learners.length) - gapRows);
+  const blankRows = Math.max(0, Math.min(5, MAX_STUDENTS_PER_CLASS - learners.length) - gapRows);
   const weeks = weekGroups(days);
   const closedKey = `edureport-register-closed:${cloud.schoolId ?? "local"}:${month}`;
   const [closed, setClosed] = useState<Record<string, string>>({});

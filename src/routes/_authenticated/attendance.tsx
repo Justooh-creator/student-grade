@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { compareNames, safeText } from "@/lib/safeText";
 import { useCloud } from "@/lib/cloud";
 import { useAppData } from "@/lib/store";
+import { MAX_STUDENTS_PER_CLASS } from "@/lib/ges";
 import { canEditClass } from "@/lib/classAccess";
 import { supabase } from "@/integrations/supabase/client";
 import { attendanceClasses, attendanceClassName, attendanceSummary, isEarlyAttendanceClass, type AttendanceEntry, type AttendanceAccess } from "@/lib/attendance";
@@ -115,7 +116,7 @@ function AttendancePage() {
           {isEarlyAttendanceClass(classId) && editable && <form onSubmit={(e) => { e.preventDefault(); if (name.trim()) earlyChange.mutate(undefined); }} className="mt-5 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
             <label className="text-sm font-semibold">Learner name<Input aria-label="Learner name" className="mt-2" value={name} onChange={(e) => setName(e.target.value)} required maxLength={150} disabled={busy || dirty} /></label>
             <label className="text-sm font-semibold">Admission no. (optional)<Input aria-label="Admission number" className="mt-2" value={admissionNo} onChange={(e) => setAdmissionNo(e.target.value)} maxLength={100} disabled={busy || dirty} /></label>
-            <Button type="submit" disabled={busy || dirty || (register.data?.roster.length ?? 0) >= 35 || !name.trim()}><Plus />Add learner</Button>
+            <Button type="submit" disabled={busy || dirty || (register.data?.roster.length ?? 0) >= MAX_STUDENTS_PER_CLASS || !name.trim()}><Plus />Add learner</Button>
           </form>}
           {rosterChanged && <div className="mt-4 border-l-4 border-accent bg-muted p-3 text-sm">The class list has changed since this attendance was saved. <Button variant="link" disabled={busy || !editable} onClick={() => { const old = new Map(entries.map((e) => [e.id,e.present])); setEntries((register.data?.roster ?? []).map((e) => ({ ...e, present: old.get(e.id) ?? false }))); setDirty(true); }}>Use current class list</Button></div>}
           <div className="my-5 grid grid-cols-3 border-y border-border py-4">

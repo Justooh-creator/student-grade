@@ -14,7 +14,7 @@ import { extractSignature } from "@/lib/images";
 import { GHANA_REGIONS, REGION_NAMES } from "@/lib/ghana";
 import { PromotionRollover } from "@/components/PromotionRollover";
 import { ConnectSchoolCard } from "@/components/ConnectSchoolCard";
-import { baseClassId, classStream, STREAM_LETTERS, type ClassId } from "@/lib/ges";
+import { baseClassId, classStream, STREAM_LETTERS, MAX_STUDENTS_PER_CLASS, type ClassId } from "@/lib/ges";
 
 function shrinkImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -194,7 +194,7 @@ function SetupPage() {
                 <option value="3">3 streams (A, B &amp; C)</option>
               </select>
               <span className="mt-1 block text-xs text-muted-foreground">
-                Each stream has its own register (max 35), marks, positions and reports. Existing learners move to stream A.
+                Each stream has its own register (max {MAX_STUDENTS_PER_CLASS}), marks, positions and reports. Existing learners move to stream A.
               </span>
             </label>
             <label className="block">

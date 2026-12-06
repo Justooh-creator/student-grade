@@ -11,7 +11,7 @@ import { safeText } from "@/lib/safeText";
 import { getData, updateData, useAppData } from "@/lib/store";
 import { getCloud } from "@/lib/cloud";
 import { canEditClass } from "@/lib/classAccess";
-import { getClassLevel, type ClassId } from "@/lib/ges";
+import { getClassLevel, MAX_STUDENTS_PER_CLASS, type ClassId } from "@/lib/ges";
 import { formatDob } from "@/lib/age";
 
 export function LearnerImport({ classId }: { classId: ClassId }) {
@@ -91,7 +91,7 @@ export function LearnerImport({ classId }: { classId: ClassId }) {
         {busy ? <p role="status">Reading register… this can take up to a minute.</p> : parsed && plan && <>
           <div className="flex flex-wrap gap-3 text-sm font-semibold"><span>{plan.accepted.length} new learners</span><span>{plan.skipped.length} duplicates skipped</span><span>{parsed.issues.length} invalid rows</span>{plan.accepted.some((r) => r.dob) && <span>{plan.accepted.filter((r) => r.dob).length} with date of birth</span>}<span>{plan.remaining} spaces available</span></div>
           {sourceClass !== classId && <p role="alert" className="text-destructive">The selected class changed. Close this window and choose the register again.</p>}
-          {plan.overCapacity && <p role="alert" className="text-destructive">35 learners maximum per class. This register exceeds the {plan.remaining} remaining spaces. Reduce the register and try again; nothing will be imported.</p>}
+          {plan.overCapacity && <p role="alert" className="text-destructive">{MAX_STUDENTS_PER_CLASS} learners maximum per class. This register exceeds the {plan.remaining} remaining spaces. Reduce the register and try again; nothing will be imported.</p>}
           {editable ? <div className="space-y-2">
             <p className="text-sm text-muted-foreground">Check each name and fix any spelling before adding.</p>
             <div className="max-h-80 space-y-2 overflow-auto">{parsed.rows.map((r, i) => <div key={i} className="grid grid-cols-[1fr_auto] gap-1.5 rounded-md border border-border p-2 sm:grid-cols-[2fr_1fr_7rem_9.5rem_auto]">

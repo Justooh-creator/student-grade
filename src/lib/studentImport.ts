@@ -99,7 +99,7 @@ export function planLearnerImport(rows: LearnerImportRow[], existing: Student[],
 export function appendLearnerImport(existing: Student[], rows: LearnerImportRow[], classId: ClassId, canEdit: boolean): Student[] {
   if (!canEdit) throw new Error("This class is view only.");
   const plan = planLearnerImport(rows, existing, classId);
-  if (plan.overCapacity) throw new Error(`This class has room for ${plan.remaining} learners (35 maximum). No learners were imported.`);
+  if (plan.overCapacity) throw new Error(`This class has room for ${plan.remaining} learners (${MAX_STUDENTS_PER_CLASS} maximum). No learners were imported.`);
   return [...existing, ...plan.accepted.map((r): Student => ({
     id: crypto.randomUUID(), name: r.name, admissionNo: r.admissionNo, gender: r.gender, ...(r.dob ? { dob: r.dob } : {}),
     classId, attendance: "", scores: {}, conduct: "", interest: "", remark: "",

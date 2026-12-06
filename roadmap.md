@@ -6,7 +6,7 @@
 - [x] Apply agreed developer attribution across public sign-in and profile.
 - [x] Add public Privacy Policy for Play Store preparation.
 - [x] Prepare 1024 × 500 Play Store feature graphic with existing logo.
-- [x] Add previewed Excel/CSV learner import with 35-learner and assignment safeguards.
+- [x] Add previewed Excel/CSV learner import with class-capacity and assignment safeguards.
 - [x] Add stream-aware class broadsheet preview and licensed landscape print/PDF.- [x] Remove duplicate Payment link from quick navigation.
 - [x] Timetable: add extra periods/breaks (e.g. Third Break) and delete slots.
 - [x] Diagonal "Unofficial preview" watermark on unlicensed report cards (screen only).
@@ -55,6 +55,10 @@
 ## December 5 custom periods
 - [x] Add named custom activities alongside periods and breaks, preserving existing timetable saves.
 - [ ] Test custom activities and verify weekly/daily mobile preview without publishing.
+
+## Class capacity update
+- [x] Raise the shared class/stream limit to 50 and update import, attendance, register and help references without publishing.
+- [ ] Verify 50th/51st learner boundaries and save the change without publishing.
 
 ## Missing-information crash safeguards
 - [ ] Protect learner/register sorting, attendance and Account Office name handling.

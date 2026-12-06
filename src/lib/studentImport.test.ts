@@ -5,12 +5,20 @@ import type { Student } from "./store";
 const learner = (i: number, classId: Student["classId"] = "b1a"): Student => ({ id: String(i), name: `Learner ${i}`, admissionNo: String(i), classId, scores: {}, attendance: "", conduct: "", interest: "", remark: "" });
 const row: LearnerImportRow = { row: 2, name: "New Learner", admissionNo: "N1", gender: "Female" };
 describe("learner register import", () => {
-  it("allows the 35th learner but rejects a 36th without changing records", () => {
-    const current = Array.from({ length: 34 }, (_, i) => learner(i));
+  it("allows the 50th learner but rejects a 51st without changing records", () => {
+    const current = Array.from({ length: 49 }, (_, i) => learner(i));
     const filled = appendLearnerImport(current, [row], "b1a", true);
-    expect(filled).toHaveLength(35);
-    expect(() => appendLearnerImport(filled, [{ ...row, name: "Another", admissionNo: "N2" }], "b1a", true)).toThrow("35 maximum");
-    expect(current).toHaveLength(34);
+    expect(filled).toHaveLength(50);
+    expect(() => appendLearnerImport(filled, [{ ...row, name: "Another", admissionNo: "N2" }], "b1a", true)).toThrow();
+    expect(filled).toHaveLength(50);
+    expect(current).toHaveLength(49);
+  });
+  it("supports a single-stream class of 50 and rejects an oversized batch atomically", () => {
+    const incoming = Array.from({ length: 50 }, (_, i) => ({ ...row, row: i + 2, name: `Pupil ${i}`, admissionNo: `A${i}` }));
+    const current: Student[] = [];
+    expect(appendLearnerImport(current, incoming, "b6", true)).toHaveLength(50);
+    expect(() => appendLearnerImport(current, [...incoming, { ...row, name: "Pupil 51" }], "b6", true)).toThrow();
+    expect(current).toHaveLength(0);
   });
   it("denies import into a view-only class", () => {
     expect(() => appendLearnerImport([], [row], "b1a", false)).toThrow("view only");
@@ -23,8 +31,8 @@ describe("learner register import", () => {
     expect(imported[0]?.scores["Mathematics"]).toEqual({ sba: 40, exam: 45 });
   });
   it("counts capacity and duplicates within the exact stream", () => {
-    const otherStream = Array.from({ length: 35 }, (_, i) => learner(i, "b1b"));
-    expect(planLearnerImport([row], otherStream, "b1a").remaining).toBe(35);
+    const otherStream = Array.from({ length: 50 }, (_, i) => learner(i, "b1b"));
+    expect(planLearnerImport([row], otherStream, "b1a").remaining).toBe(50);
     expect(appendLearnerImport(otherStream, [row], "b1a", true).at(-1)?.classId).toBe("b1a");
   });
   it("imports names, admission numbers and optional gender but no scores", () => {

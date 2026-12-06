@@ -27,7 +27,7 @@ export const Route = createFileRoute("/_authenticated/students")({
   head: () => ({
     meta: [
       { title: "Student Details — SBA Report Cards" },
-      { name: "description", content: "Add learners per class (max 35) with admission number, attendance, conduct, interest and remarks." },
+      { name: "description", content: `Add learners per class (max ${MAX_STUDENTS_PER_CLASS}) with admission number, attendance, conduct, interest and remarks.` },
       { property: "og:title", content: "Student Details — SBA Report Cards" },
       { property: "og:description", content: "Manage learners for KG 1 to Basic 9 report cards." },
       { property: "og:type", content: "website" },
@@ -130,7 +130,7 @@ function StudentsPage() {
               }}
               className="h-10 rounded-md bg-accent px-5 text-sm font-semibold text-accent-foreground hover:opacity-90 disabled:opacity-50"
             >
-              {full ? "Class full (35 max)" : "Add learner"}
+              {full ? `Class full (${MAX_STUDENTS_PER_CLASS} max)` : "Add learner"}
             </button>
           </div>
           <p className="num mt-2 text-[12px] text-muted-foreground">{list.length} / {MAX_STUDENTS_PER_CLASS} learners</p>

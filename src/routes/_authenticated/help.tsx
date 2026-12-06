@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { useAppData } from "@/lib/store";
+import { MAX_STUDENTS_PER_CLASS } from "@/lib/ges";
 import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
@@ -39,7 +40,7 @@ const SECTIONS: { title: string; items: QA[] }[] = [
   { title: "📝 Marks, SBA & Classes", items: [
     { q: "Can I enter marks, attendance or view reports without internet?", a: "Yes. Everything works offline and syncs automatically once you are connected." },
     { q: "Why did my mark disappear and show a red warning?", a: "The mark was higher than the maximum for that column. The box is cleared to keep results correct. Type a valid mark and the warning goes away." },
-    { q: "Why can't I add more than 35 learners to a class?", a: "EduReport follows the GES limit of 35 learners per class. For bigger classes, use separate streams (e.g. Basic 4 Stream 1 and Stream 2)." },
+    { q: `Why can't I add more than ${MAX_STUDENTS_PER_CLASS} learners to a class?`, a: `EduReport supports up to ${MAX_STUDENTS_PER_CLASS} learners in a single class or each stream. For bigger classes, use separate streams (e.g. Basic 4A and Basic 4B).` },
   ]},
   { title: "🔒 Remarks, Security & Support", items: [
     { q: "Why can't I type my own headteacher's remark?", a: "Only the headteacher or school admin can type custom headteacher remarks. Class teachers choose from the preloaded encouraging remarks." },

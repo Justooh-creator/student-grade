@@ -245,7 +245,7 @@ export const REMARK_PRESETS = [
   "Promising learner. Keep working hard.",
 ];
 
-export const MAX_STUDENTS_PER_CLASS = 35;
+export const MAX_STUDENTS_PER_CLASS = 50;
 
 export const HEAD_REMARK_PRESETS = [
   "Outstanding performance! You make the school proud. Keep shining.",
