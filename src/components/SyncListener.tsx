@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { useUser } from "@/lib/auth";
 import { applyRemote, onLocalChange, DEFAULT_SCHOOL, keepLocalSchoolImages, keepLocalStudentPhoto, type Student, type School } from "@/lib/store";
-import { loadSchool, setCloud, useCloud, getCloud } from "@/lib/cloud";
+import { loadSchool, recheckMembership, setCloud, useCloud, getCloud } from "@/lib/cloud";
 import { rebase, type SyncResult } from "@/lib/syncMerge";
 import { flushQueue, pendingCount, queueKey, readQueue, recordLocalChange, SYNC_CONFLICTS_EVENT, type SyncTransport } from "@/lib/syncQueue";
 import { flushSchoolQueue, readSchoolQueue, rebaseSchool, recordSchoolChange, schoolPendingCount, schoolQueueKey, type SchoolSyncResult, type SchoolTransport } from "@/lib/schoolSync";
@@ -57,7 +57,8 @@ export function SyncListener() {
         toast.warning(`${r.conflicts.length} School Details ${r.conflicts.length === 1 ? "entry was" : "entries were"} changed by another teacher at the same time. Tap "Review" to choose which to keep.`, { duration: 8000 });
         window.dispatchEvent(new Event(SYNC_CONFLICTS_EVENT));
       }
-      if (r.invalid?.length) toast.error("Some School Details entries were not accepted by the school cloud.");
+      if (r.invalid?.some((x) => x.reason === "head-only")) toast.info("School Details are managed by your headteacher.", { id: "head-only", description: "Your change was not saved. Ask the headteacher to update it." });
+      if (r.invalid?.some((x) => x.reason !== "head-only")) toast.error("Some School Details entries were not accepted by the school cloud.");
     };
 
     const applyResults = (results: SyncResult[]) => {
@@ -99,7 +100,9 @@ export function SyncListener() {
         const left = anyPending();
         setCloud({ status: left ? "saving" : "synced" });
         if (left) schedule(1500);
-      } catch {
+      } catch (e) {
+        // Removed from the school while working: reload, which clears the school from this device.
+        if (/not a member/i.test(String((e as { message?: unknown } | null)?.message ?? ""))) { void loadSchool(user.id); return; }
         // Both outboxes are kept on this device until the cloud confirms them.
         setCloud({ status: "offline" });
         if (!warned && (typeof navigator === "undefined" || navigator.onLine)) {
@@ -122,6 +125,14 @@ export function SyncListener() {
     // Back online: send pending edits, then pull anything other teachers changed meanwhile.
     const onOnline = () => { void flush().then(() => { if (getCloud().status !== "offline") void loadSchool(user.id); }); };
     window.addEventListener("online", onOnline);
+    // Coming back to the app: confirm this account is still on the school's staff (at most every 5 minutes).
+    let lastCheck = Date.now();
+    const onVisible = () => {
+      if (document.visibilityState !== "visible" || !navigator.onLine || Date.now() - lastCheck < 5 * 60_000) return;
+      lastCheck = Date.now();
+      void recheckMembership(user.id);
+    };
+    document.addEventListener("visibilitychange", onVisible);
     // Edits left from an earlier session (app closed or no internet) are retried right away.
     if (anyPending()) { setCloud({ status: "saving" }); schedule(300); }
 
@@ -156,6 +167,7 @@ export function SyncListener() {
       off();
       clearTimeout(timer);
       window.removeEventListener("online", onOnline);
+      document.removeEventListener("visibilitychange", onVisible);
       if (anyPending()) void flush();
       supabase.removeChannel(channel);
     };

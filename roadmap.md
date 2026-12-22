@@ -93,7 +93,7 @@
 - [x] Phase 2: Single-stream merge applied live (573 learners, backup in Files); hidden class ceiling 100; term rollover with server-side switch, fee carry-over, closed-term view-only, term/year backup chooser. Checked on a throwaway school, since removed.
 - [x] Phase 2 follow-up: removed all 12 confirmed unmarked duplicate pupils at Dabala Junction into the recycle bin; all 391 marked learner records retained (398 learners total; Basic 3: 47, Basic 5: 58).
 - [x] Phase 2 identity check: owner confirmed Xoenayi Bright Esianyo is the same learner; removed unmarked admission 4162, verified its archive, and retained marked admission 4102 unchanged.
-- [ ] Phase 3: Headteacher-only School Details fields, removed-teacher device wipe, developer settings scroll position.
+- [x] Phase 3: Headteacher-only School Details (locked on screen for class teachers and refused by the school record, live now), device clean-up when a teacher is removed or leaves, registrations list keeps its place. Teacher view and leave-school clean-up checked on a throwaway school, since removed; headteacher view and the developer registrations list not checked in the browser.
 - [ ] Phase 4: Stage-aware learner sorting, SBA learner selector redesign (auto-advance stays deferred).
 - [ ] Phase 5: Device Photo Vault and gallery backup, five-key Gemini rollover.
 - [ ] Phase 6: SPIP and Capitation Grant accounting (headteacher only).

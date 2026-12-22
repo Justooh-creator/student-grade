@@ -14,7 +14,8 @@ import { ReopenPicker } from "@/components/DatePicker";
 import { gesDateHints } from "@/lib/gesCalendar";
 import { useState } from "react";
 import { format, parse, isValid } from "date-fns";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, Lock } from "lucide-react";
+import { canEditSchoolDetails } from "@/lib/schoolAccess";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { extractSignature } from "@/lib/images";
@@ -75,6 +76,7 @@ function Field({
   maxLength,
   inputMode,
   pattern,
+  locked = false,
 }: {
   label: string;
   value: string;
@@ -84,21 +86,24 @@ function Field({
   maxLength?: number;
   inputMode?: "numeric" | "decimal" | "tel" | "text";
   pattern?: string;
+  locked?: boolean;
 }) {
   return (
     <label className="block">
       <span className="text-[13px] font-bold uppercase tracking-[0.14em] text-foreground">
         {label}
+        {locked && <Lock aria-label="Managed by Headteacher" className="ml-1 inline size-3.5 text-muted-foreground" />}
       </span>
       <input
         type={type}
+        disabled={locked}
         inputMode={inputMode ?? (type === "tel" ? "tel" : undefined)}
         pattern={pattern}
         maxLength={maxLength}
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1 h-10 w-full rounded-md border border-border bg-card px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20"
+        className="mt-1 h-10 w-full rounded-md border border-border bg-card px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
       />
     </label>
   );
@@ -119,6 +124,9 @@ function SetupPage() {
   const cloud = useCloud();
   const [switchingTerm, setSwitchingTerm] = useState(false);
   const termClosed = isTermClosed(school);
+  /** Connected class teachers see school-wide details read-only; pictures stay editable on their own device. */
+  const locked = !canEditSchoolDetails(cloud);
+  const inSchoolTeacher = locked && !!cloud.schoolId;
 
   /** Changing term or year stores the current term's records and opens the chosen term's own forms. */
   async function changeTerm(term: string, year: string) {
@@ -161,20 +169,29 @@ function SetupPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             Saved on this device and printed on every report card.
           </p>
+          {inSchoolTeacher && (
+            <p role="note" className="mt-3 flex items-start gap-2 rounded-md border border-primary/30 bg-primary/10 p-3 text-sm">
+              <Lock className="mt-0.5 size-4 shrink-0 text-primary" />
+              <span><b>Managed by Headteacher.</b> Only your headteacher can change the school details below. You can still add the school logo, stamp and signatures on this device.</span>
+            </p>
+          )}
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <Field
+              locked={locked}
               label="School name"
               value={school.name}
               onChange={(v) => setSchool({ name: v })}
               placeholder="e.g. Adukrom Basic School"
             />
             <Field
+              locked={locked}
               label="Address"
               value={school.address}
               onChange={(v) => setSchool({ address: v })}
               placeholder="P.O. Box 12, Koforidua"
             />
             <Field
+              locked={locked}
               label="School contact / Headteacher phone (optional)"
               value={school.contactPhone ?? ""}
               onChange={(v) => setSchool({ contactPhone: v })}
@@ -183,6 +200,7 @@ function SetupPage() {
               placeholder="Enter the school's contact number"
             />
             <Field
+              locked={locked}
               label="School email address (optional)"
               value={school.contactEmail ?? ""}
               onChange={(v) => setSchool({ contactEmail: v })}
@@ -191,12 +209,14 @@ function SetupPage() {
               placeholder="e.g. info@school.edu.gh"
             />
             <Field
+              locked={locked}
               label="School motto"
               value={school.motto ?? ""}
               onChange={(v) => setSchool({ motto: v })}
               placeholder="e.g. Knowledge and Discipline"
             />
             <Field
+              locked={locked}
               label="School code"
               value={school.emisCode ?? ""}
               onChange={(v) => setSchool({ emisCode: v })}
@@ -208,6 +228,7 @@ function SetupPage() {
               </span>
               <select
                 value={String(school.streams ?? 1)}
+                disabled={locked}
                 onChange={(e) => {
                   const next = Number(e.target.value);
                   const cur = school.streams ?? 1;
@@ -231,7 +252,7 @@ function SetupPage() {
                   }
                   setSchool({ streams: next });
                 }}
-                className="mt-1 h-10 w-full rounded-md border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary"
+                className="mt-1 h-10 w-full rounded-md border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
               >
                 <option value="1">Single class per level</option>
                 <option value="2">2 streams (A &amp; B)</option>
@@ -247,8 +268,9 @@ function SetupPage() {
               </span>
               <select
                 value={school.region}
+                disabled={locked}
                 onChange={(e) => setSchool({ region: e.target.value, district: "" })}
-                className="mt-1 h-10 w-full rounded-md border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary"
+                className="mt-1 h-10 w-full rounded-md border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
               >
                 <option value="">Select region</option>
                 {REGION_NAMES.map((r) => (
@@ -262,9 +284,9 @@ function SetupPage() {
               </span>
               <select
                 value={school.district}
-                disabled={!school.region}
+                disabled={locked || !school.region}
                 onChange={(e) => setSchool({ district: e.target.value })}
-                className="mt-1 h-10 w-full rounded-md border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary disabled:opacity-50"
+                className="mt-1 h-10 w-full rounded-md border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
               >
                 <option value="">{school.region ? "Select district" : "Choose a region first"}</option>
                 {(GHANA_REGIONS[school.region] ?? []).map((d) => (
@@ -347,9 +369,9 @@ function SetupPage() {
               </span>
               <select
                 value={school.term}
-                disabled={switchingTerm}
+                disabled={switchingTerm || locked}
                 onChange={(e) => void changeTerm(e.target.value, school.academicYear)}
-                className="mt-1 h-10 w-full rounded-md border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="mt-1 h-10 w-full rounded-md border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
               >
                 <option value="">Select term</option>
                 {["Term 1", "Term 2", "Term 3"].map((t) => (
@@ -365,9 +387,9 @@ function SetupPage() {
               </span>
               <select
                 value={school.academicYear}
-                disabled={switchingTerm}
+                disabled={switchingTerm || locked}
                 onChange={(e) => void changeTerm(school.term, e.target.value)}
-                className="num mt-1 h-10 w-full rounded-md border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="num mt-1 h-10 w-full rounded-md border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
               >
                 <option value="">Select year</option>
                 {ACADEMIC_YEARS.map((y) => (
@@ -378,9 +400,10 @@ function SetupPage() {
               </select>
             </label>
             <p className="text-xs text-muted-foreground sm:col-span-2" role="status">
-              {switchingTerm ? "Changing term for the whole school…" : termClosed ? closedTermLabel(school) : "Changing the term opens fresh marks, remarks and attendance. Earlier terms are kept and can be viewed again by switching back."}
+              {switchingTerm ? "Changing term for the whole school…" : inSchoolTeacher ? "Your headteacher sets the term and academic year for the whole school." : termClosed ? closedTermLabel(school) : "Changing the term opens fresh marks, remarks and attendance. Earlier terms are kept and can be viewed again by switching back."}
             </p>
             <Field
+              locked={locked}
               label="Head teacher"
               value={school.headTeacher}
               onChange={(v) => setSchool({ headTeacher: v })}
@@ -390,8 +413,8 @@ function SetupPage() {
               <span className="text-[13px] font-bold uppercase tracking-[0.14em] text-foreground">
                 Day school reopens
               </span>
-              <ReopenPicker value={school.reopeningDate} onChange={(v) => setSchool({ reopeningDate: v })} />
-              {ges.reopen && school.reopeningDate !== ges.reopen && (
+              <ReopenPicker disabled={locked} value={school.reopeningDate} onChange={(v) => setSchool({ reopeningDate: v })} />
+              {!locked && ges.reopen && school.reopeningDate !== ges.reopen && (
                 <button type="button" onClick={() => setSchool({ reopeningDate: ges.reopen! })} className="mt-1 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">GES: {ges.reopen}</button>
               )}
             </div>
@@ -399,12 +422,13 @@ function SetupPage() {
               <span className="text-[13px] font-bold uppercase tracking-[0.14em] text-foreground">
                 Date school vacates
               </span>
-              <ReopenPicker placeholder="Pick vacation date" value={school.vacationDate ?? ""} onChange={(v) => setSchool({ vacationDate: v })} />
-              {ges.vacate && school.vacationDate !== ges.vacate && (
+              <ReopenPicker disabled={locked} placeholder="Pick vacation date" value={school.vacationDate ?? ""} onChange={(v) => setSchool({ vacationDate: v })} />
+              {!locked && ges.vacate && school.vacationDate !== ges.vacate && (
                 <button type="button" onClick={() => setSchool({ vacationDate: ges.vacate! })} className="mt-1 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">GES: {ges.vacate}</button>
               )}
             </div>
             <Field
+              locked={locked}
               label="Total attendance days"
               value={school.totalAttendance}
               onChange={(v) => setSchool({ totalAttendance: v })}

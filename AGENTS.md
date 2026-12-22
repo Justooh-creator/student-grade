@@ -14,11 +14,11 @@
 - A single root AccountProvider owns session transitions and cache invalidation; useUser consumes it so page mounts cannot create competing auth listeners.
 - Spreadsheet reader libraries are dynamically loaded from the learner-upload action; imports are append-only and recheck class permissions, duplicates and capacity against current store data before one update.
 - Broadsheets derive results and exact-stream ranking from the existing results module, use named landscape print pages, and reuse the existing PrintButton license gate so report-card grading and print rules remain unchanged.
-- Privacy is a public content route; school records and broadsheets stay under the client-only authenticated layout.
-- Keep both public manifest filenames identical after any metadata update for packaging-tool compatibility.
+- Privacy is a public route; school records and broadsheets stay under the authenticated layout.
+- Keep both public manifest files identical for packaging tools.
 - Generate Q&A packs in browser-safe seeded modules with shared quiz/exam rules; keep one pack in page state for quiz, exam and scheme so answers and printing never regenerate independently. Original revision banks must not be presented as official WAEC papers or verified curriculum.
 - Lesson-note drafts use teacher-scoped local storage; their separate A4 print page and dynamically loaded DOCX exporter must never change report-card print licensing or scoring.
-- Bundle only verified curriculum references as official; teacher-provided scanned examples remain editable and explicitly attributed in their reference field.
+- Only verified curriculum references are official; teacher-provided examples stay editable and attributed.
 - Attendance has its own early-years roster and class identifiers; reuse existing KG–Basic 9 school learners without expanding report-card class or scoring rules.
 - Save attendance through an authenticated database RPC that validates membership, assignments and first-use trial atomically; never derive attendance licensing or permissions from browser storage.
 - Daily fee totals are derived in the browser from saved attendance, payments and current rates (src/lib/fees.ts); learner profile rate_overrides inherit the general fee rate when absent and retain explicit zero; owner-only access and the trial gate are enforced by fee_admin_ok RLS.
@@ -47,3 +47,4 @@
 - Broadsheet subject summaries print on their own named landscape page and reuse subjectSummary, preserving score-sheet pagination and Excel parity.
 - Push ownership uses register_device_push with matching device keys and caller-derived membership; sign-out detaches this browser so shared devices cannot retain the previous recipient.
 - Guard stored learner names with a trigger; new sync rows merge against an empty base to avoid clashes.
+- School-wide School Details keys are head-only: sync_school_changes refuses them for non-heads, mirrored by HEAD_ONLY_SCHOOL_KEYS (src/lib/schoolAccess.ts); wipe a device only after loadSchool confirms no membership, since a dropped session reads the same.

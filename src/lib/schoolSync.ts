@@ -13,7 +13,7 @@
  */
 import type { School } from "./store";
 import { jsonEqual, norm, type Json, type SyncConflict } from "./syncMerge";
-import { defaultStore, type KeyValueStore } from "./syncQueue";
+import { defaultStore, queueKey, writeMembership, type KeyValueStore } from "./syncQueue";
 
 export interface SchoolOp { p: string[]; b: Json; v: Json; seq: number }
 export interface SchoolQueue { seq: number; ops: Record<string, SchoolOp> }
@@ -186,4 +186,11 @@ export function flushSchoolQueue(key: string, transport: SchoolTransport, store:
   const clear = () => { if (inFlight.get(key) === job) inFlight.delete(key); };
   job.then(clear, clear);
   return job;
+}
+
+/** Removed from (or left) a school: drop its unsent changes and remembered membership from this device. */
+export function forgetSchoolOnDevice(userId: string, schoolId: string, store: KeyValueStore = defaultStore()) {
+  store.removeItem(queueKey(userId, schoolId));
+  store.removeItem(schoolQueueKey(userId, schoolId));
+  writeMembership(userId, null, store);
 }

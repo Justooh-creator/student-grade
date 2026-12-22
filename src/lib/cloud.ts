@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { applyRemote, getData, DEFAULT_SCHOOL, stripSchoolImages, stripStudentImages, keepLocalSchoolImages, keepLocalStudentPhoto, type Student, type School } from "./store";
 import { queueKey, readMembership, readQueue, writeMembership } from "./syncQueue";
 import { rebase, type SyncQueue } from "./syncMerge";
-import { readSchoolQueue, rebaseSchool, schoolQueueKey } from "./schoolSync";
+import { forgetSchoolOnDevice, readSchoolQueue, rebaseSchool, schoolQueueKey } from "./schoolSync";
+import { toast } from "sonner";
 
 export interface CloudState {
   status: "signed-out" | "loading" | "no-school" | "synced" | "saving" | "offline";
@@ -67,7 +68,28 @@ export async function loadSchool(userId: string) {
   };
   const { data: m, error: mErr } = await supabase.from("school_members").select("school_id, role").eq("user_id", userId).maybeSingle();
   if (mErr) return offline();
-  if (!m) { writeMembership(userId, null); setCloud({ status: "no-school" }, true); return null; }
+  const before = readMembership(userId);
+  if (!m) {
+    if (before) {
+      // This device was in a school and the cloud now shows none. A dropped sign-in also reads as
+      // "no school", so confirm the account and ask once more before erasing anything.
+      const { data: who, error: whoErr } = await supabase.auth.getUser();
+      if (whoErr || who.user?.id !== userId) return offline();
+      const again = await supabase.from("school_members").select("school_id").eq("user_id", userId).maybeSingle();
+      if (again.error) return offline();
+      if (!again.data) {
+        forgetSchoolOnDevice(userId, before.schoolId);
+        applyRemote(() => ({ school: DEFAULT_SCHOOL, students: [] }));
+        setCloud({ status: "no-school" }, true);
+        toast.info(`You are no longer on the staff of ${before.schoolName || "this school"}.`, { description: "Its school details and learner records have been removed from this device. They remain safe with the school.", duration: 10000 });
+        return null;
+      }
+      return loadSchool(userId);
+    }
+    writeMembership(userId, null); setCloud({ status: "no-school" }, true); return null;
+  }
+  // Moved to another school: unsent changes for the old school must never be sent or kept here.
+  if (before && before.schoolId !== m.school_id) forgetSchoolOnDevice(userId, before.schoolId);
   const [{ data: school, error: sErr }, { data: rows, error: rErr }] = await Promise.all([
     supabase.from("schools").select("*").eq("id", m.school_id).single(),
     supabase.from("school_students").select("data").eq("school_id", m.school_id),
@@ -87,6 +109,13 @@ export async function loadSchool(userId: string) {
   writeMembership(userId, { schoolId: school.id, schoolName: school.name, joinCode: school.join_code, role: m.role });
   setCloud({ status: "synced", schoolId: school.id, schoolName: school.name, joinCode: school.join_code, role: m.role, userId }, true);
   return school.id;
+}
+
+/** Quick check that this account is still on its school's staff; a confirmed "no" reloads and clears the device. */
+export async function recheckMembership(userId: string) {
+  if (!state.schoolId) return;
+  const { data, error } = await supabase.from("school_members").select("school_id").eq("user_id", userId).maybeSingle();
+  if (!error && (!data || data.school_id !== state.schoolId)) await loadSchool(userId);
 }
 
 export function hasLocalBackup() {
