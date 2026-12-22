@@ -2,7 +2,14 @@ import { CameraButton } from "@/components/CameraCapture";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppHeader } from "@/components/AppHeader";
 import { validateClassSearch } from "@/lib/classSearch";
-import { useAppData } from "@/lib/store";
+import { normalizeStudent, updateData, useAppData } from "@/lib/store";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useUser } from "@/lib/auth";
+import { loadSchool, useCloud } from "@/lib/cloud";
+import { pendingCount, queueKey, readQueue } from "@/lib/syncQueue";
+import { readSchoolQueue, schoolPendingCount, schoolQueueKey } from "@/lib/schoolSync";
+import { closedTermLabel, isTermClosed, switchTermLocal, termKey } from "@/lib/terms";
 import { ReopenPicker } from "@/components/DatePicker";
 import { gesDateHints } from "@/lib/gesCalendar";
 import { useState } from "react";
@@ -14,7 +21,7 @@ import { extractSignature } from "@/lib/images";
 import { GHANA_REGIONS, REGION_NAMES } from "@/lib/ghana";
 import { PromotionRollover } from "@/components/PromotionRollover";
 import { ConnectSchoolCard } from "@/components/ConnectSchoolCard";
-import { baseClassId, classStream, STREAM_LETTERS, MAX_STUDENTS_PER_CLASS, type ClassId } from "@/lib/ges";
+import { baseClassId, classStream, STREAM_LETTERS, type ClassId } from "@/lib/ges";
 
 function shrinkImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -102,10 +109,47 @@ const ACADEMIC_YEARS = Array.from({ length: 8 }, (_, i) => {
   return `${start}/${start + 1}`;
 });
 
+const schoolKeyFor = schoolQueueKey;
+
 function SetupPage() {
   const { school, setSchool, students, updateStudent } = useAppData();
   const ges = gesDateHints(school.academicYear, school.term);
   const search = Route.useSearch();
+  const { user } = useUser();
+  const cloud = useCloud();
+  const [switchingTerm, setSwitchingTerm] = useState(false);
+  const termClosed = isTermClosed(school);
+
+  /** Changing term or year stores the current term's records and opens the chosen term's own forms. */
+  async function changeTerm(term: string, year: string) {
+    if (!term || !year || switchingTerm) return;
+    const from = termKey(school.academicYear, school.term);
+    const to = termKey(year, term);
+    if (from === to) return;
+    if (cloud.schoolId && cloud.role !== "headteacher") { toast.error("Only the headteacher can change the term or academic year."); return; }
+    if (!cloud.schoolId && cloud.status !== "no-school" && cloud.status !== "signed-out") { toast.error("Connect to the internet to change the term."); return; }
+    if (cloud.schoolId && user) {
+      if (cloud.status === "offline" || (typeof navigator !== "undefined" && !navigator.onLine)) { toast.error("Connect to the internet to change the term for the whole school."); return; }
+      if (pendingCount(readQueue(queueKey(user.id, cloud.schoolId))) > 0 || schoolPendingCount(readSchoolQueue(schoolKeyFor(user.id, cloud.schoolId))) > 0) {
+        toast.error("Your latest changes are still saving. Wait a moment, then change the term again."); return;
+      }
+    }
+    if (!window.confirm(`Switch from ${from} to ${to}?\n\n${from} records are kept safely and can be viewed again by switching back. ${to} opens with its own marks, remarks, attendance and fees. Learner names and details stay the same.`)) return;
+    if (!cloud.schoolId || !user) {
+      updateData((cur) => { const next = switchTermLocal(cur, term, year); return { ...next, students: next.students.map(normalizeStudent) }; });
+      toast.success(`${to} is now open.`);
+      return;
+    }
+    setSwitchingTerm(true);
+    try {
+      const { error } = await supabase.rpc("switch_school_term", { _school: cloud.schoolId, _term: term, _year: year });
+      if (error) { toast.error(error.message); return; }
+      await loadSchool(user.id);
+      toast.success(`${to} is now open for the whole school.`);
+    } catch {
+      toast.error("Could not change the term. Check your internet and try again.");
+    } finally { setSwitchingTerm(false); }
+  }
 
   return (
     <div className="min-h-screen bg-background pb-16">
@@ -194,7 +238,7 @@ function SetupPage() {
                 <option value="3">3 streams (A, B &amp; C)</option>
               </select>
               <span className="mt-1 block text-xs text-muted-foreground">
-                Each stream has its own register (max {MAX_STUDENTS_PER_CLASS}), marks, positions and reports. Existing learners move to stream A.
+                Each stream has its own register, marks, positions and reports. Existing learners move to stream A.
               </span>
             </label>
             <label className="block">
@@ -303,7 +347,8 @@ function SetupPage() {
               </span>
               <select
                 value={school.term}
-                onChange={(e) => setSchool({ term: e.target.value })}
+                disabled={switchingTerm}
+                onChange={(e) => void changeTerm(e.target.value, school.academicYear)}
                 className="mt-1 h-10 w-full rounded-md border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               >
                 <option value="">Select term</option>
@@ -320,7 +365,8 @@ function SetupPage() {
               </span>
               <select
                 value={school.academicYear}
-                onChange={(e) => setSchool({ academicYear: e.target.value })}
+                disabled={switchingTerm}
+                onChange={(e) => void changeTerm(school.term, e.target.value)}
                 className="num mt-1 h-10 w-full rounded-md border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               >
                 <option value="">Select year</option>
@@ -331,6 +377,9 @@ function SetupPage() {
                 ))}
               </select>
             </label>
+            <p className="text-xs text-muted-foreground sm:col-span-2" role="status">
+              {switchingTerm ? "Changing term for the whole school…" : termClosed ? closedTermLabel(school) : "Changing the term opens fresh marks, remarks and attendance. Earlier terms are kept and can be viewed again by switching back."}
+            </p>
             <Field
               label="Head teacher"
               value={school.headTeacher}

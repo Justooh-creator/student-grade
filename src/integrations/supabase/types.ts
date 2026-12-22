@@ -1225,6 +1225,10 @@ export type Database = {
         Returns: undefined
       }
       shares_school_with: { Args: { _other: string }; Returns: boolean }
+      switch_school_term: {
+        Args: { _school: string; _term: string; _year: string }
+        Returns: Json
+      }
       sync_norm: { Args: { _v: Json }; Returns: Json }
       sync_school_changes: {
         Args: { _ops: Json; _school: string }
@@ -1232,6 +1236,20 @@ export type Database = {
       }
       sync_student_changes: {
         Args: { _changes: Json; _school: string }
+        Returns: Json
+      }
+      term_has_work: { Args: { _r: Json }; Returns: boolean }
+      term_order: { Args: { _key: string }; Returns: number }
+      term_pesewas: { Args: { _v: string }; Returns: number }
+      term_rolled_fees: { Args: { _f: Json }; Returns: Json }
+      term_swap_student: {
+        Args: {
+          _data: Json
+          _discard: boolean
+          _forward: boolean
+          _new: string
+          _old: string
+        }
         Returns: Json
       }
       valid_fee_rate_overrides: { Args: { _rates: Json }; Returns: boolean }

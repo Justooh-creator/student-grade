@@ -260,6 +260,20 @@
       "when": 1797973912916,
       "tag": "0036_invite_school_name",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797974717943,
+      "tag": "0037_school_term_switch",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797974829565,
+      "tag": "0038_fix_term_pesewas",
+      "breakpoints": true
     }
   ]
 }

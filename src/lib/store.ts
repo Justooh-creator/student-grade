@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { CAT_PARTS, type ClassId } from "./ges";
+import { closedTermLabel, isTermClosed, touchesTermRecords } from "./terms";
 
 const CAT_MAX = Object.fromEntries(CAT_PARTS.map((p) => [p.key, p.max])) as Record<"test1" | "test2" | "project" | "group", number>;
 
@@ -38,6 +40,8 @@ export interface School {
   streams?: number;
   /** class id -> edited weekly timetable (missing = GES default) */
   timetables?: Record<string, import("./timetable").Timetable>;
+  /** Terms left for a later one ("2026/2027 Term 1"): view only. Set by the term switch, never typed. */
+  closedTerms?: string[];
 }
 
 export interface Student {
@@ -60,6 +64,8 @@ export interface Student {
   promotion?: "promoted" | "retained" | "tbd";
   /** Optional fees box (GH₵). Total is computed on the report card. `items` holds extra school-defined fees (PTA, class fees, exam fees, …). */
   fees?: { arrears?: string; levies?: string; nextTerm?: string; items?: { label: string; amount: string }[] };
+  /** Records of every other term, keyed "<year> <term>"; the fields above always belong to the working term. */
+  terms?: Record<string, Partial<Pick<Student, "scores" | "attendance" | "conduct" | "interest" | "remark" | "headRemark" | "promotion" | "fees">>>;
 }
 
 export interface AppData {
@@ -193,6 +199,13 @@ export function applyRemote(updater: (current: AppData) => AppData) {
   emit();
 }
 
+/** A closed term is view only: marks, remarks, attendance and report fees cannot be changed. */
+function termLocked(): boolean {
+  if (!isTermClosed(data.school)) return false;
+  toast.info(closedTermLabel(data.school), { id: "term-closed", description: "Switch to the current term in School Details to enter records." });
+  return true;
+}
+
 export function useAppData() {
   const [snapshot, setSnapshot] = useState<AppData>(data);
 
@@ -231,6 +244,7 @@ export function useAppData() {
   }, []);
 
   const updateStudent = useCallback((id: string, patch: Partial<Student>) => {
+    if (touchesTermRecords(patch) && termLocked()) return;
     updateData((current) => ({
       ...current,
       students: current.students.map((s) => (s.id === id ? { ...s, ...patch } : s)),
@@ -246,6 +260,7 @@ export function useAppData() {
 
   const setScore = useCallback(
     (id: string, subject: string, field: "sba" | "exam", value: number | null) => {
+      if (termLocked()) return;
       updateData((current) => ({
         ...current,
         students: current.students.map((s) =>
@@ -273,6 +288,7 @@ export function useAppData() {
     (id: string, subject: string, field: "sba" | "exam", raw: number | null) => {
       const pct = field === "sba" ? 0.3 : 0.7;
       const scaled = raw === null ? null : Math.round(raw * pct * 10) / 10;
+      if (termLocked()) return;
       updateData((current) => ({
         ...current,
         students: current.students.map((s) => {
@@ -291,6 +307,7 @@ export function useAppData() {
   /** Basic 1–9: Test1/Test2/Project/Group raw → SBA 50%; exam raw /100 → 50%. */
   const setCatScore = useCallback(
     (id: string, subject: string, field: "test1" | "test2" | "project" | "group" | "examRaw", value: number | null) => {
+      if (termLocked()) return;
       updateData((current) => ({
         ...current,
         students: current.students.map((s) => {
@@ -313,6 +330,7 @@ export function useAppData() {
 
   /** KG 1–2: teacher selects Gold / Silver / Bronze per learning area. Existing marks are kept untouched. */
   const setKgLevel = useCallback((id: string, subject: string, level: string | null) => {
+    if (termLocked()) return;
     updateData((current) => ({
       ...current,
       students: current.students.map((s) => {
@@ -325,6 +343,7 @@ export function useAppData() {
 
   /** KG checklist: set several milestone ratings for one learner in a single save. */
   const setKgLevels = useCallback((id: string, levels: Record<string, string | null>) => {
+    if (termLocked()) return;
     updateData((current) => ({
       ...current,
       students: current.students.map((s) => {

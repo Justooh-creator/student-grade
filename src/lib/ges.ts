@@ -245,7 +245,8 @@ export const REMARK_PRESETS = [
   "Promising learner. Keep working hard.",
 ];
 
-export const MAX_STUDENTS_PER_CLASS = 50;
+/** Internal ceiling per class or stream; never shown to users. */
+export const MAX_STUDENTS_PER_CLASS = 100;
 
 export const HEAD_REMARK_PRESETS = [
   "Outstanding performance! You make the school proud. Keep shining.",

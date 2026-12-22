@@ -9,6 +9,7 @@ import { useCloud } from "@/lib/cloud";
 import { useStaffNotices } from "@/lib/staffNotices";
 import { useDutyRosters } from "@/lib/dutyRoster";
 import { useAppData } from "@/lib/store";
+import { closedTermLabel, isTermClosed } from "@/lib/terms";
 import { fmt12, useLessonAlerts } from "@/lib/timetable";
 import { useTabSwipe } from "@/hooks/useTabSwipe";
 import { AnnouncementBanner } from "@/components/DeveloperAnnouncements";
@@ -347,6 +348,9 @@ export function AppHeader({
             </div>
           </aside>
         </div>
+      )}
+      {isTermClosed(appSchool) && (
+        <p role="status" className="bg-accent px-4 py-1.5 text-center text-xs font-bold text-accent-foreground">{closedTermLabel(appSchool)}</p>
       )}
     </header>
   );

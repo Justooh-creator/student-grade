@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useUser } from "@/lib/auth";
 import { recordPrint, useLicense } from "@/lib/license";
 import { useAppData } from "@/lib/store";
+import { closedTermLabel, isTermClosed } from "@/lib/terms";
 
 type PrintBridge = { print?: () => void };
 
@@ -77,7 +78,7 @@ export function PrintButton({ label = "Print / Save whole class as PDF (A4)", cl
       const r = await recordPrint(`${school.academicYear} ${school.term}`, classId);
       if (r.classBlocked) { setLockedClass(r.lockedClass ?? ""); return; }
       if (r.blocked) {
-        toast.error(`Your 1-term license is for ${r.lockedTerm}. Buy a new term or a 3-term plan to print ${school.academicYear} ${school.term}.`);
+        toast.error(isTermClosed(school) ? closedTermLabel(school) : `Your 1-term license is for ${r.lockedTerm}. Buy a new term or a 3-term plan to print ${school.academicYear} ${school.term}.`);
         return;
       }
     } catch { /* offline: print still allowed */ }

@@ -46,7 +46,7 @@ export function ClassTransfer({ classId, className }: { classId: string; classNa
       if (!inc.length) { toast.error(`No ${className} learners found in that file.`); return; }
       const ids = new Set(list.map((s) => s.id));
       if (list.length + inc.filter((s) => !ids.has(s.id)).length > MAX_STUDENTS_PER_CLASS) {
-        toast.error(`Import would exceed ${MAX_STUDENTS_PER_CLASS} learners in this class.`);
+        toast.error("That file has too many learners for this class.");
         return;
       }
       importStudents(inc);
