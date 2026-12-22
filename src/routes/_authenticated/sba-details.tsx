@@ -1,12 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { ClassPicker } from "@/components/ClassPicker";
 import { CAT_PARTS, GRADE_BANDS, parseScore, getClassLevel, isKg, ordinal, usesCat } from "@/lib/ges";
 import { KG_RATINGS, kgProgress } from "@/lib/kgMilestones";
 import { KgChecklist } from "@/components/KgChecklist";
 import { classRanking, computeStudentResult } from "@/lib/results";
-import { sortLearnersBoysFirst } from "@/lib/register";
+import { sortClassLearners } from "@/lib/register";
 import { validateClassSearch } from "@/lib/classSearch";
 import { useAppData } from "@/lib/store";
 import { ClassLock, useCanEditSubject } from "@/components/ClassLock";
@@ -33,7 +34,7 @@ function Index() {
   const classId = search.class ?? "b4";
   const level = getClassLevel(classId);
   const cat = usesCat(classId);
-  const classStudents = useMemo(() => sortLearnersBoysFirst(students.filter((s) => s.classId === classId)), [students, classId]);
+  const classStudents = useMemo(() => sortClassLearners(students.filter((s) => s.classId === classId), classId), [students, classId]);
   const ranking = useMemo(() => classRanking(students, classId), [students, classId]);
   const selected = classStudents.find((s) => s.id === search.student) ?? classStudents[0] ?? null;
   const canSubject = useCanEditSubject(classId);
@@ -77,43 +78,49 @@ function Index() {
             </div>
           ) : (
             <>
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <label className="block min-w-0 flex-1">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                    <span className="text-[13px] font-bold uppercase tracking-[0.14em] text-foreground">Select learner</span>
-                    <span className="truncate text-sm font-bold text-primary">{selected.name}</span>
-                  </div>
-                  <div className="mt-1 flex gap-1.5">
-                    <button disabled={idx <= 0} onClick={() => go(classStudents[idx - 1]!.id)} aria-label="Previous learner" className="h-10 w-10 rounded-md border border-border disabled:opacity-40">‹</button>
+              <div>
+                <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Learner {idx + 1} of {classStudents.length}</p>
+                <h2 data-testid="active-learner" className="mt-0.5 break-words text-2xl font-black leading-tight text-primary sm:text-3xl">{selected.name || "Unnamed learner"}</h2>
+                <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
+                  <button type="button" disabled={idx <= 0} onClick={() => go(classStudents[idx - 1]!.id)} aria-label="Previous learner" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border-2 border-primary bg-card text-primary hover:bg-primary/10 disabled:border-border disabled:text-muted-foreground disabled:opacity-50">
+                    <ChevronLeft className="h-7 w-7" strokeWidth={3.5} aria-hidden />
+                  </button>
+                  <div className="relative min-w-0">
                     <select
+                      aria-label="Select learner"
                       value={selected.id}
                       onChange={(e) => go(e.target.value)}
-                      className="h-10 min-w-0 flex-1 rounded-md border border-border bg-card px-3 text-sm font-semibold outline-none focus:border-primary"
+                      className="h-12 w-full min-w-0 appearance-none truncate rounded-lg border-2 border-border bg-card pl-3 pr-11 text-base font-bold outline-hidden focus:border-primary"
                     >
                       {classStudents.map((s, i) => (
                         <option key={s.id} value={s.id}>{i + 1}. {s.name}{s.admissionNo ? ` (${s.admissionNo})` : ""}</option>
                       ))}
                     </select>
-                    <button disabled={idx >= classStudents.length - 1} onClick={() => go(classStudents[idx + 1]!.id)} aria-label="Next learner" className="h-10 w-10 rounded-md border border-border disabled:opacity-40">›</button>
+                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-6 w-6 -translate-y-1/2 text-foreground" strokeWidth={3} aria-hidden />
                   </div>
-                </label>
+                  <button type="button" disabled={idx >= classStudents.length - 1} onClick={() => go(classStudents[idx + 1]!.id)} aria-label="Next learner" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border-2 border-primary bg-card text-primary hover:bg-primary/10 disabled:border-border disabled:text-muted-foreground disabled:opacity-50">
+                    <ChevronRight className="h-7 w-7" strokeWidth={3.5} aria-hidden />
+                  </button>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
                 {!cat ? (
-                <div className="text-right">
-                  <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-foreground">Rated</p>
-                  <p className="num text-lg font-semibold text-primary">{(() => { const p = kgProgress(selected, school.term); return `${p.rated} / ${p.rows.length}`; })()}</p>
-                </div>
+                  <div className="rounded-lg bg-muted px-3 py-1.5">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Rated</p>
+                    <p className="num text-lg font-bold text-primary">{(() => { const p = kgProgress(selected, school.term); return `${p.rated} / ${p.rows.length}`; })()}</p>
+                  </div>
                 ) : (
-                <div className="flex gap-4 text-right">
-                  <div>
-                    <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-foreground">Average</p>
-                    <p className="num text-lg font-semibold text-primary">{result.average.toFixed(1)}</p>
+                  <>
+                  <div className="rounded-lg bg-muted px-3 py-1.5">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Average</p>
+                    <p className="num text-lg font-bold text-primary">{result.average.toFixed(1)}</p>
                   </div>
-                  <div>
-                    <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-foreground">Position</p>
-                    <p className="num text-lg font-semibold text-accent">{result.gradedCount ? ordinal(ranking.positions.get(selected.id) ?? 1) : "—"}</p>
+                  <div className="rounded-lg bg-muted px-3 py-1.5">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Position</p>
+                    <p className="num text-lg font-bold text-accent">{result.gradedCount ? ordinal(ranking.positions.get(selected.id) ?? 1) : "—"}</p>
                   </div>
-                </div>
+                  </>
                 )}
+                </div>
               </div>
 
               <ClassLock classId={classId}>

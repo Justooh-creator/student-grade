@@ -16,7 +16,7 @@ import { LearnerImport } from "@/components/LearnerImport";
 import { useCloud } from "@/lib/cloud";
 import { supabase } from "@/integrations/supabase/client";
 import { countPresentDays, parseTermDate, type DayRow } from "@/lib/attendanceFill";
-import { sortLearnersBoysFirst } from "@/lib/register";
+import { sortClassLearners } from "@/lib/register";
 import { canCustomHeadRemark } from "@/lib/headteacher";
 import { useUser } from "@/lib/auth";
 import { ScrollJump } from "@/components/ScrollJump";
@@ -43,7 +43,7 @@ function StudentsPage() {
   const navigate = useNavigate();
   const classId = search.class ?? "b4";
   const level = getClassLevel(classId);
-  const list = useMemo(() => sortLearnersBoysFirst(students.filter((s) => s.classId === classId)), [students, classId]);
+  const list = useMemo(() => sortClassLearners(students.filter((s) => s.classId === classId), classId), [students, classId]);
   const [name, setName] = useState("");
   const [adm, setAdm] = useState("");
   const full = list.length >= MAX_STUDENTS_PER_CLASS;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cumulativeWeekTotals, sortLearnersBoysFirst, type Mark } from "./register";
+import { cumulativeWeekTotals, sortClassLearners, sortLearnersBoysFirst, type Mark } from "./register";
 import { buildBroadsheet, subjectMeritList } from "./broadsheet";
 import { buildRosterText, DUTY_PRESETS, dutyReminderContext, mondayOf, type DutyRoster } from "./dutyRoster";
 import { applyRemote, getData, type Student } from "./store";
@@ -20,6 +20,9 @@ describe("Boys-first alphabetical sorting", () => {
       mkStudent("5", "Daniel", "Male"),
     ];
     expect(sortLearnersBoysFirst(list).map((s) => s.name)).toEqual(["Daniel", "Kwame", "Ama", "Zainab", "Alex"]);
+    // Basic 7–9 (streams included) list purely A–Z; KG–Basic 6 keep boys first, then girls.
+    for (const c of ["b7", "b8a", "b9"]) expect(sortClassLearners(list, c).map((s) => s.name)).toEqual(["Alex", "Ama", "Daniel", "Kwame", "Zainab"]);
+    for (const c of ["kg1", "b1", "b6b"]) expect(sortClassLearners(list, c).map((s) => s.name)).toEqual(["Daniel", "Kwame", "Ama", "Zainab", "Alex"]);
   });
 
   it("sorts broadsheet rows Boys A-Z then Girls A-Z and trims leading spaces", () => {

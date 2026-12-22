@@ -57,10 +57,21 @@ export function sexOf(gender?: string | null): Sex {
   return g.startsWith("m") || g === "boy" ? "M" : g.startsWith("f") || g === "girl" ? "F" : "";
 }
 
+const byName = (a: { name?: unknown }, b: { name?: unknown }) =>
+  safeText(a.name).trim().localeCompare(safeText(b.name).trim(), undefined, { sensitivity: "base" });
+
 /** Sort learners in Ghana GES order: boys A–Z, then girls A–Z, then unspecified gender A–Z. */
 export function sortLearnersBoysFirst<T extends { name?: unknown; gender?: string | null }>(learners: T[]): T[] {
   const rank = (g?: string | null) => { const s = sexOf(g); return s === "M" ? 0 : s === "F" ? 1 : 2; };
-  return [...learners].sort((a, b) => rank(a.gender) - rank(b.gender) || safeText(a.name).trim().localeCompare(safeText(b.name).trim(), undefined, { sensitivity: "base" }));
+  return [...learners].sort((a, b) => rank(a.gender) - rank(b.gender) || byName(a, b));
+}
+
+/** Basic 7–9 (any stream) list purely A–Z like the BECE register; KG–Basic 6 keep boys first, then girls. */
+export const isJhsClassId = (classId: string) => /^b[789]/.test(classId);
+
+/** Class list order by stage. Display order only: positions and ranking stay performance-based. */
+export function sortClassLearners<T extends { name?: unknown; gender?: string | null }>(learners: T[], classId: string): T[] {
+  return isJhsClassId(classId) ? [...learners].sort(byName) : sortLearnersBoysFirst(learners);
 }
 
 /** Running cumulative weekly attendance for one learner; unmarked/future weeks return null. */

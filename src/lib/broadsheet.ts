@@ -1,5 +1,5 @@
 import { isKg, type ClassId } from "./ges";
-import { sortLearnersBoysFirst } from "./register";
+import { sortClassLearners } from "./register";
 import { classRanking } from "./results";
 import type { Student } from "./store";
 
@@ -51,7 +51,7 @@ export interface SubjectMeritRow {
 
 /** Full 1st-to-last ranking for one subject using GES tie-breaking; ungraded learners appear at the bottom. */
 export function subjectMeritList(rows: BroadsheetRow[], subject: string): SubjectMeritRow[] {
-  const order = new Map(sortLearnersBoysFirst(rows.map((r) => r.student)).map((s, i) => [s.id, i]));
+  const order = new Map(sortClassLearners(rows.map((r) => r.student), rows[0]?.student.classId ?? "").map((s, i) => [s.id, i]));
   const byRoster = (a: { student: Student }, b: { student: Student }) =>
     (order.get(a.student.id) ?? 0) - (order.get(b.student.id) ?? 0);
   const items = rows.map(({ student, result }) => {
