@@ -23,11 +23,11 @@
 - Save attendance through an authenticated database RPC that validates membership, assignments and first-use trial atomically; never derive attendance licensing or permissions from browser storage.
 - Daily fee totals are derived in the browser from saved attendance, payments and current rates (src/lib/fees.ts); learner profile rate_overrides inherit the general fee rate when absent and retain explicit zero; owner-only access and the trial gate are enforced by fee_admin_ok RLS.
 - Fingerprint unlock is a device-local WebAuthn lock over the existing session (src/lib/biometric.ts + root FingerprintLock); it never replaces password sign-in or touches licensing.
-- Explicit sign-out actions use signOutWithFingerprint before clearing session/caches; fallback verification is the operating system's PIN/password, never an app-stored PIN.
+- Sign-out uses signOutWithFingerprint before clearing session/caches; fallback is the OS PIN/password, never an app-stored PIN.
 - Offline support uses vite-plugin-pwa generateSW with one guarded registrar (src/lib/registerSW.ts); never hand-write sw.js or register in preview/dev.
 - Keep the optional school contact in the shared School record and render it through ReportSheet so local/cloud saves and all report exports use the same value.
 - Individual print licenses lock to the first class printed via record_print_class; school/developer licenses and class-less prints (Q&A) are unrestricted — closes the multi-class loophole.
-- Certificate editor preferences remain transient display state; CertificatePreview fits the unchanged millimetre sheet on screen and resets fitting for print, so school data and licensed print accounting stay separate.
+- Certificate editor preferences are transient display state; CertificatePreview fits the millimetre sheet on screen and resets for print, keeping school data and print licensing separate.
 - Certificate emblems use shared vector artwork and a symmetric three-column signature footer with a separate stamp slot; typography sizing is display-only so templates and record data stay unchanged.
 - Certificate signer edits and uploaded signatures remain transient studio state; role-aware defaults read saved school details without changing report-card assets. Shared SVG rosettes use unique IDs per rendered sheet to keep batch printing independent.
 - Q&A selection maps displayed learning areas to exact available banks and leaves missing banks unavailable; English written packs keep composition choices, passage and literature together with their marking schemes.
@@ -39,7 +39,7 @@
 - Developer school-license actions go only through the is_developer()-gated dev_list_schools / dev_set_school_license RPCs (term = 100 days, year = 365 days, added to remaining days), never direct client updates of schools.
 - Class teachers see only "School license active"; the expiry date shows to headteachers, individual licenses and the developer (licenseLabel showDate), so the date never circulates to staff.
 - Timetable editing follows canEditTimetable; retimeTimetable keeps breaks and named isActivity periods fixed-length, so custom activities use existing school sync without becoming subjects.
-- Official GES term dates are optional one-tap chips from src/lib/gesCalendar.ts; they never overwrite or default school dates because Ghanaian term dates vary.
+- GES term dates are optional one-tap chips (src/lib/gesCalendar.ts); never overwrite or default school dates.
 - The register photo scanner calls Google Gemini directly with the project GEMINI_API (or GEMINI_API_KEY) secret, falling back across flash models on 404/5xx, so scanning does not consume workspace AI credits; errors name the real cause (quota, key, busy) instead of blaming photo clarity.
 - dev_list_schools lists only schools with at least one member so abandoned draft schools stay out of the developer license dropdown.
 - Developer announcements use developer-only RLS writes and list_my_announcements for server-validated audiences; account-scoped revision dismissals avoid leaking targeted notices. Refreshes use private per-account realtime doorbells, never table-row broadcasts.
