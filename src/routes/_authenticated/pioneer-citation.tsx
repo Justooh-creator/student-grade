@@ -38,9 +38,23 @@ function CitationSheet({ schoolName, year, granted }: { schoolName: string; year
     <div ref={ref} className="citation-viewport mt-4">
       <div className="citation-sheet" style={{ zoom }}>
         <div className="citation-frame">
+          <svg className="citation-ornaments" viewBox="0 0 1054 726" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <g id="citation-corner" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M14 112V14h98M24 90V24h66M14 58c28 0 44-16 44-44M24 72c36 0 48-18 48-48" />
+                <path d="M36 36c0 25 27 36 36 20-20 1-28-10-20-20-10 8-21 0-20-20-16 9-5 36 20 36" />
+                <path d="m85 14 9 6 9-6-9-6Z M14 85l6 9-6 9-6-9Z" fill="currentColor" stroke="none" />
+              </g>
+            </defs>
+            <use href="#citation-corner" />
+            <use href="#citation-corner" transform="translate(1054 0) scale(-1 1)" />
+            <use href="#citation-corner" transform="translate(0 726) scale(1 -1)" />
+            <use href="#citation-corner" transform="translate(1054 726) scale(-1 -1)" />
+            <path d="M422 14h86l19 9 19-9h86M422 712h86l19-9 19 9h86" fill="none" stroke="currentColor" strokeWidth="2" />
+          </svg>
           <img src="/icon-192.png" alt="EduReport Ghana" style={{ width: "19mm", height: "19mm", borderRadius: "3mm" }} />
           <p style={{ marginTop: "3mm", fontSize: "11pt", letterSpacing: "0.32em", fontWeight: 700, color: "var(--certificate-gold-shadow)" }}>JA EDUTECH SOLUTIONS</p>
-          <h1 className="font-display" style={{ marginTop: "3mm", fontSize: "32pt", fontWeight: 800, lineHeight: 1.1, color: "#12318f" }}>Citation of Pioneer Leadership</h1>
+          <h1 className="font-display" style={{ marginTop: "3mm", fontSize: "32pt", fontWeight: 800, lineHeight: 1.1, color: "var(--certificate-ribbon)" }}>Citation of Pioneer Leadership</h1>
           <p style={{ marginTop: "5mm", fontSize: "12pt", fontStyle: "italic" }}>is proudly presented to</p>
           <p className="font-display" data-testid="citation-school" style={{ marginTop: "3mm", fontSize: schoolName.length > 34 ? "22pt" : "28pt", fontWeight: 800, textTransform: "uppercase", lineHeight: 1.15, borderBottom: "0.5mm solid var(--certificate-gold)", paddingBottom: "2mm", maxWidth: "100%" }}>{schoolName}</p>
           <p style={{ marginTop: "2mm", fontSize: "13pt", fontWeight: 700, color: "var(--certificate-gold-shadow)" }}>Pioneer Partner School — {year} Academic Year</p>
@@ -49,15 +63,16 @@ function CitationSheet({ schoolName, year, granted }: { schoolName: string; year
             learners' School-Based Assessment and terminal report cards digitally with EduReport Ghana in Term 1 of the {year} academic year.
             Your courage to lead has opened the way for other schools. We salute you as Pioneer Digital Educators.
           </p>
-          <div style={{ marginTop: "auto", width: "100%", display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "end", gap: "8mm" }}>
+          <div style={{ marginTop: "auto", width: "100%", paddingInline: "5mm", display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "end", gap: "8mm" }}>
             <div style={{ textAlign: "left", fontSize: "10.5pt" }}>
               <p style={{ fontWeight: 700 }}>{date}</p>
-              <p style={{ borderTop: "0.3mm solid #1a2340", paddingTop: "1mm", width: "62mm" }}>Date issued</p>
+              <p style={{ borderTop: "0.3mm solid var(--citation-ink)", paddingTop: "1mm", width: "62mm" }}>Date issued</p>
             </div>
             <PioneerSeal className="citation-seal" />
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", fontSize: "10.5pt" }}>
+            <div className="citation-issuer" data-testid="citation-issuer">
               <img src={jaLogo.url} alt="JA EduTech Solutions" style={{ height: "17mm", width: "auto", objectFit: "contain" }} />
-              <p style={{ borderTop: "0.3mm solid #1a2340", paddingTop: "1mm", width: "62mm", textAlign: "right" }}>Issued by JA EduTech Solutions</p>
+              <p className="citation-issuer-name">JA EduTech Solutions</p>
+              <p className="citation-issuer-caption">Issuing authority</p>
             </div>
           </div>
         </div>

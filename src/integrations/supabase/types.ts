@@ -1450,6 +1450,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      merge_head_school_ops: {
+        Args: { _details: Json; _ops: Json }
+        Returns: Json
+      }
       merge_school_ops: { Args: { _details: Json; _ops: Json }; Returns: Json }
       merge_student_ops: { Args: { _data: Json; _ops: Json }; Returns: Json }
       print_window_closed: {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_SCHOOL, type School } from "./store";
 import type { Json, SyncConflict } from "./syncMerge";
 import {
-  flushSchoolQueue, mergeSchoolOps, readSchoolQueue, rebaseSchool, recordSchoolChange, schoolQueueKey,
+  flushSchoolQueue, mergeSchoolOps, mergeHeadSchoolOps, readSchoolQueue, rebaseSchool, recordSchoolChange, schoolQueueKey,
   type SchoolSyncResult, type SchoolTransport,
 } from "./schoolSync";
 import type { KeyValueStore } from "./syncQueue";
@@ -141,6 +141,33 @@ describe("School Details outbox survives refreshes and offline periods", () => {
     const r = mergeSchoolOps({}, [{ p: ["streams"], b: null, v: 5 }, { p: ["logo"], b: null, v: "x" }]);
     expect(r.invalid.map((x) => x.p[0])).toEqual(["streams", "logo"]);
     expect(r.data).toEqual({});
+  });
+});
+
+describe("Headteacher School Details saves", () => {
+  it("accepts a headteacher's changed field despite a stale base and keeps unrelated fields", () => {
+    const result = mergeHeadSchoolOps({ address: "New cloud address", motto: "Keep this" }, [
+      { p: ["address"], b: "Old device address", v: "Headteacher correction" },
+    ]);
+    expect(result.data).toEqual({ address: "Headteacher correction", motto: "Keep this" });
+    expect(result.conflicts).toEqual([]);
+  });
+
+  it("allows clearing a stale field and changing one assignment without replacing the map", () => {
+    const result = mergeHeadSchoolOps({ address: "Cloud", classAssignments: { b4: ["a"], b5: ["b"] } }, [
+      { p: ["address"], b: "Device", v: "" },
+      { p: ["classAssignments", "b4"], b: ["old"], v: ["new"] },
+    ]);
+    expect(result.data).toEqual({ address: "", classAssignments: { b4: ["new"], b5: ["b"] } });
+    expect(result.conflicts).toEqual([]);
+  });
+
+  it("retains validation and device-only image restrictions for heads", () => {
+    const result = mergeHeadSchoolOps({ streams: 1 }, [
+      { p: ["streams"], b: 2, v: 5 }, { p: ["logo"], b: null, v: "image" },
+    ]);
+    expect(result.data).toEqual({ streams: 1 });
+    expect(result.invalid).toEqual([{ p: ["streams"], reason: "range" }, { p: ["logo"], reason: "path" }]);
   });
 });
 

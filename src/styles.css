@@ -79,6 +79,8 @@
   --certificate-gold-light: #d8b65c;
   --certificate-gold-shadow: #8c641b;
   --certificate-gold-shine: #fff1b6;
+  --citation-paper: oklch(0.994 0.012 90);
+  --citation-ink: oklch(0.27 0.055 265);
   --certificate-ribbon: #123f91;
   --certificate-ribbon-shadow: #0a2558;
   --welcome: oklch(0.965 0.035 85);
@@ -251,8 +253,12 @@ h1,h2,h3,h4,h5,h6,legend,th{font-weight:700;}
 .pioneer-badge { border-color: var(--certificate-gold); background: color-mix(in oklab, var(--certificate-gold-light) 22%, var(--card)); }
 .citation-viewport { overflow: hidden; }
 .citation-seal { width: 36mm; height: 36mm; }
-.citation-sheet { width: 297mm; height: 210mm; padding: 9mm; background: #fffdf6; color: #1a2340; box-shadow: 0 4px 24px rgb(0 0 0 / 0.18); }
-.citation-frame { height: 100%; border: 1.4mm solid var(--certificate-gold); outline: 0.4mm solid var(--certificate-gold-shadow); outline-offset: -3.4mm; padding: 11mm 18mm 9mm; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.citation-sheet { width: 297mm; height: 210mm; padding: 9mm; background: var(--citation-paper); color: var(--citation-ink); box-shadow: 0 4px 24px color-mix(in oklab, var(--citation-ink) 18%, transparent); }
+.citation-frame { position: relative; height: 100%; border: 1.4mm solid var(--certificate-gold); outline: 0.4mm solid var(--certificate-gold-shadow); outline-offset: -3.4mm; padding: 13mm 18mm 9mm; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.citation-ornaments { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--certificate-gold-shadow); pointer-events: none; }
+.citation-issuer { display: flex; flex-direction: column; align-items: center; justify-self: end; width: 62mm; text-align: center; }
+.citation-issuer-name { width: 100%; margin-top: 1.5mm; padding-bottom: 1.5mm; border-bottom: 0.3mm solid var(--citation-ink); font-size: 12pt; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.citation-issuer-caption { padding-top: 1mm; font-size: 10.5pt; }
 @media print {
   @page citation { size: A4 landscape; margin: 0; }
   body:has(.citation-sheet) { page: citation; }

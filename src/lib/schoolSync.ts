@@ -6,7 +6,8 @@
  * the new value. The queue lives in localStorage per teacher and school, so unsent edits survive
  * refreshes, restarts and no-internet periods. The server applies an operation only while the
  * cloud still holds its base value; a different value written by someone else is kept and the
- * clash is recorded for review instead of being overwritten.
+ * clash is recorded for review instead of being overwritten for staff-shared fields. Authenticated
+ * headteacher saves are authoritative per field, as enforced by sync_school_changes.
  *
  * `mergeSchoolOps` mirrors the database function public.merge_school_ops exactly.
  * A null value means "remove this field" so defaults apply again after reload.
@@ -121,6 +122,20 @@ export function mergeSchoolOps(details: Record<string, unknown> | undefined, ops
     else conflicts.push({ p: op.p, base: b, local: v, cloud: cur });
   }
   return { data: d, conflicts, invalid };
+}
+
+/** Mirror of public.merge_head_school_ops: retry only conflicting fields with the head's value. */
+export function mergeHeadSchoolOps(details: Record<string, unknown> | undefined, ops: { p: string[]; b: Json; v: Json }[]) {
+  let data = clone(isObj(details) ? details : {}) as Record<string, unknown>;
+  const invalid: { p: string[]; reason: string }[] = [];
+  for (const op of ops) {
+    let result = mergeSchoolOps(data, [op]);
+    const clash = result.conflicts[0];
+    if (clash) result = mergeSchoolOps(data, [{ ...op, b: clash.cloud }]);
+    data = result.data;
+    invalid.push(...result.invalid);
+  }
+  return { data, conflicts: [] as SyncConflict[], invalid };
 }
 
 /** Show this device's unsent School Details edits on top of the latest cloud copy. */
