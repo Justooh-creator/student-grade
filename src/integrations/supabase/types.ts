@@ -1108,6 +1108,7 @@ export type Database = {
       ensure_default_fees: { Args: { _school: string }; Returns: undefined }
       fee_admin_ok: { Args: { _school: string }; Returns: boolean }
       get_my_license: { Args: Record<PropertyKey, never>; Returns: Json }
+      invite_school_name: { Args: { _code: string }; Returns: string }
       is_developer: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_school_admin: { Args: { _school: string }; Returns: boolean }
       is_school_member: { Args: { _school: string }; Returns: boolean }

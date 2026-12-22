@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { buildInviteMessage } from "@/lib/invite";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { setCloud } from "@/lib/cloud";
@@ -43,7 +44,7 @@ export function SchoolAdmin({ schoolId, schoolName, joinCode, userId }: { school
     return () => { supabase.removeChannel(ch); };
   }, [load, schoolId]);
 
-  const msg = `Please join ${schoolName || "our school"} on EduReport to enter learners' marks.\n\n1. Open https://www.edureportghana.com\n2. Sign in (or create an account)\n3. Tap ☰ → School Cloud\n4. Enter School Code: ${joinCode}`;
+  const msg = buildInviteMessage(schoolName, joinCode);
 
   async function run(fn: () => PromiseLike<{ error: { message: string } | null }>, ok: string) {
     setBusy(true);
@@ -133,7 +134,7 @@ export function SchoolAdmin({ schoolId, schoolName, joinCode, userId }: { school
       </div>
       <div className={card}>
         <p className="font-bold">Invite teachers</p>
-        <p className="mt-1 text-sm text-muted-foreground">Send the School Code so teachers can join.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Teachers tap the link, sign in and are added to your staff automatically.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <a className="rounded-md bg-primary px-4 py-2 text-sm font-bold text-primary-foreground" target="_blank" rel="noreferrer"
             href={`https://wa.me/?text=${encodeURIComponent(msg)}`}>Invite by WhatsApp</a>

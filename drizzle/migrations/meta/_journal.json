@@ -253,6 +253,13 @@
       "when": 1796350065889,
       "tag": "0035_guard_student_names",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797973912916,
+      "tag": "0036_invite_school_name",
+      "breakpoints": true
     }
   ]
 }

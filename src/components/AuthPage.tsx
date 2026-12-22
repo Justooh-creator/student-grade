@@ -12,8 +12,9 @@ import { ShareAppButtons } from "@/components/ShareAppButtons";
 import { LandingFaq } from "@/components/LandingFaq";
 import ghanaianLearnersAsset from "@/assets/ghanaian-school-learners.webp.asset.json";
 import { releaseDeviceNotifications } from "@/lib/pushNotifications";
+import { readPendingJoin } from "@/lib/invite";
 
-export function AuthPage() {
+export function AuthPage({ inviteCode }: { inviteCode?: string | undefined } = {}) {
   const { user, ready } = useUser();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -32,6 +33,17 @@ export function AuthPage() {
     if (saved) setEmail(saved);
     else if (localStorage.getItem("edureport:remember-off")) setRemember(false);
   }, []);
+
+  // Invite links: show which school the teacher is joining; the join itself happens after sign-in.
+  const [invite, setInvite] = useState<{ code: string; school: string } | null>(null);
+  useEffect(() => {
+    const code = inviteCode ?? readPendingJoin();
+    if (!code) return;
+    let alive = true;
+    setInvite({ code, school: "" });
+    void supabase.rpc("invite_school_name", { _code: code }).then(({ data }) => { if (alive && typeof data === "string" && data) setInvite({ code, school: data }); });
+    return () => { alive = false; };
+  }, [inviteCode]);
 
   function saveRemember() {
     if (remember) { localStorage.setItem("edureport:remember-email", email.trim()); localStorage.removeItem("edureport:remember-off"); }
@@ -144,6 +156,13 @@ export function AuthPage() {
         </div>
       </header>
       <main className="mx-auto w-full max-w-lg px-4 py-6 sm:px-5 sm:py-9">
+        {!user && invite && (
+          <section role="status" className="mb-4 rounded-2xl border-2 border-primary/40 bg-primary/5 p-4 text-center">
+            <p className="text-sm font-bold text-primary">You have been invited to join</p>
+            <p className="mt-0.5 font-display text-xl font-black text-foreground">{invite.school || "your school staff"}</p>
+            <p className="mt-1 text-sm text-muted-foreground">Sign up or sign in below and you will be added automatically. School Code: <strong className="num tracking-widest text-foreground">{invite.code}</strong></p>
+          </section>
+        )}
         {!user && (
           <section className="relative overflow-hidden rounded-3xl border border-accent/25 bg-welcome shadow-sm" aria-labelledby="welcome-title">
             <div className="grid h-2 grid-cols-3" aria-hidden="true"><span className="bg-ghana-red" /><span className="bg-ghana-gold" /><span className="bg-ghana-green" /></div>

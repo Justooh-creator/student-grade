@@ -87,3 +87,13 @@
 - [ ] Confirmed announcement deletion and revision-aware broadcast popups.
 - [ ] Compact developer-only registration panel with search and eight accounts per page.
 - [ ] Run regression tests, check preview and save the completed bundle.
+
+## Master update package (build phase by phase, publish once at the end — never suggest publishing on Free)
+- [x] Phase 1: School Setup / Join Your Staff first step and one-tap WhatsApp invite links (tests + preview check done; real school creation and a real invite join were not run against live schools).
+- [ ] Phase 2: Single-stream consolidation (Dabala Junction, Anum Apapam Presby B), multi-term rollover, arrears carry-over, closed-term print lock, term/year backup selector.
+- [ ] Phase 3: Headteacher-only School Details fields, removed-teacher device wipe, developer settings scroll position.
+- [ ] Phase 4: Stage-aware learner sorting, SBA learner selector redesign (auto-advance stays deferred).
+- [ ] Phase 5: Device Photo Vault and gallery backup, five-key Gemini rollover.
+- [ ] Phase 6: SPIP and Capitation Grant accounting (headteacher only).
+- [ ] Phase 7: Pioneer badges and citation, remove Independent Teacher plans from new purchases, 50/50 logo, two-column WAEC exam layout.
+- [ ] Phase 8: Error monitoring, developer alerts, scheduled backups.

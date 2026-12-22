@@ -6,17 +6,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/lib/auth";
 import { loadSchool, useCloud } from "@/lib/cloud";
 import { Button } from "@/components/ui/button";
+import { buildSchoolInviteUrl } from "@/lib/invite";
+
+export { buildSchoolInviteUrl };
 
 type RolePath = "head" | "teacher" | null;
 
-export function buildSchoolInviteUrl(schoolName: string, joinCode: string): string {
-  const name = schoolName.trim() || "Our school";
-  const code = joinCode.trim().toUpperCase();
-  const text = `${name} is now set up on EduReport Ghana. Open https://edureportghana.com, sign in, and enter School Code: ${code} to join our school cloud.`;
-  return `https://wa.me/?text=${encodeURIComponent(text)}`;
-}
-
-/** Embedded onboarding card at the top of School Details for teachers not yet connected to a school cloud. */
+/** Embedded onboarding card at the top of School Details for teachers not yet connected to a school. */
 export function ConnectSchoolCard() {
   const { user, ready } = useUser();
   const cloud = useCloud();
@@ -75,7 +71,7 @@ export function ConnectSchoolCard() {
     } else {
       await loadSchool(user.id);
       setJustCreated(true);
-      toast.success("School cloud created. Share your 6-character code with your teachers.");
+      toast.success("School set up. Share your School Code with your teachers.");
     }
     setBusy(false);
   }
@@ -88,7 +84,7 @@ export function ConnectSchoolCard() {
       toast.error(error.message);
     } else {
       await loadSchool(user.id);
-      toast.success("You joined your school cloud.");
+      toast.success("You have joined your school staff.");
     }
     setBusy(false);
   }
@@ -97,7 +93,7 @@ export function ConnectSchoolCard() {
     <section className="mt-4 rounded-xl border-2 border-primary/40 bg-card p-4 shadow-sm sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-display text-base font-bold text-primary">Connect Your School Cloud</h2>
+          <h2 className="font-display text-base font-bold text-primary">Connect Your School</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Sync classes, learners, and report cards live with your school team. Choose your role to get started:
           </p>
@@ -114,8 +110,8 @@ export function ConnectSchoolCard() {
         >
           <School className="h-5 w-5 shrink-0 text-primary" />
           <span>
-            <span className="block text-sm font-bold text-foreground">I am a Headteacher / Admin</span>
-            <span className="block text-xs text-muted-foreground">Create our school once &amp; get a code</span>
+            <span className="block text-sm font-bold text-foreground">School Setup</span>
+            <span className="block text-xs text-muted-foreground">Headteacher or IT coordinator</span>
           </span>
         </button>
         <button
@@ -127,8 +123,8 @@ export function ConnectSchoolCard() {
         >
           <Users className="h-5 w-5 shrink-0 text-primary" />
           <span>
-            <span className="block text-sm font-bold text-foreground">I am a Class Teacher</span>
-            <span className="block text-xs text-muted-foreground">Enter the 6-character school code</span>
+            <span className="block text-sm font-bold text-foreground">Join Your Staff</span>
+            <span className="block text-xs text-muted-foreground">Class teacher or staff — enter the School Code</span>
           </span>
         </button>
       </div>
@@ -147,7 +143,7 @@ export function ConnectSchoolCard() {
           </label>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Button disabled={busy || !schoolName.trim()} onClick={handleCreate}>
-              {busy ? "Creating…" : "Create School Cloud"}
+              {busy ? "Setting up…" : "Set Up School"}
             </Button>
             <span className="text-xs text-muted-foreground">
               Generates a 6-character code to share with your teachers on WhatsApp.

@@ -4,9 +4,13 @@ import { AuthPage } from "@/components/AuthPage";
 import { useUser } from "@/lib/auth";
 import { validateClassSearch } from "@/lib/classSearch";
 import { accountHome } from "@/lib/accountAccess";
+import { normalizeJoinCode, savePendingJoin } from "@/lib/invite";
 
 export const Route = createFileRoute("/")({
-  validateSearch: validateClassSearch,
+  validateSearch: (search: Record<string, unknown>) => {
+    const join = normalizeJoinCode(search["join"]);
+    return { ...validateClassSearch(search), ...(join ? { join } : {}) };
+  },
   head: () => ({ meta: [
     { title: "EduReport Ghana — School Management & GES SBA Report Cards" },
     { name: "description", content: "EduReport Ghana by JA EduTech Solutions (founded by Justice Atideku): offline-first school management, GES SBA assessments and A4 terminal report cards for KG 1 to Basic 9." },
@@ -34,8 +38,16 @@ export const Route = createFileRoute("/")({
 function Welcome() {
   const { user } = useUser();
   const search = Route.useSearch();
+  const join = search.join;
   const navigate = useNavigate();
-  useEffect(() => { if (user) void navigate({ to: accountHome, search, replace: true }); }, [user, navigate, search]);
+  // Remember an invite before leaving this page so sign-up, email verification and sign-in all keep it.
+  useEffect(() => { if (join) savePendingJoin(join); }, [join]);
+  useEffect(() => {
+    if (!user) return;
+    const { join: invite, ...rest } = search;
+    if (invite) savePendingJoin(invite);
+    void navigate({ to: accountHome, search: rest, replace: true });
+  }, [user, navigate, search]);
   if (user) return <div role="status" className="flex min-h-screen items-center justify-center bg-background text-primary">Opening School Details…</div>;
-  return <AuthPage />;
+  return <AuthPage inviteCode={join} />;
 }
