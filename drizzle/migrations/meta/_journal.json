@@ -302,6 +302,13 @@
       "when": 1797981233058,
       "tag": "0042_pioneer_schools",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797981829572,
+      "tag": "0043_monitoring_and_rolling_backups",
+      "breakpoints": true
     }
   ]
 }

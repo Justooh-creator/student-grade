@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { FileSpreadsheet, Download, Upload, Camera, ImageUp, Trash2, Plus } from "lucide-react";
 import { CameraButton } from "@/components/CameraCapture";
 import { scanRegisterPhoto } from "@/lib/registerScan.functions";
+import { reportIncident } from "@/lib/monitor";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -42,7 +43,7 @@ export function LearnerImport({ classId }: { classId: ClassId }) {
       if (!learners.length) throw new Error("No learner names were found. Try a clearer photo.");
       setParsed({ rows: learners.map((l, i) => ({ row: i + 1, ...l })), issues: [] });
       setEditable(true);
-    } catch (e) { toast.error(e instanceof Error ? e.message : "Could not read this photo."); setOpen(false); }
+    } catch (e) { reportIncident("scan", e); toast.error(e instanceof Error ? e.message : "Could not read this photo."); setOpen(false); }
     finally { setBusy(false); }
   }
   const [editable, setEditable] = useState(false);

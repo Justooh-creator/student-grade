@@ -19,6 +19,7 @@ import { AccountProvider } from "@/lib/auth";
 import { FingerprintLock } from "@/components/FingerprintLock";
 import { initTheme } from "@/lib/theme";
 import { OfflineStatus } from "@/components/OfflineStatus";
+import { installMonitor, reportIncident } from "@/lib/monitor";
 
 function NotFoundComponent() {
   return (
@@ -47,6 +48,7 @@ function ErrorComponent({ error, reset }: import("@tanstack/react-router").Error
   const router = useRouter();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    reportIncident("crash", error);
   }, [error]);
 
   return (
@@ -132,6 +134,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => initTheme(), []);
+  useEffect(() => installMonitor(), []);
 
   return (
     <QueryClientProvider client={queryClient}>

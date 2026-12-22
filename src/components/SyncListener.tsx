@@ -7,6 +7,7 @@ import { applyRemote, onLocalChange, DEFAULT_SCHOOL, keepLocalSchoolImages, keep
 import { loadSchool, recheckMembership, setCloud, useCloud, getCloud } from "@/lib/cloud";
 import { rebase, type SyncResult } from "@/lib/syncMerge";
 import { flushQueue, pendingCount, queueKey, readQueue, recordLocalChange, SYNC_CONFLICTS_EVENT, type SyncTransport } from "@/lib/syncQueue";
+import { reportIncident } from "@/lib/monitor";
 import { flushSchoolQueue, readSchoolQueue, rebaseSchool, recordSchoolChange, schoolPendingCount, schoolQueueKey, type SchoolSyncResult, type SchoolTransport } from "@/lib/schoolSync";
 
 /**
@@ -104,6 +105,8 @@ export function SyncListener() {
         // Removed from the school while working: reload, which clears the school from this device.
         if (/not a member/i.test(String((e as { message?: unknown } | null)?.message ?? ""))) { void loadSchool(user.id); return; }
         // Both outboxes are kept on this device until the cloud confirms them.
+        // A refusal from the school cloud (not a lost connection) is logged for the developer.
+        if (typeof navigator === "undefined" || navigator.onLine) reportIncident("sync", e);
         setCloud({ status: "offline" });
         if (!warned && (typeof navigator === "undefined" || navigator.onLine)) {
           warned = true;

@@ -1,8 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { getData, updateData } from "@/lib/store";
 import { assertSameSchool, backupFileName, buildBackup, mergeRestore, parseBackup, type BackupScope } from "@/lib/backup";
 import { knownTermKeys, TERM_NAMES } from "@/lib/terms";
+import { supabase } from "@/integrations/supabase/client";
+import { downloadBlob } from "@/lib/download";
+import { autoBackupFileName, ghanaTime } from "@/lib/health";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const FULL = "full";
@@ -75,6 +78,7 @@ export function BackupRestore({ canRestore, schoolId = null }: { canRestore: boo
           </>
         )}
       </div>
+      {canRestore && schoolId && <AutomaticBackups schoolId={schoolId} />}
       {!canRestore && <p className="mt-2 text-xs text-muted-foreground">Only the headteacher can download or restore school backups. Your changes still sync to School Cloud.</p>}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-sm">
@@ -98,6 +102,53 @@ export function BackupRestore({ canRestore, schoolId = null }: { canRestore: boo
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+interface AutoBackup { id: string; taken_at: string; academic_year: string; term: string; learners: number; school_name: string }
+
+/** Nightly copies kept by EduReport for this school; a downloaded copy restores with "Restore from backup". */
+function AutomaticBackups({ schoolId }: { schoolId: string }) {
+  const [rows, setRows] = useState<AutoBackup[] | null>(null);
+  const [busy, setBusy] = useState("");
+
+  useEffect(() => {
+    let live = true;
+    supabase.from("school_backups").select("id, taken_at, academic_year, term, learners, school_name").eq("school_id", schoolId).order("taken_at", { ascending: false }).limit(30)
+      .then(({ data, error }) => { if (live && !error) setRows(data ?? []); });
+    return () => { live = false; };
+  }, [schoolId]);
+
+  async function download(b: AutoBackup) {
+    setBusy(b.id);
+    const { data, error } = await supabase.from("school_backups").select("payload").eq("id", b.id).single();
+    setBusy("");
+    if (error || !data) { toast.error("Could not download this copy. Check your internet and try again."); return; }
+    downloadBlob(new Blob([JSON.stringify(data.payload, null, 2)], { type: "application/json" }), autoBackupFileName(b.school_name, b.taken_at));
+    toast.success("Backup copy saved to this device.");
+  }
+
+  if (!rows) return null;
+  return (
+    <div className="mt-4 border-t border-border pt-3" data-testid="auto-backups">
+      <p className="text-sm font-bold">🛡️ Automatic backups</p>
+      <p className="mt-1 text-xs text-muted-foreground">EduReport saves a copy of your school's records every night when something has changed. The newest 7 copies and the last copy of every term are kept. To go back to one, download it, then use "Restore from backup".</p>
+      {rows.length === 0 ? (
+        <p className="mt-2 text-sm text-muted-foreground">The first automatic copy will appear here after tonight.</p>
+      ) : (
+        <ul className="mt-2 max-h-64 space-y-1.5 overflow-y-auto pr-1">
+          {rows.map((b) => (
+            <li key={b.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-border bg-background p-2 text-sm">
+              <span className="min-w-0">
+                <span className="num block font-bold">{ghanaTime(b.taken_at)}</span>
+                <span className="num block truncate text-xs text-muted-foreground">{`${b.academic_year} ${b.term}`.trim() || "Term not set"} · {b.learners} learners</span>
+              </span>
+              <button onClick={() => void download(b)} disabled={busy === b.id} className="shrink-0 rounded-md border border-border px-3 py-1.5 text-xs font-bold disabled:opacity-50">Download</button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

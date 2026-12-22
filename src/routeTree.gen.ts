@@ -38,6 +38,7 @@ import { Route as AuthenticatedStudentsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedTimetableRouteImport } from './routes/_authenticated/timetable'
 import { Route as AuthenticatedClassReportClassIdRouteImport } from './routes/_authenticated/class-report.$classId'
 import { Route as AuthenticatedReportStudentIdRouteImport } from './routes/_authenticated/report.$studentId'
+import { Route as ApiPublicJobsDailyHealthRouteImport } from './routes/api/public/jobs/daily-health'
 import { Route as ApiPublicJobsDutyRemindersRouteImport } from './routes/api/public/jobs/duty-reminders'
 
 const IndexRoute = IndexRouteImport.update({
@@ -193,6 +194,12 @@ const AuthenticatedReportStudentIdRoute =
     path: '/report/$studentId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicJobsDailyHealthRoute =
+  ApiPublicJobsDailyHealthRouteImport.update({
+    id: '/api/public/jobs/daily-health',
+    path: '/api/public/jobs/daily-health',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicJobsDutyRemindersRoute =
   ApiPublicJobsDutyRemindersRouteImport.update({
     id: '/api/public/jobs/duty-reminders',
@@ -229,6 +236,7 @@ export interface FileRoutesByFullPath {
   '/timetable': typeof AuthenticatedTimetableRoute
   '/class-report/$classId': typeof AuthenticatedClassReportClassIdRoute
   '/report/$studentId': typeof AuthenticatedReportStudentIdRoute
+  '/api/public/jobs/daily-health': typeof ApiPublicJobsDailyHealthRoute
   '/api/public/jobs/duty-reminders': typeof ApiPublicJobsDutyRemindersRoute
 }
 export interface FileRoutesByTo {
@@ -260,6 +268,7 @@ export interface FileRoutesByTo {
   '/timetable': typeof AuthenticatedTimetableRoute
   '/class-report/$classId': typeof AuthenticatedClassReportClassIdRoute
   '/report/$studentId': typeof AuthenticatedReportStudentIdRoute
+  '/api/public/jobs/daily-health': typeof ApiPublicJobsDailyHealthRoute
   '/api/public/jobs/duty-reminders': typeof ApiPublicJobsDutyRemindersRoute
 }
 export interface FileRoutesById {
@@ -293,6 +302,7 @@ export interface FileRoutesById {
   '/_authenticated/timetable': typeof AuthenticatedTimetableRoute
   '/_authenticated/class-report/$classId': typeof AuthenticatedClassReportClassIdRoute
   '/_authenticated/report/$studentId': typeof AuthenticatedReportStudentIdRoute
+  '/api/public/jobs/daily-health': typeof ApiPublicJobsDailyHealthRoute
   '/api/public/jobs/duty-reminders': typeof ApiPublicJobsDutyRemindersRoute
 }
 export interface FileRouteTypes {
@@ -326,6 +336,7 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/class-report/$classId'
     | '/report/$studentId'
+    | '/api/public/jobs/daily-health'
     | '/api/public/jobs/duty-reminders'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -357,6 +368,7 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/class-report/$classId'
     | '/report/$studentId'
+    | '/api/public/jobs/daily-health'
     | '/api/public/jobs/duty-reminders'
   id:
     | '__root__'
@@ -389,6 +401,7 @@ export interface FileRouteTypes {
     | '/_authenticated/timetable'
     | '/_authenticated/class-report/$classId'
     | '/_authenticated/report/$studentId'
+    | '/api/public/jobs/daily-health'
     | '/api/public/jobs/duty-reminders'
   fileRoutesById: FileRoutesById
 }
@@ -399,6 +412,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   VerifiedRoute: typeof VerifiedRoute
+  ApiPublicJobsDailyHealthRoute: typeof ApiPublicJobsDailyHealthRoute
   ApiPublicJobsDutyRemindersRoute: typeof ApiPublicJobsDutyRemindersRoute
 }
 
@@ -607,6 +621,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReportStudentIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/jobs/daily-health': {
+      id: '/api/public/jobs/daily-health'
+      path: '/api/public/jobs/daily-health'
+      fullPath: '/api/public/jobs/daily-health'
+      preLoaderRoute: typeof ApiPublicJobsDailyHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/duty-reminders': {
       id: '/api/public/jobs/duty-reminders'
       path: '/api/public/jobs/duty-reminders'
@@ -679,6 +700,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   VerifiedRoute: VerifiedRoute,
+  ApiPublicJobsDailyHealthRoute: ApiPublicJobsDailyHealthRoute,
   ApiPublicJobsDutyRemindersRoute: ApiPublicJobsDutyRemindersRoute,
 }
 export const routeTree = rootRouteImport

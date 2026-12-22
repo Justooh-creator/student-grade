@@ -10,6 +10,7 @@ import { DevSchoolLicensePanel } from "@/components/DevSchoolLicensePanel";
 import { DevAnnouncementPanel } from "@/components/DeveloperAnnouncements";
 import { DevRegistrationsPanel } from "@/components/DevRegistrationsPanel";
 import { DevPulsePanel } from "@/components/DevPulsePanel";
+import { DevHealthPanel } from "@/components/DevHealthPanel";
 import { Button } from "@/components/ui/button";
 import { useAppData } from "@/lib/store";
 import { useUser } from "@/lib/auth";
@@ -142,6 +143,7 @@ function SettingsPage() {
 
         <DevUnverifiedPanel />
         <DevPulsePanel />
+        <DevHealthPanel />
         <DevRegistrationsPanel />
         <DevRecycleBin />
         <DevAnnouncementPanel />

@@ -78,6 +78,61 @@ export type Database = {
         }
         Relationships: []
       }
+      app_incidents: {
+        Row: {
+          alerted_at: string | null
+          detail: string | null
+          device: string | null
+          fingerprint: string
+          first_seen: string
+          id: string
+          kind: string
+          last_seen: string
+          message: string
+          occurrences: number
+          resolved_at: string | null
+          route: string | null
+          school_id: string | null
+          severity: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          alerted_at?: string | null
+          detail?: string | null
+          device?: string | null
+          fingerprint: string
+          first_seen?: string
+          id?: string
+          kind: string
+          last_seen?: string
+          message: string
+          occurrences?: number
+          resolved_at?: string | null
+          route?: string | null
+          school_id?: string | null
+          severity: string
+          user_id?: string | null
+        }
+        Update: {
+          alerted_at?: string | null
+          detail?: string | null
+          device?: string | null
+          fingerprint?: string
+          first_seen?: string
+          id?: string
+          kind?: string
+          last_seen?: string
+          message?: string
+          occurrences?: number
+          resolved_at?: string | null
+          route?: string | null
+          school_id?: string | null
+          severity?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       attendance_early_learners: {
         Row: {
           admission_no: string
@@ -137,6 +192,37 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      backup_runs: {
+        Row: {
+          created: number
+          failed: number
+          id: string
+          note: string | null
+          ran_at: string
+          schools: number
+          unchanged: number
+        }
+        ComputedFields: never
+        Insert: {
+          created?: number
+          failed?: number
+          id?: string
+          note?: string | null
+          ran_at?: string
+          schools?: number
+          unchanged?: number
+        }
+        Update: {
+          created?: number
+          failed?: number
+          id?: string
+          note?: string | null
+          ran_at?: string
+          schools?: number
+          unchanged?: number
+        }
+        Relationships: []
       }
       daily_attendance: {
         Row: {
@@ -621,6 +707,46 @@ export type Database = {
           sender_id?: string
           sender_name?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      school_backups: {
+        Row: {
+          academic_year: string
+          bytes: number
+          checksum: string
+          id: string
+          learners: number
+          payload: NonNullable<Json>
+          school_id: string
+          school_name: string
+          taken_at: string
+          term: string
+        }
+        ComputedFields: never
+        Insert: {
+          academic_year?: string
+          bytes?: number
+          checksum: string
+          id?: string
+          learners?: number
+          payload: NonNullable<Json>
+          school_id: string
+          school_name?: string
+          taken_at?: string
+          term?: string
+        }
+        Update: {
+          academic_year?: string
+          bytes?: number
+          checksum?: string
+          id?: string
+          learners?: number
+          payload?: NonNullable<Json>
+          school_id?: string
+          school_name?: string
+          taken_at?: string
+          term?: string
         }
         Relationships: []
       }
@@ -1185,6 +1311,7 @@ export type Database = {
     }
     Functions: {
       attendance_access: { Args: { _school: string }; Returns: Json }
+      build_school_backup: { Args: { _school: string }; Returns: Json }
       can_delete_student: {
         Args: { _class: string; _school: string }
         Returns: boolean
@@ -1232,6 +1359,7 @@ export type Database = {
           student_name: string
         }[]
       }
+      dev_health_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       dev_list_schools: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1253,6 +1381,8 @@ export type Database = {
             Args: { _filter?: string; _offset?: number; _search?: string }
             Returns: Json
           }
+      dev_resolve_incidents: { Args: { _ids: string[] }; Returns: number }
+      dev_run_backups: { Args: Record<PropertyKey, never>; Returns: Json }
       dev_set_school_license: {
         Args: { _action: string; _school: string }
         Returns: undefined
@@ -1274,6 +1404,7 @@ export type Database = {
       ensure_default_fees: { Args: { _school: string }; Returns: undefined }
       fee_admin_ok: { Args: { _school: string }; Returns: boolean }
       get_my_license: { Args: Record<PropertyKey, never>; Returns: Json }
+      health_counts: { Args: Record<PropertyKey, never>; Returns: Json }
       invite_school_name: { Args: { _code: string }; Returns: string }
       is_developer: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_school_admin: { Args: { _school: string }; Returns: boolean }
@@ -1338,7 +1469,18 @@ export type Database = {
         Returns: undefined
       }
       remove_member: { Args: { _member: string }; Returns: undefined }
+      report_incident: {
+        Args: {
+          _detail?: string
+          _device?: string
+          _kind: string
+          _message: string
+          _route?: string
+        }
+        Returns: Json
+      }
       restore_deleted_student: { Args: { _id: string }; Returns: Json }
+      run_school_backups: { Args: Record<PropertyKey, never>; Returns: Json }
       save_daily_attendance: {
         Args: {
           _class: string
