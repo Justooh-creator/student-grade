@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { CAT_PARTS, type ClassId } from "./ges";
 import { closedTermLabel, isTermClosed, touchesTermRecords } from "./terms";
+import { attachPhotos, changedPhotos, photoKey, vaultGetMany, vaultPutMany } from "./photoVault";
 
 const CAT_MAX = Object.fromEntries(CAT_PARTS.map((p) => [p.key, p.max])) as Record<"test1" | "test2" | "project" | "group", number>;
 
@@ -136,6 +137,38 @@ function persist() {
   }
 }
 
+const VAULT_FILLED_KEY = "edureport-photo-vault-v1";
+let restoring = false;
+let restoreAgain = false;
+
+/**
+ * Passport photos also live in the device vault, apart from the school roster, so switching
+ * schools or a cloud refresh can never lose them: put them back on any learner shown without one.
+ */
+async function restorePhotos() {
+  if (typeof window === "undefined") return;
+  if (restoring) { restoreAgain = true; return; }
+  restoring = true;
+  try {
+    do {
+      restoreAgain = false;
+      const missing = data.students.filter((s) => !s.photo).map((s) => photoKey(s.id));
+      if (!missing.length) continue;
+      const found = await vaultGetMany(missing);
+      const students = attachPhotos(data.students, found);
+      if (students !== data.students) { data = { ...data, students }; persist(); emit(); }
+    } while (restoreAgain);
+  } finally { restoring = false; }
+}
+
+/** First run after this update: copy the photos already on this device into the vault. */
+async function fillVaultOnce() {
+  try {
+    if (window.localStorage.getItem(VAULT_FILLED_KEY)) return;
+    if (await vaultPutMany(changedPhotos([], data.students))) window.localStorage.setItem(VAULT_FILLED_KEY, "1");
+  } catch { /* storage unavailable */ }
+}
+
 /** Fill missing fields so incomplete records never crash pages. */
 export function normalizeStudent<T>(st: T): T {
   const x = (st ?? {}) as { scores?: unknown; conduct?: unknown; interest?: unknown; attendance?: unknown; remark?: unknown };
@@ -165,6 +198,7 @@ function hydrate() {
     /* ignore malformed data */
   }
   emit();
+  void fillVaultOnce().then(restorePhotos);
 }
 
 type ChangeListener = (prev: AppData, next: AppData) => void;
@@ -187,6 +221,7 @@ export function updateData(updater: (current: AppData) => AppData) {
   data = updater(data);
   persist();
   emit();
+  if (prev.students !== data.students) void vaultPutMany(changedPhotos(prev.students, data.students));
   changeListeners.forEach((l) => l(prev, data));
 }
 
@@ -197,6 +232,7 @@ export function applyRemote(updater: (current: AppData) => AppData) {
   data = { ...next, students: (next.students ?? []).map(normalizeStudent) };
   persist();
   emit();
+  void restorePhotos();
 }
 
 /** A closed term is view only: marks, remarks, attendance and report fees cannot be changed. */

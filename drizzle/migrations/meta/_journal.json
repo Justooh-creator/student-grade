@@ -281,6 +281,20 @@
       "when": 1797976835684,
       "tag": "0039_head_only_school_details",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797978338177,
+      "tag": "0040_spip_capitation_grant",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797978365153,
+      "tag": "0041_spip_entries_insert_policy_initplan",
+      "breakpoints": true
     }
   ]
 }

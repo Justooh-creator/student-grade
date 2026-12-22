@@ -21,6 +21,7 @@ import { canCustomHeadRemark } from "@/lib/headteacher";
 import { useUser } from "@/lib/auth";
 import { ScrollJump } from "@/components/ScrollJump";
 import { ageLabel } from "@/lib/age";
+import { photoKey, saveImageToDevice, vaultDelete } from "@/lib/photoVault";
 
 export const Route = createFileRoute("/_authenticated/students")({
   validateSearch: validateClassSearch,
@@ -158,7 +159,7 @@ function StudentsPage() {
                     <Button variant="ghost" size="icon" disabled={!canDelete} onClick={() => setToDelete(s)} className="shrink-0 text-muted-foreground hover:text-destructive" aria-label={`Delete ${s.name}`} title={canDelete ? `Delete ${s.name}` : "Only the headteacher or this class's assigned teacher can delete learners"}>✕</Button>
                     </div>
                     <div className="mt-1 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
-                      <CameraButton className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-md bg-primary px-1 text-[12px] sm:px-2 sm:text-[13px] font-bold text-primary-foreground hover:opacity-90" title="Learner passport photo" onFile={async (f) => { { updateStudent(s.id, { photo: await passportPhoto(f) }); toast.success("Photo added to report card"); } }}>📷 Snap</CameraButton>
+                      <CameraButton className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-md bg-primary px-1 text-[12px] sm:px-2 sm:text-[13px] font-bold text-primary-foreground hover:opacity-90" title="Learner passport photo" onFile={async (f) => { const photo = await passportPhoto(f); updateStudent(s.id, { photo }); toast.success("Photo added to report card", { description: "Kept safely on this phone.", action: { label: "Save to gallery", onClick: () => { void saveImageToDevice(photo, `${s.name} passport`); } } }); }}>📷 Snap</CameraButton>
                       <Button asChild variant="outline" className="h-9 whitespace-nowrap px-1 text-[12px] font-bold sm:px-2 sm:text-[13px]">
                       <label>
                         🖼 Upload
@@ -168,7 +169,10 @@ function StudentsPage() {
                       <Button asChild variant="outline" className="h-9 whitespace-nowrap px-1 text-[12px] font-semibold text-primary sm:px-2 sm:text-[13px]">
                         <Link to="/sba-details" search={{ class: classId, student: s.id }}>SBA</Link>
                       </Button>
-                      {s.photo && <button onClick={() => updateStudent(s.id, { photo: "" })} className="col-span-3 text-left text-[12px] sm:col-span-1 sm:text-[13px] text-muted-foreground hover:text-destructive">Remove</button>}
+                      {s.photo && <span className="col-span-3 flex gap-4 text-[12px] sm:col-span-1 sm:text-[13px]">
+                        <button type="button" onClick={() => { void saveImageToDevice(s.photo!, `${s.name} passport`); }} className="font-semibold text-primary hover:underline">⬇ Save to gallery</button>
+                        <button type="button" onClick={() => { void vaultDelete(photoKey(s.id)); updateStudent(s.id, { photo: "" }); }} className="text-muted-foreground hover:text-destructive">Remove</button>
+                      </span>}
                     </div>
                   </div>
               </div>

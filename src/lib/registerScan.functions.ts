@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { parseDob } from "@/lib/studentImport";
+import { collectGeminiKeys, scanCascade } from "@/lib/geminiKeys";
 
 const PROMPT = `This is a photo of a Ghanaian school class register (handwritten or printed).
 Extract every learner listed, in order from top to bottom. For each, return the full name exactly as written
@@ -41,8 +42,8 @@ export const scanRegisterPhoto = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data }) => {
-    const apiKey = process.env["GEMINI_API"] || process.env["GEMINI_API_KEY"];
-    if (!apiKey) throw new Error("Photo scanner is not set up yet. Use the Excel/CSV upload for now.");
+    const keys = collectGeminiKeys(process.env);
+    if (!keys.length) throw new Error("Photo scanner is not set up yet. Use the Excel/CSV upload for now.");
     const m = /^data:(image\/(?:jpeg|png|webp));base64,(.*)$/s.exec(data.image);
     if (!m) throw new Error("Please choose a photo.");
     const body = JSON.stringify({
@@ -51,33 +52,34 @@ export const scanRegisterPhoto = createServerFn({ method: "POST" })
     });
     // Active, high-availability models first; fall through when a model is busy, throttled, or retired.
     const models = ["gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-3.8-flash"];
-    let res: Response | null = null;
-    for (const model of models) {
+    // Quota or a rejected key rolls over to the next backup key; a busy or retired model to the next model.
+    const { answer: res, attempts } = await scanCascade(keys, models, async (key, model) => {
       try {
-        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
           body,
         });
+        const text = await r.text().catch(() => "");
+        if (!r.ok) console.warn("scanRegisterPhoto unavailable", model, `key ${keys.indexOf(key) + 1}/${keys.length}`, r.status);
+        return { status: r.status, body: text };
       } catch (e) {
         console.error("scanRegisterPhoto network", model, e);
-        res = null;
-        continue;
+        return null;
       }
-      if (res.ok || ![404, 429, 500, 502, 503, 504].includes(res.status)) break;
-      console.warn("scanRegisterPhoto model unavailable", model, res.status);
-    }
+    });
     if (!res) throw new Error("Could not reach the photo scanner. Check your internet connection and try again.");
-    if (!res.ok) {
-      const errBody = await res.text().catch(() => "");
-      console.error("scanRegisterPhoto gemini", res.status, errBody.slice(0, 500));
+    if (res.status < 200 || res.status >= 300) {
+      const errBody = res.body;
+      console.error("scanRegisterPhoto gemini", res.status, `after ${attempts} attempts`, errBody.slice(0, 500));
       if (res.status === 429) throw new Error("Photo scanner has reached today's free limit. Try again later or use the Excel/CSV upload.");
       if (res.status === 400 && /api key/i.test(errBody)) throw new Error("Photo scanner key was not accepted. Use the Excel/CSV upload for now.");
       if (res.status === 401 || res.status === 403) throw new Error("Photo scanner key was not accepted. Use the Excel/CSV upload for now.");
       if (res.status >= 500) throw new Error("Photo scanner is busy right now. Wait a minute and try again.");
       throw new Error("Photo scanner could not process this picture. Try again or use the Excel/CSV upload.");
     }
-    const json = (await res.json().catch(() => null)) as { candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[] } | null;
+    let json: { candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[] } | null = null;
+    try { json = JSON.parse(res.body); } catch { json = null; }
     const text = json?.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
     let out: { learners?: Learner[] } | null = null;
     try { out = text ? JSON.parse(text) : null; } catch { out = null; }

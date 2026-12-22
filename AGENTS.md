@@ -48,3 +48,6 @@
 - Push ownership uses register_device_push with matching device keys and caller-derived membership; sign-out detaches this browser so shared devices cannot retain the previous recipient.
 - Guard stored learner names with a trigger; new sync rows merge against an empty base to avoid clashes.
 - School-wide School Details keys are head-only: sync_school_changes refuses them for non-heads, mirrored by HEAD_ONLY_SCHOOL_KEYS (src/lib/schoolAccess.ts); wipe a device only after loadSchool confirms no membership, since a dropped session reads the same.
+- Device-only images (passport photos, SPIP receipts) also live in the IndexedDB vault (src/lib/photoVault.ts), keyed by record id; the store re-attaches photos after every roster load and only an explicit Remove deletes them, because roster swaps and device clean-ups must never lose pictures.
+- SPIP uses its own head-only tables (spip_plans, spip_budgets, spip_entries) per year and term, written one field or row at a time; sums live in src/lib/spip.ts and it never touches report-card licensing.
+- Register scanning tries up to five Google keys through scanCascade (src/lib/geminiKeys.ts): quota or a rejected key moves to the next key, a busy or retired model to the next model.

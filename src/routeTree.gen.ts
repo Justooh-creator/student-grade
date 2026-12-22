@@ -31,6 +31,7 @@ import { Route as AuthenticatedSbaDetailsRouteImport } from './routes/_authentic
 import { Route as AuthenticatedSchoolCloudRouteImport } from './routes/_authenticated/school-cloud'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedSetupRouteImport } from './routes/_authenticated/setup'
+import { Route as AuthenticatedSpipRouteImport } from './routes/_authenticated/spip'
 import { Route as AuthenticatedStaffMeetingRouteImport } from './routes/_authenticated/staff-meeting'
 import { Route as AuthenticatedStudentsRouteImport } from './routes/_authenticated/students'
 import { Route as AuthenticatedTimetableRouteImport } from './routes/_authenticated/timetable'
@@ -152,6 +153,11 @@ const AuthenticatedSetupRoute = AuthenticatedSetupRouteImport.update({
   path: '/setup',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSpipRoute = AuthenticatedSpipRouteImport.update({
+  id: '/spip',
+  path: '/spip',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedStaffMeetingRoute =
   AuthenticatedStaffMeetingRouteImport.update({
     id: '/staff-meeting',
@@ -209,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/school-cloud': typeof AuthenticatedSchoolCloudRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/setup': typeof AuthenticatedSetupRoute
+  '/spip': typeof AuthenticatedSpipRoute
   '/staff-meeting': typeof AuthenticatedStaffMeetingRoute
   '/students': typeof AuthenticatedStudentsRoute
   '/timetable': typeof AuthenticatedTimetableRoute
@@ -238,6 +245,7 @@ export interface FileRoutesByTo {
   '/school-cloud': typeof AuthenticatedSchoolCloudRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/setup': typeof AuthenticatedSetupRoute
+  '/spip': typeof AuthenticatedSpipRoute
   '/staff-meeting': typeof AuthenticatedStaffMeetingRoute
   '/students': typeof AuthenticatedStudentsRoute
   '/timetable': typeof AuthenticatedTimetableRoute
@@ -269,6 +277,7 @@ export interface FileRoutesById {
   '/_authenticated/school-cloud': typeof AuthenticatedSchoolCloudRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/setup': typeof AuthenticatedSetupRoute
+  '/_authenticated/spip': typeof AuthenticatedSpipRoute
   '/_authenticated/staff-meeting': typeof AuthenticatedStaffMeetingRoute
   '/_authenticated/students': typeof AuthenticatedStudentsRoute
   '/_authenticated/timetable': typeof AuthenticatedTimetableRoute
@@ -300,6 +309,7 @@ export interface FileRouteTypes {
     | '/school-cloud'
     | '/settings'
     | '/setup'
+    | '/spip'
     | '/staff-meeting'
     | '/students'
     | '/timetable'
@@ -329,6 +339,7 @@ export interface FileRouteTypes {
     | '/school-cloud'
     | '/settings'
     | '/setup'
+    | '/spip'
     | '/staff-meeting'
     | '/students'
     | '/timetable'
@@ -359,6 +370,7 @@ export interface FileRouteTypes {
     | '/_authenticated/school-cloud'
     | '/_authenticated/settings'
     | '/_authenticated/setup'
+    | '/_authenticated/spip'
     | '/_authenticated/staff-meeting'
     | '/_authenticated/students'
     | '/_authenticated/timetable'
@@ -533,6 +545,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSetupRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/spip': {
+      id: '/_authenticated/spip'
+      path: '/spip'
+      fullPath: '/spip'
+      preLoaderRoute: typeof AuthenticatedSpipRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/staff-meeting': {
       id: '/_authenticated/staff-meeting'
       path: '/staff-meeting'
@@ -595,6 +614,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSchoolCloudRoute: typeof AuthenticatedSchoolCloudRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedSetupRoute: typeof AuthenticatedSetupRoute
+  AuthenticatedSpipRoute: typeof AuthenticatedSpipRoute
   AuthenticatedStaffMeetingRoute: typeof AuthenticatedStaffMeetingRoute
   AuthenticatedStudentsRoute: typeof AuthenticatedStudentsRoute
   AuthenticatedTimetableRoute: typeof AuthenticatedTimetableRoute
@@ -619,6 +639,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSchoolCloudRoute: AuthenticatedSchoolCloudRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedSetupRoute: AuthenticatedSetupRoute,
+  AuthenticatedSpipRoute: AuthenticatedSpipRoute,
   AuthenticatedStaffMeetingRoute: AuthenticatedStaffMeetingRoute,
   AuthenticatedStudentsRoute: AuthenticatedStudentsRoute,
   AuthenticatedTimetableRoute: AuthenticatedTimetableRoute,

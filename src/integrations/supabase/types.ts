@@ -790,6 +790,141 @@ export type Database = {
         }
         Relationships: []
       }
+      spip_budgets: {
+        Row: {
+          academic_year: string
+          amount: number
+          category: string
+          school_id: string
+          term: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          academic_year: string
+          amount?: number
+          category: string
+          school_id: string
+          term: string
+          updated_at?: string
+        }
+        Update: {
+          academic_year?: string
+          amount?: number
+          category?: string
+          school_id?: string
+          term?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spip_budgets_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spip_entries: {
+        Row: {
+          academic_year: string
+          amount: number
+          category: string
+          created_at: string
+          created_by: string
+          description: string
+          entry_date: string
+          id: string
+          kind: string
+          payee: string
+          pv_no: string
+          receipt_ref: string
+          school_id: string
+          term: string
+        }
+        ComputedFields: never
+        Insert: {
+          academic_year: string
+          amount: number
+          category?: string
+          created_at?: string
+          created_by?: string
+          description: string
+          entry_date: string
+          id?: string
+          kind: string
+          payee?: string
+          pv_no?: string
+          receipt_ref?: string
+          school_id: string
+          term: string
+        }
+        Update: {
+          academic_year?: string
+          amount?: number
+          category?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          entry_date?: string
+          id?: string
+          kind?: string
+          payee?: string
+          pv_no?: string
+          receipt_ref?: string
+          school_id?: string
+          term?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spip_entries_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spip_plans: {
+        Row: {
+          academic_year: string
+          rate_per_learner: number
+          school_id: string
+          siso_name: string
+          smc_chair: string
+          term: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          academic_year: string
+          rate_per_learner?: number
+          school_id: string
+          siso_name?: string
+          smc_chair?: string
+          term: string
+          updated_at?: string
+        }
+        Update: {
+          academic_year?: string
+          rate_per_learner?: number
+          school_id?: string
+          siso_name?: string
+          smc_chair?: string
+          term?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spip_plans_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       staff_notice_reads: {
         Row: {
           notice_id: string

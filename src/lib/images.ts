@@ -26,6 +26,16 @@ export async function passportPhoto(file: File): Promise<string> {
   return c.toDataURL("image/jpeg", 0.72);
 }
 
+/** Receipt or voucher photo: readable but small (longest side 1200px JPEG), kept on this device only. */
+export async function receiptPhoto(file: File): Promise<string> {
+  const img = await loadImage(file);
+  const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+  c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.75);
+}
+
 /** Preserve original signature/stamp ink colours while removing the paper. */
 export async function extractSignature(file: File): Promise<string> {
   const img = await loadImage(file);

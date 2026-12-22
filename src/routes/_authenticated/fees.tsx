@@ -108,7 +108,7 @@ function FeesPage() {
 function Shell({ school, children }: { school: { name: string; term: string; academicYear: string }; children: React.ReactNode }) {
   return <div className="min-h-screen bg-background pb-16"><AppHeader schoolName={school.name} term={school.term} year={school.academicYear} />
     <main className="mx-auto max-w-5xl px-4 py-6"><div className="flex items-center gap-3"><Wallet className="h-7 w-7 text-primary" /><h1 className="font-display text-2xl font-bold">Account Office</h1></div>
-      <p className="mt-1 text-sm text-muted-foreground">Only you see these figures. Teachers just take attendance.</p>{children}</main></div>;
+      <p className="mt-1 text-sm text-muted-foreground">Only you see these figures. Teachers just take attendance.</p><p className="mt-1 text-sm"><Link to="/spip" className="font-semibold text-primary underline">📋 SPIP &amp; Capitation Grant</Link></p>{children}</main></div>;
 }
 
 type Data = { fees: FeeItem[]; learners: { id: string; classId: string; name: string }[]; momo: { momo_network: string; momo_number: string; momo_name: string } | null; payments: (FeePayment & { id: string; method: string })[] };

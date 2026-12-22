@@ -211,6 +211,9 @@ export function AppHeader({
           if (t.key === "sba") return <Link key={t.key} to="/sba-details" search={{ class: navClass }} className={cls}>{t.label}</Link>;
           return <Link key={t.key} to="/class-report/$classId" params={{ classId: navClass }} className={cls}>{t.label}</Link>;
         })}
+        {cloud.role === "headteacher" && (
+          <Link to="/spip" className={`ml-auto hidden lg:block ${pathname.startsWith("/spip") ? tabActive : tabIdle}`}>📋 SPIP &amp; Capitation</Link>
+        )}
       </nav>
 
       {open && (
@@ -237,7 +240,7 @@ export function AppHeader({
                   <RowCell icon={ICON.cloud} title="School Cloud" desc="Join your school and sync records" />
                 </Link>
               </nav>
-              <Accordion type="single" collapsible defaultValue={pathname.startsWith("/qa-hub") || pathname.startsWith("/lesson-notes") ? "learning" : ["/staff-meeting", "/timetable", "/duty-roster", "/pta-announcement", "/attendance", "/register", "/fees"].some((p) => pathname.startsWith(p)) ? "staff" : pathname.startsWith("/auth") || pathname.startsWith("/feedback") || pathname.startsWith("/settings") ? "account" : "records"}>
+              <Accordion type="single" collapsible defaultValue={pathname.startsWith("/qa-hub") || pathname.startsWith("/lesson-notes") ? "learning" : ["/staff-meeting", "/timetable", "/duty-roster", "/pta-announcement", "/attendance", "/register", "/fees", "/spip"].some((p) => pathname.startsWith(p)) ? "staff" : pathname.startsWith("/auth") || pathname.startsWith("/feedback") || pathname.startsWith("/settings") ? "account" : "records"}>
                 <AccordionItem value="records">
                   <AccordionTrigger className="font-bold text-primary">📘 Academic & Reports</AccordionTrigger>
                   <AccordionContent><nav className="grid gap-1" onClick={() => setOpen(false)}>
@@ -280,6 +283,11 @@ export function AppHeader({
                 {cloud.role === "headteacher" && (
                   <Link to="/fees" className={rowCls(pathname.startsWith("/fees"))}>
                     <RowCell icon={ICON.school} title="Account Office" desc="Daily fees, arrears and totals" />
+                  </Link>
+                )}
+                {cloud.role === "headteacher" && (
+                  <Link to="/spip" className={rowCls(pathname.startsWith("/spip"))}>
+                    <RowCell icon={ICON.file} title="SPIP & Capitation" desc="Grant plan, cash book and returns" />
                   </Link>
                 )}
                 <Link to="/pta-announcement" search={{ class: navClass }} className={rowCls(pathname.startsWith("/pta-announcement"))}>
