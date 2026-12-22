@@ -47,4 +47,4 @@
 - Broadsheet subject summaries print on their own named landscape page and reuse subjectSummary, preserving score-sheet pagination and Excel parity.
 - Push ownership uses register_device_push with matching device keys and caller-derived membership; sign-out detaches this browser so shared devices cannot retain the previous recipient.
 - Guard stored learner names with a trigger; new sync rows merge against an empty base to avoid clashes.
-- The school onboarding step shows only on a server-confirmed "no-school" status (needsSchoolGate, src/lib/invite.ts) so offline members are never locked out; invite links (?join=CODE) join after sign-in and never move a teacher between schools.
+- Gate onboarding only on confirmed "no-school" (needsSchoolGate) so offline members are never locked out.
