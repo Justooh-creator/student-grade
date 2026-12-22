@@ -35,6 +35,7 @@ export function DevSchoolLicensePanel() {
   const [rows, setRows] = useState<SchoolRow[]>([]);
   const [selected, setSelected] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pioneers, setPioneers] = useState<Set<string>>(new Set());
 
   const load = async () => {
     const { data, error } = await supabase.rpc("dev_list_schools");
@@ -42,6 +43,8 @@ export function DevSchoolLicensePanel() {
     const list = (data as SchoolRow[]) ?? [];
     setRows(list);
     setSelected((cur) => (cur && list.some((r) => r.id === cur) ? cur : list[0]?.id ?? ""));
+    const { data: badges } = await supabase.from("pioneer_schools").select("school_id");
+    setPioneers(new Set((badges ?? []).map((b) => b.school_id)));
   };
 
   useEffect(() => {
@@ -65,6 +68,18 @@ export function DevSchoolLicensePanel() {
     setBusy(false);
     if (error) { toast.error("Could not update this school's license."); return; }
     toast.success(action === "expire" ? "License expired" : action === "reset_lock" ? "Print lock cleared" : "License activated");
+    load();
+  };
+
+  const togglePioneer = async () => {
+    if (!s) return;
+    const on = !pioneers.has(s.id);
+    if (!window.confirm(on ? `Give ${s.name} the Pioneer Partner School badge?` : `Remove the Pioneer Partner School badge from ${s.name}?`)) return;
+    setBusy(true);
+    const { error } = await supabase.rpc("dev_set_school_pioneer", { _school: s.id, _on: on });
+    setBusy(false);
+    if (error) { toast.error("Could not change the Pioneer badge."); return; }
+    toast.success(on ? "Pioneer badge given" : "Pioneer badge removed");
     load();
   };
 
@@ -101,6 +116,10 @@ export function DevSchoolLicensePanel() {
             <Button disabled={busy} onClick={() => run("year")}>Activate 1 Year</Button>
             <Button disabled={busy} variant="outline" onClick={() => run("reset_lock")}>Reset print lock</Button>
             <Button disabled={busy} variant="destructive" onClick={() => run("expire")}>Expire now</Button>
+          </div>
+          <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-border p-3 text-sm">
+            <span>🎖️ Pioneer badge: <b>{pioneers.has(s.id) ? "On" : "Off"}</b></span>
+            <Button size="sm" variant="outline" disabled={busy} onClick={togglePioneer}>{pioneers.has(s.id) ? "Remove badge" : "Give badge"}</Button>
           </div>
         </>
       )}

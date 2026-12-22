@@ -239,6 +239,28 @@ h1,h2,h3,h4,h5,h6,legend,th{font-weight:700;}
   .qa-paper { page: qa; background: var(--paper); border: 0; padding: 0; font-size: 11pt; }
   .qa-paper li { break-inside: avoid; }
   .qa-paper h3 { break-after: avoid; }
+  .qa-exam { font-size: 10pt; }
+  .qa-exam .qa-columns { column-count: 2; column-gap: 9mm; column-rule: 0.3mm solid #555; }
+}
+/* WAEC-style paper: questions run down the left column, then the right, with a dividing rule. */
+@media screen and (min-width: 768px) {
+  .qa-exam .qa-columns { column-count: 2; column-gap: 2.25rem; column-rule: 1px solid var(--rule); }
+}
+
+/* Pioneer Partner School badge and citation */
+.pioneer-badge { border-color: var(--certificate-gold); background: color-mix(in oklab, var(--certificate-gold-light) 22%, var(--card)); }
+.citation-viewport { overflow: hidden; }
+.citation-seal { width: 36mm; height: 36mm; }
+.citation-sheet { width: 297mm; height: 210mm; padding: 9mm; background: #fffdf6; color: #1a2340; box-shadow: 0 4px 24px rgb(0 0 0 / 0.18); }
+.citation-frame { height: 100%; border: 1.4mm solid var(--certificate-gold); outline: 0.4mm solid var(--certificate-gold-shadow); outline-offset: -3.4mm; padding: 11mm 18mm 9mm; display: flex; flex-direction: column; align-items: center; text-align: center; }
+@media print {
+  @page citation { size: A4 landscape; margin: 0; }
+  body:has(.citation-sheet) { page: citation; }
+  body:has(.citation-sheet) main { max-width: none; padding: 0; }
+  body:has(.citation-sheet) .min-h-screen { min-height: 0 !important; padding-bottom: 0 !important; }
+  .citation-viewport { overflow: visible; margin: 0 !important; }
+  .citation-sheet { zoom: 1 !important; box-shadow: none; margin: 0; break-inside: avoid; print-color-adjust: exact; }
+  .citation-sheet * { print-color-adjust: exact; }
 }
 .broadsheet-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 9px; }
 .broadsheet-table th, .broadsheet-table td { border: 1px solid var(--rule); padding: 3px 2px; text-align: center; overflow-wrap: anywhere; }

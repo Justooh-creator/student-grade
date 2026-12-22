@@ -14,6 +14,8 @@ export interface CloudState {
   joinCode?: string;
   role?: string;
   userId?: string;
+  /** Pioneer Partner School recognition (set only by the developer). */
+  pioneer?: { year: string; granted: string };
   /** School taken from this device's last successful sign-in because the cloud could not be reached. */
   cached?: boolean;
 }
@@ -90,9 +92,10 @@ export async function loadSchool(userId: string) {
   }
   // Moved to another school: unsent changes for the old school must never be sent or kept here.
   if (before && before.schoolId !== m.school_id) forgetSchoolOnDevice(userId, before.schoolId);
-  const [{ data: school, error: sErr }, { data: rows, error: rErr }] = await Promise.all([
+  const [{ data: school, error: sErr }, { data: rows, error: rErr }, { data: badge }] = await Promise.all([
     supabase.from("schools").select("*").eq("id", m.school_id).single(),
     supabase.from("school_students").select("data").eq("school_id", m.school_id),
+    supabase.from("pioneer_schools").select("academic_year, granted_at").eq("school_id", m.school_id).maybeSingle(),
   ]);
   if (!school || sErr || rErr) return offline();
   // Keep a one-time backup of what was on this phone before joining the cloud.
@@ -106,8 +109,9 @@ export async function loadSchool(userId: string) {
     school: keepLocalSchoolImages(cur.school, { ...DEFAULT_SCHOOL, ...details, name: details.name || school.name }),
     students: withPendingEdits(cur.students, (rows ?? []).map((r) => normalizeStudent(r.data as unknown as Student)), pending),
   }));
-  writeMembership(userId, { schoolId: school.id, schoolName: school.name, joinCode: school.join_code, role: m.role });
-  setCloud({ status: "synced", schoolId: school.id, schoolName: school.name, joinCode: school.join_code, role: m.role, userId }, true);
+  const pioneer = badge ? { pioneer: { year: badge.academic_year, granted: badge.granted_at } } : {};
+  writeMembership(userId, { schoolId: school.id, schoolName: school.name, joinCode: school.join_code, role: m.role, ...pioneer });
+  setCloud({ status: "synced", schoolId: school.id, schoolName: school.name, joinCode: school.join_code, role: m.role, userId, ...pioneer }, true);
   return school.id;
 }
 

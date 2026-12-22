@@ -1,3 +1,4 @@
+import { PioneerBadge } from "@/components/PioneerBadge";
 import { CameraButton } from "@/components/CameraCapture";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppHeader } from "@/components/AppHeader";
@@ -175,6 +176,7 @@ function SetupPage() {
               <span><b>Managed by Headteacher.</b> Only your headteacher can change the school details below. You can still add the school logo, stamp and signatures on this device.</span>
             </p>
           )}
+          <PioneerBadge />
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <Field
               locked={locked}

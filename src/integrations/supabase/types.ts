@@ -502,6 +502,33 @@ export type Database = {
         }
         Relationships: []
       }
+      pioneer_schools: {
+        Row: {
+          academic_year: string
+          granted_at: string
+          school_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          academic_year?: string
+          granted_at?: string
+          school_id: string
+        }
+        Update: {
+          academic_year?: string
+          granted_at?: string
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pioneer_schools_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: true
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -1228,6 +1255,10 @@ export type Database = {
           }
       dev_set_school_license: {
         Args: { _action: string; _school: string }
+        Returns: undefined
+      }
+      dev_set_school_pioneer: {
+        Args: { _on: boolean; _school: string }
         Returns: undefined
       }
       dev_unverified_users: {

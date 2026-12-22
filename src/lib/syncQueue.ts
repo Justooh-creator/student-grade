@@ -66,7 +66,7 @@ export function flushQueue(key: string, transport: SyncTransport, store: KeyValu
 
 /** Last known school membership, so a teacher who opens the app offline still has their edits queued. */
 const membershipKey = (userId: string) => `edureport-membership-v1:${userId}`;
-export interface CachedMembership { schoolId: string; schoolName?: string; joinCode?: string; role?: string }
+export interface CachedMembership { schoolId: string; schoolName?: string; joinCode?: string; role?: string; pioneer?: { year: string; granted: string } }
 export function readMembership(userId: string, store: KeyValueStore = defaultStore()): CachedMembership | null {
   try { const m = JSON.parse(store.getItem(membershipKey(userId)) || "null"); return m && typeof m.schoolId === "string" ? m : null; } catch { return null; }
 }

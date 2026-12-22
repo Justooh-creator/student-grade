@@ -173,7 +173,7 @@ function QaHub() {
         </div>}
       </div>}
 
-      {bank && (mode === "paper" || mode === "scheme") && <article className="qa-paper border border-border bg-card p-5 text-card-foreground sm:p-6 print:border-0 print:p-0">
+      {bank && (mode === "paper" || mode === "scheme") && <article className={`qa-paper ${mode === "paper" && !kindergarten ? "qa-exam" : ""} border border-border bg-card p-5 text-card-foreground sm:p-6 print:border-0 print:p-0`}>
         <header className="mb-4 border-b border-border pb-3 text-center">
           <h2 className="text-lg font-black uppercase">{school.name || "School Name"}</h2>
           <p className="font-semibold">{classDisplayName(classId)} · {bank.subject} {mode === "scheme" ? "— Marking Scheme" : "— Practice Paper"}</p>
@@ -182,6 +182,7 @@ function QaHub() {
           <p className="mt-1 text-xs">Original revision practice · Not an official WAEC paper</p>
           {mode === "paper" && <><p className="mt-2 text-left text-sm">Name: ______________________________ Class: __________ Date: __________</p><p className="mt-2 text-sm italic">{kindergarten ? "Teacher reads each question aloud. Learner may point, count or respond orally." : english ? `Answer ALL questions in Section A. In Section B, answer ONE composition question in Part A and ALL questions in the other parts.` : jhs ? `Answer ALL questions in Section A. In Section B, answer Question 1 and any other ${THEORY_REQUIRED - 1} questions.` : "Answer all questions in Sections A and B. Show your working in Section B."}</p></>}
         </header>
+        <div className="qa-columns">
         <h3 className="mb-2 font-bold">SECTION A — Objective ({bank.objectives.length} marks)</h3>
         <ol className="mb-5 list-decimal space-y-3 pl-6">
           {bank.objectives.map((q) => <li key={q.id} className="break-inside-avoid">{q.q}
@@ -198,6 +199,7 @@ function QaHub() {
             {mode === "scheme" ? <ul className="mt-1 list-disc pl-5 text-sm">{t.scheme.map((s) => <li key={s}>{s}</li>)}</ul> : <div className="mt-3 space-y-5" aria-label="Answer space"><div className="border-b border-border" /><div className="border-b border-border" /><div className="border-b border-border" /></div>}
           </li>)}
         </ol>
+        </div>
       </article>}
     </main>
   </div>;

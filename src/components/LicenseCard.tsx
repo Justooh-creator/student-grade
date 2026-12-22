@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { licenseLabel, redeemCode, type LicenseState } from "@/lib/license";
-import { PAYSTACK_PLANS, PAYSTACK_TEST_PLAN, payWithPaystack } from "@/lib/paystack";
+import { PAYSTACK_PLANS, PAYSTACK_TEST_PLAN, canBuySchoolPlan, payWithPaystack } from "@/lib/paystack";
 import { verifyPaystackPayment } from "@/lib/paystack.functions";
 import { useUser } from "@/lib/auth";
 import { useCloud } from "@/lib/cloud";
@@ -16,6 +16,7 @@ export function LicenseCard({ lic, onActivated }: { lic: LicenseState; onActivat
   const [busy, setBusy] = useState(false);
   const [planId, setPlanId] = useState(PAYSTACK_PLANS[0]!.id);
   const [paying, setPaying] = useState(false);
+  const canBuy = canBuySchoolPlan(cloud.role);
 
   async function activate() {
     if (!code.trim()) return;
@@ -98,8 +99,8 @@ export function LicenseCard({ lic, onActivated }: { lic: LicenseState; onActivat
         <div role="note" className="mt-2 rounded-md border-l-4 border-accent bg-accent/15 p-3 text-sm shadow-sm">
           <p className="font-bold">💡 Note for Schools &amp; Teachers</p>
           <ul className="mt-1 list-disc space-y-1 pl-5">
-            <li><b>Headteachers:</b> register your school on School Cloud first, then buy a School plan so it covers your whole school.</li>
-            <li><b>Teachers:</b> once your school is activated, join with the School Code and Save/Print unlocks automatically — no extra payment.</li>
+            <li><b>Headteachers:</b> set up your school first, then buy a School plan so it covers your whole school.</li>
+            <li><b>Teachers:</b> you never pay. Once your school is activated, join with the School Code and Save/Print unlocks automatically.</li>
           </ul>
         </div>
         <label className="mt-2 block text-sm font-bold">Choose a plan
@@ -115,11 +116,18 @@ export function LicenseCard({ lic, onActivated }: { lic: LicenseState; onActivat
         </label>
         <button
           onClick={pay}
-          disabled={paying || lic.canPrint}
+          disabled={paying || lic.canPrint || !canBuy}
           className="mt-3 w-full rounded-md bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"
         >
           {paying ? "Opening payment…" : lic.canPrint ? "License active" : `Pay GH₵${PAYSTACK_PLANS.find((p) => p.id === planId)!.amount}`}
         </button>
+        {!canBuy && !lic.canPrint && (
+          <p role="note" className="mt-2 text-sm text-muted-foreground">
+            {cloud.schoolId
+              ? "Only your headteacher can pay for the school plan. Class teachers never pay — Save/Print unlocks for you once the school is active."
+              : "Set up your school first. The headteacher then pays once for the whole school."}
+          </p>
+        )}
         {lic.source === "developer" && (
           <button
             onClick={testPay}

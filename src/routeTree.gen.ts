@@ -24,6 +24,7 @@ import { Route as AuthenticatedFeesRouteImport } from './routes/_authenticated/f
 import { Route as AuthenticatedHelpRouteImport } from './routes/_authenticated/help'
 import { Route as AuthenticatedLessonNotesRouteImport } from './routes/_authenticated/lesson-notes'
 import { Route as AuthenticatedMidtermProgressRouteImport } from './routes/_authenticated/midterm-progress'
+import { Route as AuthenticatedPioneerCitationRouteImport } from './routes/_authenticated/pioneer-citation'
 import { Route as AuthenticatedPtaAnnouncementRouteImport } from './routes/_authenticated/pta-announcement'
 import { Route as AuthenticatedQaHubRouteImport } from './routes/_authenticated/qa-hub'
 import { Route as AuthenticatedRegisterRouteImport } from './routes/_authenticated/register'
@@ -114,6 +115,12 @@ const AuthenticatedMidtermProgressRoute =
   AuthenticatedMidtermProgressRouteImport.update({
     id: '/midterm-progress',
     path: '/midterm-progress',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPioneerCitationRoute =
+  AuthenticatedPioneerCitationRouteImport.update({
+    id: '/pioneer-citation',
+    path: '/pioneer-citation',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPtaAnnouncementRoute =
@@ -208,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof AuthenticatedHelpRoute
   '/lesson-notes': typeof AuthenticatedLessonNotesRoute
   '/midterm-progress': typeof AuthenticatedMidtermProgressRoute
+  '/pioneer-citation': typeof AuthenticatedPioneerCitationRoute
   '/pta-announcement': typeof AuthenticatedPtaAnnouncementRoute
   '/qa-hub': typeof AuthenticatedQaHubRoute
   '/register': typeof AuthenticatedRegisterRoute
@@ -238,6 +246,7 @@ export interface FileRoutesByTo {
   '/help': typeof AuthenticatedHelpRoute
   '/lesson-notes': typeof AuthenticatedLessonNotesRoute
   '/midterm-progress': typeof AuthenticatedMidtermProgressRoute
+  '/pioneer-citation': typeof AuthenticatedPioneerCitationRoute
   '/pta-announcement': typeof AuthenticatedPtaAnnouncementRoute
   '/qa-hub': typeof AuthenticatedQaHubRoute
   '/register': typeof AuthenticatedRegisterRoute
@@ -270,6 +279,7 @@ export interface FileRoutesById {
   '/_authenticated/help': typeof AuthenticatedHelpRoute
   '/_authenticated/lesson-notes': typeof AuthenticatedLessonNotesRoute
   '/_authenticated/midterm-progress': typeof AuthenticatedMidtermProgressRoute
+  '/_authenticated/pioneer-citation': typeof AuthenticatedPioneerCitationRoute
   '/_authenticated/pta-announcement': typeof AuthenticatedPtaAnnouncementRoute
   '/_authenticated/qa-hub': typeof AuthenticatedQaHubRoute
   '/_authenticated/register': typeof AuthenticatedRegisterRoute
@@ -302,6 +312,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/lesson-notes'
     | '/midterm-progress'
+    | '/pioneer-citation'
     | '/pta-announcement'
     | '/qa-hub'
     | '/register'
@@ -332,6 +343,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/lesson-notes'
     | '/midterm-progress'
+    | '/pioneer-citation'
     | '/pta-announcement'
     | '/qa-hub'
     | '/register'
@@ -363,6 +375,7 @@ export interface FileRouteTypes {
     | '/_authenticated/help'
     | '/_authenticated/lesson-notes'
     | '/_authenticated/midterm-progress'
+    | '/_authenticated/pioneer-citation'
     | '/_authenticated/pta-announcement'
     | '/_authenticated/qa-hub'
     | '/_authenticated/register'
@@ -496,6 +509,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMidtermProgressRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/pioneer-citation': {
+      id: '/_authenticated/pioneer-citation'
+      path: '/pioneer-citation'
+      fullPath: '/pioneer-citation'
+      preLoaderRoute: typeof AuthenticatedPioneerCitationRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/pta-announcement': {
       id: '/_authenticated/pta-announcement'
       path: '/pta-announcement'
@@ -607,6 +627,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHelpRoute: typeof AuthenticatedHelpRoute
   AuthenticatedLessonNotesRoute: typeof AuthenticatedLessonNotesRoute
   AuthenticatedMidtermProgressRoute: typeof AuthenticatedMidtermProgressRoute
+  AuthenticatedPioneerCitationRoute: typeof AuthenticatedPioneerCitationRoute
   AuthenticatedPtaAnnouncementRoute: typeof AuthenticatedPtaAnnouncementRoute
   AuthenticatedQaHubRoute: typeof AuthenticatedQaHubRoute
   AuthenticatedRegisterRoute: typeof AuthenticatedRegisterRoute
@@ -632,6 +653,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHelpRoute: AuthenticatedHelpRoute,
   AuthenticatedLessonNotesRoute: AuthenticatedLessonNotesRoute,
   AuthenticatedMidtermProgressRoute: AuthenticatedMidtermProgressRoute,
+  AuthenticatedPioneerCitationRoute: AuthenticatedPioneerCitationRoute,
   AuthenticatedPtaAnnouncementRoute: AuthenticatedPtaAnnouncementRoute,
   AuthenticatedQaHubRoute: AuthenticatedQaHubRoute,
   AuthenticatedRegisterRoute: AuthenticatedRegisterRoute,

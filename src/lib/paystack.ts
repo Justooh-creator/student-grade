@@ -12,12 +12,26 @@ export interface PaystackPlan {
   terms: number;
 }
 
+/** Plans on sale: whole-school only, so a class teacher never pays out of pocket. */
 export const PAYSTACK_PLANS: PaystackPlan[] = [
-  { id: "ind-1", label: "Independent teacher — 1 term", amount: 30, scope: "individual", terms: 1 },
-  { id: "ind-3", label: "Independent teacher — 3 terms", amount: 75, scope: "individual", terms: 3 },
   { id: "sch-1", label: "School (all teachers) — 1 term", amount: 150, scope: "school", terms: 1 },
   { id: "sch-3", label: "School (all teachers) — 3 terms", amount: 350, scope: "school", terms: 3 },
 ];
+
+/** Retired from sale. Kept only so a payment started on an older copy of the app can still be confirmed; licenses already bought run to their expiry. */
+export const PAYSTACK_LEGACY_PLANS: PaystackPlan[] = [
+  { id: "ind-1", label: "Independent teacher — 1 term", amount: 30, scope: "individual", terms: 1 },
+  { id: "ind-3", label: "Independent teacher — 3 terms", amount: 75, scope: "individual", terms: 3 },
+];
+
+export function findPaystackPlan(id: string): PaystackPlan | undefined {
+  return [...PAYSTACK_PLANS, ...PAYSTACK_LEGACY_PLANS].find((p) => p.id === id);
+}
+
+/** Only the headteacher pays for the school; the server refuses anyone else after the money has moved. */
+export function canBuySchoolPlan(role: string | null | undefined): boolean {
+  return role === "headteacher";
+}
 
 /** Developer-only GH₵1 live check: verifies MoMo + server verification, grants no license. */
 export const PAYSTACK_TEST_PLAN: PaystackPlan = { id: "test-1", label: "Developer test payment", amount: 1, scope: "individual", terms: 0 };

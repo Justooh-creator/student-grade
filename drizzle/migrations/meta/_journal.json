@@ -295,6 +295,13 @@
       "when": 1797978365153,
       "tag": "0041_spip_entries_insert_policy_initplan",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797981233058,
+      "tag": "0042_pioneer_schools",
+      "breakpoints": true
     }
   ]
 }

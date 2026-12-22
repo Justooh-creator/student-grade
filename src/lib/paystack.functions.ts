@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { PAYSTACK_PLANS, PAYSTACK_TEST_PLAN } from "@/lib/paystack";
+import { findPaystackPlan, PAYSTACK_TEST_PLAN } from "@/lib/paystack";
 
 const TERM_DAYS = 100;
 
@@ -14,7 +14,7 @@ export const verifyPaystackPayment = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { reference, planId } = data;
     const isTest = planId === PAYSTACK_TEST_PLAN.id;
-    const plan = isTest ? PAYSTACK_TEST_PLAN : PAYSTACK_PLANS.find((p) => p.id === planId);
+    const plan = isTest ? PAYSTACK_TEST_PLAN : findPaystackPlan(planId);
     if (!plan) throw new Error("Unknown plan");
     if (isTest) {
       const { data: me } = await context.supabase.rpc("get_my_license");

@@ -114,6 +114,7 @@ function SettingsPage() {
             <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Email</dt><dd className="truncate font-semibold">{user?.email ?? "—"}</dd></div>
             <div className="flex justify-between gap-2"><dt className="text-muted-foreground">School</dt><dd className="truncate font-semibold">{school.name || "—"}</dd></div>
             <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Role</dt><dd className="font-semibold capitalize">{cloud.role ?? "—"}</dd></div>
+            {cloud.pioneer && <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Recognition</dt><dd className="font-semibold"><Link to="/pioneer-citation" className="underline">🎖️ Pioneer Digital Educator</Link></dd></div>}
           </dl>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Button asChild variant="outline"><Link to="/auth">License & password</Link></Button>
