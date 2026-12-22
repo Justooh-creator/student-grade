@@ -91,8 +91,8 @@
 ## Master update package (build phase by phase, publish once at the end — never suggest publishing on Free)
 - [x] Phase 1: School Setup / Join Your Staff first step and one-tap WhatsApp invite links (tests + preview check done; real school creation and a real invite join were not run against live schools).
 - [x] Phase 2: Single-stream merge applied live (573 learners, backup in Files); hidden class ceiling 100; term rollover with server-side switch, fee carry-over, closed-term view-only, term/year backup chooser. Checked on a throwaway school, since removed.
-- [x] Phase 2 follow-up: removed 11 confirmed unmarked duplicate pupils at Dabala Junction; verified all 11 in the recycle bin and all 391 marked learner records retained (399 learners total; Basic 3: 47, Basic 5: 59).
-- [ ] Phase 2 identity check: Xoenayi Bright Esianyo's two records have different admission numbers, birth dates and genders; both kept pending the owner's answer.
+- [x] Phase 2 follow-up: removed all 12 confirmed unmarked duplicate pupils at Dabala Junction into the recycle bin; all 391 marked learner records retained (398 learners total; Basic 3: 47, Basic 5: 58).
+- [x] Phase 2 identity check: owner confirmed Xoenayi Bright Esianyo is the same learner; removed unmarked admission 4162, verified its archive, and retained marked admission 4102 unchanged.
 - [ ] Phase 3: Headteacher-only School Details fields, removed-teacher device wipe, developer settings scroll position.
 - [ ] Phase 4: Stage-aware learner sorting, SBA learner selector redesign (auto-advance stays deferred).
 - [ ] Phase 5: Device Photo Vault and gallery backup, five-key Gemini rollover.
