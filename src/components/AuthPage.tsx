@@ -149,15 +149,18 @@ export function AuthPage({ inviteCode }: { inviteCode?: string | undefined } = {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 border-b border-primary-foreground/15 bg-primary px-5 py-4 text-primary-foreground shadow-md">
-        <div className="mx-auto flex max-w-5xl items-center gap-3">
-          <img src="/icon-192.png" alt="EduReport logo" className="h-12 w-12 shrink-0 rounded-xl object-contain" />
+      <header className="edureport-header sticky top-0 z-30 overflow-hidden px-4 py-3.5 sm:px-6 sm:py-4">
+        <div className="relative mx-auto flex max-w-5xl items-center gap-3 sm:gap-4">
+          <div className="edureport-header-logo flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl sm:h-16 sm:w-16">
+            <img src="/icon-192.png" alt="EduReport logo" className="h-12 w-12 rounded-xl object-contain sm:h-14 sm:w-14" />
+          </div>
           <div className="min-w-0 max-w-lg flex-1">
-            <p className="font-display text-2xl font-black leading-tight tracking-tight sm:text-3xl">EduReport Ghana</p>
-            <p className="mt-1 text-justify text-xs font-medium leading-relaxed text-primary-foreground/90 sm:text-sm">Manage Students. Simplify Assessments. Create Reports with Ease.</p>
-            <p className="mt-1 text-xs font-bold text-accent sm:text-sm">Built by teachers, for teachers</p>
+            <p className="edureport-header-title font-display font-black leading-tight tracking-tight">EduReport <span className="edureport-header-gold">Ghana</span></p>
+            <p className="edureport-header-description mt-1 text-justify text-xs font-medium leading-relaxed sm:text-sm">Manage Students. Simplify Assessments. Create Reports with Ease.</p>
+            <p className="edureport-header-gold mt-2 flex items-center gap-2 text-[0.7rem] font-semibold italic tracking-wide sm:text-xs"><span className="edureport-header-tagline-rule h-px w-5 shrink-0" aria-hidden="true" />Built by teachers, for teachers</p>
           </div>
         </div>
+        <div className="absolute inset-x-0 bottom-0 flex h-[3px]" aria-hidden="true"><span className="flex-1 bg-ghana-red" /><span className="flex-1 bg-ghana-gold" /><span className="flex-1 bg-ghana-green" /></div>
       </header>
       <main className="mx-auto w-full max-w-lg px-4 py-6 sm:px-5 sm:py-9">
         {!user && invite && (

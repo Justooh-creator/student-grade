@@ -92,7 +92,27 @@
   --ghana-red: oklch(0.55 0.2 27);
   --ghana-gold: oklch(0.82 0.16 88);
   --ghana-green: oklch(0.48 0.12 155);
+  --header-navy: oklch(0.24 0.075 260);
+  --header-blue: oklch(0.36 0.12 255);
+  --header-glow: oklch(0.43 0.13 255);
+  --header-ink: oklch(0.99 0.004 90);
+  --header-gold: oklch(0.86 0.115 85);
 }
+
+.edureport-header {
+  color: var(--header-ink);
+  background: radial-gradient(ellipse at 85% 0%, var(--header-glow), transparent 65%), linear-gradient(115deg, var(--header-navy), var(--header-blue));
+  box-shadow: 0 4px 18px color-mix(in oklab, var(--header-navy) 18%, transparent);
+}
+.edureport-header-logo {
+  background: color-mix(in oklab, var(--header-ink) 8%, transparent);
+  border: 1px solid color-mix(in oklab, var(--header-gold) 35%, transparent);
+  box-shadow: 0 3px 12px color-mix(in oklab, var(--header-navy) 25%, transparent);
+}
+.edureport-header-title { font-size: clamp(1.2rem, 5.7vw, 1.875rem); }
+.edureport-header-gold { color: var(--header-gold); }
+.edureport-header-description { color: color-mix(in oklab, var(--header-ink) 85%, var(--header-blue)); }
+.edureport-header-tagline-rule { background: var(--header-gold); opacity: 0.65; }
 
 .dark {
   --background: oklch(0.2 0.025 255);
