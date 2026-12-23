@@ -54,7 +54,8 @@ function Index() {
     if (first && !school.name) navigate({ to: "/setup", replace: true });
     else setReady(true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const go = (id: string) => navigate({ to: "/sba-details", search: { class: classId, student: id } });
+  // Stay where the teacher is: switching learner must not jump back up to the class picker.
+  const go = (id: string) => navigate({ to: "/sba-details", search: { class: classId, student: id }, resetScroll: false });
 
   if (!ready) return <div className="min-h-screen bg-background" />;
 
