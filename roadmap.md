@@ -107,3 +107,7 @@
 
 ## Manual learner form
 - [x] Optional birth date on Add Learner with day/month/year choices; button inactive for blank names, name-only adding allowed, entered details saved together. Desktop/mobile entry and reload checked with isolated school responses (no real school writes); 491 tests passed. Unpublished.
+
+## Header and SPIP presentation
+- [x] Bold, fitted EduReport Ghana header, justified tagline and separate gold teacher subtitle checked on desktop, 366px and 320px phones; no overflow or page errors.
+- [x] Removed EMIS codes from shared SPIP document headings; saved school details unchanged. Build checked; signed-in SPIP print preview not exercised this turn. Unpublished.

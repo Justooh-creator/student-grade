@@ -151,8 +151,12 @@ export function AuthPage({ inviteCode }: { inviteCode?: string | undefined } = {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-30 border-b border-primary-foreground/15 bg-primary px-5 py-4 text-primary-foreground shadow-md">
         <div className="mx-auto flex max-w-5xl items-center gap-3">
-          <img src="/icon-192.png" alt="EduReport logo" className="h-12 w-12 rounded-xl object-contain" />
-          <div className="min-w-0"><p className="font-display text-xl font-black tracking-tight sm:text-2xl">EduReport Ghana</p><p className="text-xs font-medium text-primary-foreground/90 sm:text-sm">Manage Students. Simplify Assessments. Create Reports with Ease.</p></div>
+          <img src="/icon-192.png" alt="EduReport logo" className="h-12 w-12 shrink-0 rounded-xl object-contain" />
+          <div className="min-w-0 max-w-lg flex-1">
+            <p className="font-display text-2xl font-black leading-tight tracking-tight sm:text-3xl">EduReport Ghana</p>
+            <p className="mt-1 text-justify text-xs font-medium leading-relaxed text-primary-foreground/90 sm:text-sm">Manage Students. Simplify Assessments. Create Reports with Ease.</p>
+            <p className="mt-1 text-xs font-bold text-accent sm:text-sm">Built by teachers, for teachers</p>
+          </div>
         </div>
       </header>
       <main className="mx-auto w-full max-w-lg px-4 py-6 sm:px-5 sm:py-9">

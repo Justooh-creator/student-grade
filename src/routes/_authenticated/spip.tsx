@@ -297,7 +297,7 @@ function ReturnSheets({ school, paper, plan, enrol, expected, summary, ledger }:
   const heading = (title: string) => (
     <div className="text-center">
       <p className="text-[1.25em] font-bold uppercase">{school.name || "School"}</p>
-      <p className="text-[0.85em]">GHANA EDUCATION SERVICE{school.district ? ` · ${school.district}` : ""}{school.region ? ` · ${school.region}` : ""}{school.emisCode ? ` · EMIS ${school.emisCode}` : ""}</p>
+      <p className="text-[0.85em]">GHANA EDUCATION SERVICE{school.district ? ` · ${school.district}` : ""}{school.region ? ` · ${school.region}` : ""}</p>
       <p className="mt-[1mm] font-bold uppercase">{title}</p>
       <p className="text-[0.85em] font-semibold">{school.academicYear} · {school.term}</p>
     </div>
