@@ -105,9 +105,10 @@
   box-shadow: 0 4px 18px color-mix(in oklab, var(--header-navy) 18%, transparent);
 }
 .edureport-header-logo {
-  background: color-mix(in oklab, var(--header-ink) 8%, transparent);
-  border: 1px solid color-mix(in oklab, var(--header-gold) 35%, transparent);
-  box-shadow: 0 3px 12px color-mix(in oklab, var(--header-navy) 25%, transparent);
+  background: color-mix(in oklab, var(--header-ink) 6%, transparent);
+  border: 1px solid color-mix(in oklab, var(--header-gold) 55%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 12px color-mix(in oklab, var(--header-ink) 8%, transparent), 0 0 14px color-mix(in oklab, var(--header-gold) 12%, transparent), 0 3px 12px color-mix(in oklab, var(--header-navy) 25%, transparent);
 }
 .edureport-header-title { font-size: clamp(1.2rem, 5.7vw, 1.875rem); }
 .edureport-header-gold { color: var(--header-gold); }
