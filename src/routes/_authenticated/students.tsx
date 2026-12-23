@@ -185,7 +185,7 @@ function StudentsPage() {
                 <TextField label="Name" value={s.name} onChange={(v) => updateStudent(s.id, { name: v })} />
                 <TextField label="Admission no." value={s.admissionNo} onChange={(v) => updateStudent(s.id, { admissionNo: v })} inputMode="numeric" />
                 <label className="block text-sm font-bold">Gender (optional)<select value={s.gender ?? ""} onChange={(e) => updateStudent(s.id, { gender: e.target.value })} className="mt-1 w-full rounded-md border border-border bg-card px-3 py-2 font-normal"><option value="">Not specified</option><option>Female</option><option>Male</option></select></label>
-                <label className="block text-sm font-bold">Date of birth (optional)
+                <label className="block text-sm font-bold">Date of birth
                   <input type="date" value={s.dob ?? ""} min="1990-01-01" max={new Date().toISOString().slice(0, 10)} onChange={(e) => updateStudent(s.id, { dob: e.target.value })} className="mt-1 w-full rounded-md border border-border bg-card px-3 py-2 font-normal" />
                   <span className="mt-0.5 block text-[12px] font-normal text-muted-foreground">Age: {ageLabel(s.dob)}</span>
                 </label>

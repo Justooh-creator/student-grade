@@ -18,12 +18,12 @@ export function BirthDatePicker({ value, onChange }: { value: string; onChange: 
   };
   return (
     <div>
-      <span className="block text-[13px] font-bold uppercase tracking-[0.14em] text-foreground">Date of birth (optional)</span>
+      <span className="block text-[13px] font-bold uppercase tracking-[0.14em] text-foreground">Date of birth</span>
       <Popover open={open} onOpenChange={(o) => { setOpen(o); if (o) setMonth(date ?? new Date()); }}>
         <PopoverTrigger asChild>
           <button type="button" aria-label="New learner date of birth" className="mt-1 flex h-10 w-full items-center gap-2 rounded-md border border-border bg-card px-3 text-left text-sm disabled:opacity-50">
             <CalendarIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
-            {date ? format(date, "d MMM yyyy") : <span className="text-muted-foreground">Pick a date (optional)</span>}
+            {date ? format(date, "d MMM yyyy") : <span className="text-muted-foreground">Pick a date</span>}
           </button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0 pointer-events-auto" align="start">
