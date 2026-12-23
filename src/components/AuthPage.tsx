@@ -150,9 +150,9 @@ export function AuthPage({ inviteCode }: { inviteCode?: string | undefined } = {
   return (
     <div className="min-h-screen bg-background">
       <header className="edureport-header sticky top-0 z-30 overflow-hidden px-4 py-3.5 sm:px-6 sm:py-4">
-        <div className="relative mx-auto flex max-w-5xl items-center gap-2 sm:gap-3">
-          <div className="edureport-header-logo ml-1 flex size-[82px] shrink-0 items-center justify-center rounded-full sm:size-[92px]">
-            <img src="/icon-192.png" alt="EduReport logo" className="size-[48px] rounded-xl object-contain sm:size-[54px]" />
+        <div className="relative mx-auto flex max-w-5xl items-center justify-center gap-3 sm:gap-4">
+          <div className="edureport-header-logo flex size-[78px] shrink-0 items-center justify-center rounded-full sm:size-[88px]">
+            <img src="/icon-192.png" alt="EduReport logo" className="size-[46px] rounded-xl object-contain sm:size-[52px]" />
           </div>
           <div className="min-w-0 max-w-lg flex-1">
             <p className="edureport-header-title text-center font-display font-black leading-tight tracking-tight">EduReport <span className="edureport-header-gold">Ghana</span></p>
