@@ -151,13 +151,13 @@ export function AuthPage({ inviteCode }: { inviteCode?: string | undefined } = {
     <div className="min-h-screen bg-background">
       <header className="edureport-header sticky top-0 z-30 overflow-hidden px-4 py-3.5 sm:px-6 sm:py-4">
         <div className="relative mx-auto flex max-w-5xl items-center gap-3 sm:gap-4">
-          <div className="edureport-header-logo flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl sm:h-16 sm:w-16">
-            <img src="/icon-192.png" alt="EduReport logo" className="h-12 w-12 rounded-xl object-contain sm:h-14 sm:w-14" />
+          <div className="edureport-header-logo flex size-[68px] shrink-0 items-center justify-center rounded-2xl sm:size-20">
+            <img src="/icon-192.png" alt="EduReport logo" className="size-[60px] rounded-xl object-contain sm:size-[70px]" />
           </div>
           <div className="min-w-0 max-w-lg flex-1">
             <p className="edureport-header-title text-center font-display font-black leading-tight tracking-tight">EduReport <span className="edureport-header-gold">Ghana</span></p>
             <p className="edureport-header-description mt-1.5 text-balance text-center text-xs font-medium leading-snug tracking-[0.015em] sm:text-sm sm:leading-relaxed">Empowering Schools. Simplifying Education. Inspiring Excellence.</p>
-            <p className="edureport-header-gold mt-2 flex items-center gap-2 text-[0.7rem] font-semibold italic tracking-wide sm:text-xs"><span className="edureport-header-tagline-rule h-px w-5 shrink-0" aria-hidden="true" />Built by teachers, for teachers</p>
+            <p className="edureport-header-gold mt-2 flex items-center justify-center gap-1.5 text-center text-[0.7rem] font-semibold italic tracking-wide sm:gap-2 sm:text-xs"><span className="edureport-header-tagline-rule h-px w-3.5 shrink-0 sm:w-5" aria-hidden="true" /><span>Built by teachers, for teachers</span><span className="edureport-header-tagline-rule h-px w-3.5 shrink-0 sm:w-5" aria-hidden="true" /></p>
           </div>
         </div>
         <div className="absolute inset-x-0 bottom-0 flex h-[3px]" aria-hidden="true"><span className="flex-1 bg-ghana-red" /><span className="flex-1 bg-ghana-gold" /><span className="flex-1 bg-ghana-green" /></div>
