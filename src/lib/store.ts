@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { CAT_PARTS, type ClassId } from "./ges";
 import { closedTermLabel, isTermClosed, touchesTermRecords } from "./terms";
 import { attachPhotos, changedPhotos, photoKey, vaultGetMany, vaultPutMany } from "./photoVault";
+import { canAddManualLearner, manualLearner } from "./manualLearner";
 
 const CAT_MAX = Object.fromEntries(CAT_PARTS.map((p) => [p.key, p.max])) as Record<"test1" | "test2" | "project" | "group", number>;
 
@@ -259,22 +260,13 @@ export function useAppData() {
     updateData((current) => ({ ...current, school: { ...current.school, ...patch } }));
   }, []);
 
-  const addStudent = useCallback((name: string, classId: ClassId, admissionNo: string) => {
+  const addStudent = useCallback((name: string, classId: ClassId, admissionNo: string, dob = "") => {
+    if (!canAddManualLearner(name, data.students.filter((s) => s.classId === classId).length)) return;
     updateData((current) => ({
       ...current,
       students: [
         ...current.students,
-        {
-          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          name,
-          admissionNo,
-          classId,
-          attendance: "",
-          scores: {},
-          conduct: "",
-          interest: "",
-          remark: "",
-        },
+        manualLearner(`${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, name, classId, admissionNo, dob),
       ],
     }));
   }, []);

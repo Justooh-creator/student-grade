@@ -22,6 +22,8 @@ import { useUser } from "@/lib/auth";
 import { ScrollJump } from "@/components/ScrollJump";
 import { ageLabel } from "@/lib/age";
 import { photoKey, saveImageToDevice, vaultDelete } from "@/lib/photoVault";
+import { BirthDatePicker } from "@/components/DatePicker";
+import { canAddManualLearner } from "@/lib/manualLearner";
 
 export const Route = createFileRoute("/_authenticated/students")({
   validateSearch: validateClassSearch,
@@ -47,6 +49,7 @@ function StudentsPage() {
   const list = useMemo(() => sortClassLearners(students.filter((s) => s.classId === classId), classId), [students, classId]);
   const [name, setName] = useState("");
   const [adm, setAdm] = useState("");
+  const [dob, setDob] = useState("");
   const full = list.length >= MAX_STUDENTS_PER_CLASS;
   const canDelete = useCanDeleteFromClass(classId);
   const [toDelete, setToDelete] = useState<Student | null>(null);
@@ -118,16 +121,18 @@ function StudentsPage() {
 
         <section className="mt-5 rounded-xl border border-border bg-card p-4">
           <h1 className="text-sm font-bold">Add learner to {level.name}</h1>
-          <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+          <div className="mt-3 grid gap-2 sm:grid-cols-2 sm:items-end lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
             <TextField label="Learner name" value={name} onChange={setName} placeholder="Full name" />
+            <BirthDatePicker value={dob} onChange={setDob} />
             <TextField label="Admission no." value={adm} onChange={setAdm} placeholder="Optional" inputMode="numeric" />
             <button
-              disabled={full}
+              disabled={!canAddManualLearner(name, list.length)}
               onClick={() => {
                 if (!name.trim() || full) return;
-                addStudent(name.trim(), classId, adm.trim());
+                addStudent(name.trim(), classId, adm.trim(), dob);
                 setName("");
                 setAdm("");
+                setDob("");
               }}
               className="h-10 rounded-md bg-accent px-5 text-sm font-semibold text-accent-foreground hover:opacity-90 disabled:opacity-50"
             >

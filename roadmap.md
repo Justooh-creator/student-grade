@@ -104,3 +104,6 @@
 ## Citation and headteacher editing
 - [x] Decorated citation border and centered issuer endorsement; phone/desktop and one-page landscape PDF checked.
 - [x] Headteacher School Details field saves are authoritative (live now); signed-in stale-base correction persisted without conflicts, unrelated field retained, class teacher refused. 488 tests passed; temporary school removed. Learner and licence safeguards unchanged.
+
+## Manual learner form
+- [x] Optional birth date on Add Learner with day/month/year choices; button inactive for blank names, name-only adding allowed, entered details saved together. Desktop/mobile entry and reload checked with isolated school responses (no real school writes); 491 tests passed. Unpublished.
