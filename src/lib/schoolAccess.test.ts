@@ -22,7 +22,7 @@ describe("School Details are managed by the headteacher", () => {
     expect(canEditSchoolDetails({ status: "loading" })).toBe(false);
   });
   it("covers every school-wide field and never the device pictures", () => {
-    for (const k of ["name", "address", "contactPhone", "contactEmail", "motto", "emisCode", "streams", "region", "district", "term", "academicYear", "headTeacher", "vacationDate", "reopeningDate", "totalAttendance"]) {
+    for (const k of ["name", "address", "contactPhone", "contactEmail", "motto", "emisCode", "streams", "region", "district", "term", "academicYear", "headTeacher", "vacationDate", "reopeningDate", "totalAttendance", "vacationReminders"]) {
       expect(HEAD_ONLY_SCHOOL_KEYS).toContain(k);
     }
     for (const k of SCHOOL_IMAGE_KEYS) expect(HEAD_ONLY_SCHOOL_KEYS).not.toContain(k);

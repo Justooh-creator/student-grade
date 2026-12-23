@@ -19,6 +19,8 @@ export interface School {
   reopeningDate: string;
   /** Date school vacates (end of term). */
   vacationDate?: string;
+  /** Headteacher's choice: keep lesson reminders on during vacation (holiday classes). Missing = paused. */
+  vacationReminders?: boolean;
   classTeacher: string;
   headTeacher: string;
   totalAttendance: string;

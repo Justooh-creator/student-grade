@@ -158,7 +158,7 @@ const LABELS: Record<string, string> = {
   name: "School name", address: "Address", contactPhone: "Contact phone", contactEmail: "School email", term: "Term", academicYear: "Academic year",
   reopeningDate: "Reopening date", vacationDate: "Vacation date", classTeacher: "Class teacher", headTeacher: "Headteacher",
   totalAttendance: "Total attendance", region: "Region", district: "District", motto: "Motto", emisCode: "School code",
-  streams: "Class streams", classTeachers: "Class teacher", classAssignments: "Class access", subjectAssignments: "Subject access", timetables: "Timetable",
+  streams: "Class streams", classTeachers: "Class teacher", classAssignments: "Class access", subjectAssignments: "Subject access", timetables: "Timetable", vacationReminders: "Vacation lesson reminders",
 };
 export function schoolFieldLabel(p: string[]): string {
   return ["School Details", LABELS[p[0]!] ?? p[0], ...p.slice(1).map((x) => x.toUpperCase())].join(" · ");

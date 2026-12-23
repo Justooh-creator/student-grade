@@ -323,6 +323,13 @@
       "when": 1797983086236,
       "tag": "0045_authoritative_head_school_details",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1798059631017,
+      "tag": "0046_license_reduce_and_vacation_reminders",
+      "breakpoints": true
     }
   ]
 }

@@ -8,7 +8,7 @@
 export const HEAD_ONLY_SCHOOL_KEYS = [
   "name", "address", "contactPhone", "contactEmail", "motto", "emisCode", "streams", "region", "district",
   "term", "academicYear", "headTeacher", "vacationDate", "reopeningDate", "totalAttendance",
-  "closedTerms", "classAssignments", "subjectAssignments",
+  "closedTerms", "classAssignments", "subjectAssignments", "vacationReminders",
 ] as const;
 
 export function canEditSchoolDetails(cloud: { schoolId?: string | undefined; role?: string | undefined; status: string }): boolean {

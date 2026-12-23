@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { LICENSE_REDUCE_DAYS, canReduceLicense, reducedLicenseExpiry } from "@/lib/devLicense";
 
 type SchoolRow = {
   id: string; name: string; join_code: string; teacher_count: number;
   license_expires_at: string | null; license_permanent: boolean; license_terms: number | null;
   print_term_key: string | null; first_printed_at: string | null;
 };
-type Action = "term" | "year" | "expire" | "reset_lock";
+type Action = "term" | "year" | "reduce" | "expire" | "reset_lock";
 
 const day = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
@@ -59,6 +60,7 @@ export function DevSchoolLicensePanel() {
     const ask: Record<Action, string> = {
       term: `Activate 1 term for ${s.name}? New expiry: ${nextExpiry(s, 100)}.`,
       year: `Activate 1 year (3 terms) for ${s.name}? New expiry: ${nextExpiry(s, 365)}.`,
+      reduce: `Reduce ${s.name}'s license by ${LICENSE_REDUCE_DAYS} days? New expiry: ${day((reducedLicenseExpiry(s) ?? new Date()).toISOString())}.`,
       expire: `Expire ${s.name}'s license NOW? Every teacher in this school will lose Save/Print immediately.`,
       reset_lock: `Reset the print lock for ${s.name}? The license dates stay the same.`,
     };
@@ -67,7 +69,7 @@ export function DevSchoolLicensePanel() {
     const { error } = await supabase.rpc("dev_set_school_license", { _school: s.id, _action: action });
     setBusy(false);
     if (error) { toast.error("Could not update this school's license."); return; }
-    toast.success(action === "expire" ? "License expired" : action === "reset_lock" ? "Print lock cleared" : "License activated");
+    toast.success(action === "reduce" ? `License reduced by ${LICENSE_REDUCE_DAYS} days` : action === "expire" ? "License expired" : action === "reset_lock" ? "Print lock cleared" : "License activated");
     load();
   };
 
@@ -114,6 +116,7 @@ export function DevSchoolLicensePanel() {
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Button disabled={busy} onClick={() => run("term")}>Activate 1 Term</Button>
             <Button disabled={busy} onClick={() => run("year")}>Activate 1 Year</Button>
+            <Button className="col-span-2" disabled={busy || !canReduceLicense(s)} variant="outline" onClick={() => run("reduce")}>− Reduce by {LICENSE_REDUCE_DAYS} days</Button>
             <Button disabled={busy} variant="outline" onClick={() => run("reset_lock")}>Reset print lock</Button>
             <Button disabled={busy} variant="destructive" onClick={() => run("expire")}>Expire now</Button>
           </div>
@@ -124,7 +127,7 @@ export function DevSchoolLicensePanel() {
         </>
       )}
       {rows.length === 0 && <p className="mt-2 text-sm text-muted-foreground">No schools registered yet.</p>}
-      <p className="mt-2 text-xs text-muted-foreground">Only visible to the developer account. 1 term = 100 days, 1 year = 365 days, added on top of any days left.</p>
+      <p className="mt-2 text-xs text-muted-foreground">Only visible to the developer account. 1 term = 100 days, 1 year = 365 days, added on top of any days left. Each tap of Reduce takes 10 days off an active license.</p>
       </div>}
     </section>
   );

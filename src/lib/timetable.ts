@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { parseTermDate } from "./attendanceFill";
 import { getClassLevel, isJhs, isKg, schoolClassIds, type ClassId } from "./ges";
 import type { School } from "./store";
 
@@ -131,7 +132,9 @@ export function getTimetable(school: School, classId: ClassId): Timetable {
 const toMin = (t: string) => { const [h, m] = t.split(":").map(Number); return (h ?? 0) * 60 + (m ?? 0); };
 
 export const CUSTOM_PERIOD_PRESETS = ["Worship", "PLC", "Assembly", "Guidance & Counselling", "Clubs", "Library", "Sports"] as const;
-export const CUSTOM_PERIOD_DURATIONS = [15, 30, 40, 60] as const;
+export const CUSTOM_PERIOD_DURATIONS = [15, 30, 40, 45, 60] as const;
+/** Lengths offered when a period is given its own duration (any exact time can still be typed). */
+export const PERIOD_LENGTHS = [15, 20, 30, 35, 40, 45, 50, 60, 70, 80, 90, 120] as const;
 
 /** Named non-subject activities share the timetable's existing save and time-edit flow. */
 export function addCustomPeriod(tt: Timetable, name: string, minutes = 40): Timetable | null {
@@ -167,6 +170,15 @@ export function cascadePeriodTime(tt: Timetable, index: number, key: "start" | "
   return validTimetableTimes({ ...tt, periods }) ? { ...tt, periods } : null;
 }
 
+/** Give one period its own length (e.g. 45 minutes or 1 hour); later periods move to follow it. */
+export function setPeriodMinutes(tt: Timetable, index: number, minutes: number): Timetable | null {
+  const period = tt.periods[index];
+  if (!period || !Number.isInteger(minutes) || minutes <= 0) return null;
+  const end = toMin(period.start) + minutes;
+  if (end >= 24 * 60) return null;
+  return cascadePeriodTime(tt, index, "end", hhmm(end));
+}
+
 export function validTimetableTimes(tt: Timetable): boolean {
   let previousEnd = -1;
   for (const period of tt.periods) {
@@ -182,11 +194,34 @@ export const periodMinutes = (period: Period): number => Math.max(0, toMin(perio
 
 export const fmt12 = (t: string) => { const m = toMin(t); const h = Math.floor(m / 60); return `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`; };
 
+const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/**
+ * True from the day after the vacation date until the day before reopening.
+ * Without a later reopening date the break is assumed to last at most 45 days,
+ * so an old vacation date can never silence reminders for a whole new term.
+ */
+export function onVacation(school: Pick<School, "vacationDate" | "reopeningDate">, now = new Date()): boolean {
+  const vacation = parseTermDate(school.vacationDate);
+  if (!vacation) return false;
+  const today = dayKey(now);
+  if (today <= vacation) return false;
+  const reopening = parseTermDate(school.reopeningDate);
+  if (reopening && reopening > vacation) return today < reopening;
+  const limit = new Date(`${vacation}T00:00:00`);
+  limit.setDate(limit.getDate() + 45);
+  return today <= dayKey(limit);
+}
+
+/** Lesson reminders rest during vacation unless the school keeps them on for holiday classes. */
+export const lessonRemindersPaused = (school: Pick<School, "vacationDate" | "reopeningDate" | "vacationReminders">, now = new Date()): boolean =>
+  !school.vacationReminders && onVacation(school, now);
+
 export type LessonAlert = { classId: ClassId; className: string; subject: string; start: string; minutes: number };
 
 /** Basic 7–9 lessons the given teacher is assigned to, starting within `within` minutes. */
 export function upcomingLessons(school: School, userId: string | null | undefined, now = new Date(), within = 10): LessonAlert[] {
-  if (!userId) return [];
+  if (!userId || lessonRemindersPaused(school, now)) return [];
   const day = TT_DAYS[now.getDay() - 1];
   if (!day) return [];
   const nowMin = now.getHours() * 60 + now.getMinutes();
@@ -206,28 +241,56 @@ export function upcomingLessons(school: School, userId: string | null | undefine
   return out;
 }
 
-/** Re-checks every 30s and fires a phone notification once per lesson (if allowed). */
-export function useLessonAlerts(school: School, userId: string | null | undefined) {
+const lessonKey = (a: LessonAlert) => `${new Date().toDateString()}-${a.classId}-${a.start}`;
+const seenKey = (a: LessonAlert) => `edureport-lesson-seen-${lessonKey(a)}`;
+/** Phone notifications still on screen, so viewing a lesson can clear its notification too. */
+const shown = new Map<string, Notification>();
+
+function markLessonsSeen(list: LessonAlert[]) {
+  for (const a of list) {
+    try { localStorage.setItem(seenKey(a), "1"); } catch { /* ignore */ }
+    const key = lessonKey(a);
+    try { shown.get(key)?.close(); } catch { /* ignore */ }
+    shown.delete(key);
+  }
+}
+
+/**
+ * Re-checks every 30s and fires a phone notification once per lesson (if allowed).
+ * A reminder the teacher has tapped or viewed is gone for the day; opening the timetable
+ * (`viewing`) counts as viewing the reminders showing at that moment.
+ */
+export function useLessonAlerts(school: School, userId: string | null | undefined, viewing = false) {
   const [alerts, setAlerts] = useState<LessonAlert[]>([]);
+  const opened = useRef(false);
+  const dismiss = useCallback((list: LessonAlert[]) => {
+    markLessonsSeen(list);
+    const gone = new Set(list.map(lessonKey));
+    setAlerts((cur) => cur.filter((a) => !gone.has(lessonKey(a))));
+  }, []);
   useEffect(() => {
     if (!userId) { setAlerts([]); return; }
     const tick = () => {
-      const list = upcomingLessons(school, userId);
+      let list = upcomingLessons(school, userId).filter((a) => !localStorage.getItem(seenKey(a)));
+      if (viewing && !opened.current) { markLessonsSeen(list); list = []; }
+      opened.current = true;
       setAlerts(list);
-      const today = new Date().toDateString();
       for (const a of list) {
-        const key = `edureport-lesson-${today}-${a.classId}-${a.start}`;
+        const key = `edureport-lesson-${lessonKey(a)}`;
         if (localStorage.getItem(key)) continue;
         localStorage.setItem(key, "1");
         try {
-          if (typeof Notification !== "undefined" && Notification.permission === "granted")
-            new Notification("Lesson reminder", { body: `${a.className} — ${a.subject} begins at ${fmt12(a.start)}` });
+          if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+            const n = new Notification("Lesson reminder", { body: `${a.className} — ${a.subject} begins at ${fmt12(a.start)}` });
+            shown.set(lessonKey(a), n);
+            n.onclick = () => { window.focus(); dismiss([a]); };
+          }
         } catch { /* ignore */ }
       }
     };
     tick();
     const id = setInterval(tick, 30000);
     return () => clearInterval(id);
-  }, [school, userId]);
-  return alerts;
+  }, [school, userId, viewing, dismiss]);
+  return { alerts, dismiss };
 }

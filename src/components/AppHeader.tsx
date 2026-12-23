@@ -150,7 +150,7 @@ export function AppHeader({
   const { unread } = useStaffNotices();
   const { reminders: dutyReminders, reminderInfo } = useDutyRosters();
   const { school: appSchool } = useAppData();
-  const lessonAlerts = useLessonAlerts(appSchool, cloud.schoolId ? cloud.userId : null);
+  const { alerts: lessonAlerts, dismiss: dismissLessons } = useLessonAlerts(appSchool, cloud.schoolId ? cloud.userId : null, pathname.startsWith("/timetable"));
   const navClass = activeClass ?? "b4";
   const [showFb, setShowFb] = useState(false);
   useEffect(() => {
@@ -194,7 +194,7 @@ export function AppHeader({
         </Link>
       )}
       {lessonAlerts.map((a) => (
-        <Link key={a.classId + a.start} to="/timetable" className="mx-auto mt-2 flex max-w-5xl items-center gap-2 rounded-md bg-accent px-3 py-2 text-xs font-bold text-accent-foreground">
+        <Link key={a.classId + a.start} to="/timetable" onClick={() => dismissLessons([a])} className="mx-auto mt-2 flex max-w-5xl items-center gap-2 rounded-md bg-accent px-3 py-2 text-xs font-bold text-accent-foreground">
           🔔 Lesson reminder: {a.className} — {a.subject} begins at {fmt12(a.start)}{a.minutes > 0 ? ` (in ${a.minutes} min)` : " (now)"}
         </Link>
       ))}

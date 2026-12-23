@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TT_DAYS, addCustomPeriod, canEditTimetable, cascadePeriodTime, defaultTimetable, periodMinutes, retimeTimetable, validTimetableTimes } from "./timetable";
+import { TT_DAYS, addCustomPeriod, canEditTimetable, cascadePeriodTime, defaultTimetable, lessonRemindersPaused, onVacation, periodMinutes, retimeTimetable, setPeriodMinutes, validTimetableTimes } from "./timetable";
 
 const close = (id: Parameters<typeof defaultTimetable>[0]) => defaultTimetable(id).periods.at(-1)!.end;
 
@@ -89,5 +89,43 @@ describe("custom periods", () => {
     expect(next?.periods.at(-1)).toEqual({ start: "15:00", end: "15:15", label: "Worship", isActivity: true });
     expect(addCustomPeriod(base, "Worship", 0)).toBeNull();
     expect(addCustomPeriod(base, "Worship", -10)).toBeNull();
+  });
+});
+
+describe("periods of different lengths", () => {
+  it("lets one period be 45 minutes and the next 1 hour, moving later periods", () => {
+    const base = defaultTimetable("b7");
+    const a = setPeriodMinutes(base, 1, 45)!;
+    const b = setPeriodMinutes(a, 2, 60)!;
+    expect(periodMinutes(b.periods[1]!)).toBe(45);
+    expect(periodMinutes(b.periods[2]!)).toBe(60);
+    expect(b.periods[2]!.start).toBe("08:45");
+    expect(b.periods[3]!.start).toBe("09:45");
+    expect(periodMinutes(b.periods[3]!)).toBe(periodMinutes(base.periods[3]!));
+    expect(validTimetableTimes(b)).toBe(true);
+  });
+  it("rejects a zero length", () => {
+    expect(setPeriodMinutes(defaultTimetable("b7"), 1, 0)).toBeNull();
+  });
+});
+
+describe("vacation pause for lesson reminders", () => {
+  const dates = { vacationDate: "17th December 2026", reopeningDate: "5th January 2027" };
+  const at = (iso: string) => new Date(`${iso}T09:00:00`);
+  it("is on vacation only between the vacation and reopening dates", () => {
+    expect(onVacation(dates, at("2026-12-17"))).toBe(false);
+    expect(onVacation(dates, at("2026-12-18"))).toBe(true);
+    expect(onVacation(dates, at("2027-01-04"))).toBe(true);
+    expect(onVacation(dates, at("2027-01-05"))).toBe(false);
+  });
+  it("pauses reminders on vacation unless the school keeps them on", () => {
+    expect(lessonRemindersPaused(dates, at("2026-12-23"))).toBe(true);
+    expect(lessonRemindersPaused({ ...dates, vacationReminders: true }, at("2026-12-23"))).toBe(false);
+    expect(lessonRemindersPaused(dates, at("2027-01-12"))).toBe(false);
+  });
+  it("never pauses without a vacation date, and an old one wears off after 45 days", () => {
+    expect(onVacation({ reopeningDate: "" }, at("2026-12-23"))).toBe(false);
+    expect(onVacation({ vacationDate: "17th December 2026", reopeningDate: "" }, at("2026-12-30"))).toBe(true);
+    expect(onVacation({ vacationDate: "17th December 2026", reopeningDate: "" }, at("2027-03-01"))).toBe(false);
   });
 });

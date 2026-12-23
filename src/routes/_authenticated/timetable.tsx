@@ -5,11 +5,12 @@ import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Plus } from "lucide-react";
 import { useAppData } from "@/lib/store";
 import { useCloud } from "@/lib/cloud";
 import { CLASS_LEVELS, getClassLevel, schoolClassIds, type ClassId } from "@/lib/ges";
-import { CUSTOM_PERIOD_DURATIONS, CUSTOM_PERIOD_PRESETS, LEVEL_HOURS, LEVEL_NAMES, TT_DAYS, addCustomPeriod, canEditTimetable, cascadePeriodTime, defaultTimetable, fmt12, getTimetable, levelOf, periodMinutes, retimeTimetable, validTimetableTimes, type Timetable, type TimetableLevel } from "@/lib/timetable";
+import { CUSTOM_PERIOD_DURATIONS, CUSTOM_PERIOD_PRESETS, LEVEL_HOURS, LEVEL_NAMES, PERIOD_LENGTHS, TT_DAYS, addCustomPeriod, canEditTimetable, cascadePeriodTime, defaultTimetable, fmt12, getTimetable, levelOf, onVacation, periodMinutes, retimeTimetable, setPeriodMinutes, validTimetableTimes, type Timetable, type TimetableLevel } from "@/lib/timetable";
 
 export const Route = createFileRoute("/_authenticated/timetable")({
   head: () => ({
@@ -65,6 +66,23 @@ function TimetablePage() {
     if (!next) { toast.error("Choose a later, non-overlapping time within the school day."); return t; }
     return next;
   });
+  const setLen = (i: number, minutes: number) => setTt((t) => {
+    const next = setPeriodMinutes(t, i, minutes);
+    if (!next) { toast.error("That length runs past the end of the day. Choose a shorter one."); return t; }
+    return next;
+  });
+  const lengthPicker = (i: number) => {
+    const p = tt.periods[i];
+    if (!p) return null;
+    const mins = periodMinutes(p);
+    const options = [...new Set([...PERIOD_LENGTHS, mins])].filter((m) => m > 0).sort((a, b) => a - b);
+    return (
+      <select aria-label={`${p.label} length`} className={inp} value={mins} onChange={(e) => setLen(i, Number(e.target.value))}>
+        {options.map((m) => <option key={m} value={m}>{m === 60 ? "1 hour" : m === 120 ? "2 hours" : m === 90 ? "1 hr 30 min" : `${m} minutes`}</option>)}
+      </select>
+    );
+  };
+  const vacationNow = onVacation(school);
   const save = () => {
     if (!validTimetableTimes(tt)) { toast.error("Check the period times: each must be later than the previous one."); return; }
     setSchool({ timetables: { ...(school.timetables ?? {}), [classId]: tt } }); setEdit(false); toast.success("Timetable saved");
@@ -154,7 +172,7 @@ function TimetablePage() {
         {!canEdit && (
           <p className="no-print rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">View only — the class teacher assigned in School Cloud or the headteacher can change this timetable.</p>
         )}
-        {edit && <p className="no-print rounded-md border border-primary/20 bg-primary/5 px-3 py-2 text-sm text-muted-foreground"><strong className="text-foreground">Flexible times:</strong> enter any exact start or end time. Periods can have different lengths, and every later period moves forward automatically.</p>}
+        {edit && <p className="no-print rounded-md border border-primary/20 bg-primary/5 px-3 py-2 text-sm text-muted-foreground"><strong className="text-foreground">Flexible times:</strong> enter any exact start or end time. Periods can have different lengths — pick 45 minutes, 1 hour or any other length under each time — and every later period moves forward automatically.</p>}
         {hoursOpen && isHead && (
           <section className="no-print space-y-3 rounded-lg border border-border bg-card p-4">
             <p className="font-bold">⏰ School hours by level</p>
@@ -176,6 +194,24 @@ function TimetablePage() {
             Subject teachers assigned in School Cloud get a reminder 10 minutes before their lesson.{" "}
             <button onClick={askNotify} className="font-bold underline">Turn on phone reminders</button>
           </p>
+        )}
+        {(isHead || vacationNow) && (
+          <section className="no-print rounded-md border border-border bg-card px-3 py-2 text-sm">
+            {isHead && (
+              <label className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                <span className="min-w-0">
+                  <span className="block font-bold">Lesson reminders during vacation</span>
+                  <span className="block text-xs text-muted-foreground">Off: reminders rest from the day after your Vacation Date until Reopening. Turn on only for holiday classes.</span>
+                </span>
+                <Switch aria-label="Lesson reminders during vacation" checked={!!school.vacationReminders} onCheckedChange={(on) => setSchool({ vacationReminders: on })} />
+              </label>
+            )}
+            {vacationNow && (
+              <p className={`font-semibold text-muted-foreground ${isHead ? "mt-2" : ""}`}>
+                {school.vacationReminders ? "🏖️ School is on vacation — reminders are kept on for holiday classes." : "🏖️ School is on vacation — lesson reminders are paused until reopening."}
+              </p>
+            )}
+          </section>
         )}
 
         {view === "daily" && (
@@ -201,7 +237,7 @@ function TimetablePage() {
                   {tt.periods.map((p, i) => (
                     <tr key={i} className={p.isBreak ? "bg-muted" : p.isActivity ? "bg-accent/40" : ""}>
                       <td className="whitespace-nowrap border border-border p-2 font-bold">
-                        {edit ? <div className="space-y-1"><div className="flex gap-1"><input type="time" aria-label={`${p.label} start time`} className={inp} value={p.start} onChange={(e) => setPer(i, "start", e.target.value)} /><input type="time" aria-label={`${p.label} end time`} className={inp} value={p.end} onChange={(e) => setPer(i, "end", e.target.value)} /><button onClick={() => delSlot(i)} aria-label="Delete slot" className="px-1 font-bold text-destructive">✕</button></div><span className="block text-xs font-medium text-muted-foreground">{periodMinutes(p)} minutes</span></div>
+                        {edit ? <div className="space-y-1"><div className="flex gap-1"><input type="time" aria-label={`${p.label} start time`} className={inp} value={p.start} onChange={(e) => setPer(i, "start", e.target.value)} /><input type="time" aria-label={`${p.label} end time`} className={inp} value={p.end} onChange={(e) => setPer(i, "end", e.target.value)} /><button onClick={() => delSlot(i)} aria-label="Delete slot" className="px-1 font-bold text-destructive">✕</button></div>{lengthPicker(i)}</div>
                           : `${fmt12(p.start)} – ${fmt12(p.end)}`}
                       </td>
                       {TT_DAYS.map((d) => <td key={d} className="border border-border p-2 text-center">{cell(d, i)}</td>)}
@@ -219,7 +255,7 @@ function TimetablePage() {
                       <>
                         <input type="time" aria-label={`${p.label} start time`} className={inp} value={p.start} onChange={(e) => setPer(i, "start", e.target.value)} />
                         <input type="time" aria-label={`${p.label} end time`} className={inp} value={p.end} onChange={(e) => setPer(i, "end", e.target.value)} />
-                        <span className="block text-xs font-medium text-muted-foreground">{periodMinutes(p)} minutes</span>
+                        {lengthPicker(i)}
                         <button onClick={() => delSlot(i)} className="text-xs font-bold text-destructive">✕ Delete</button>
                       </>
                     ) : (
