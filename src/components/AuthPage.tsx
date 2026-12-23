@@ -156,7 +156,7 @@ export function AuthPage({ inviteCode }: { inviteCode?: string | undefined } = {
           </div>
           <div className="min-w-0 max-w-lg flex-1">
             <p className="edureport-header-title font-display font-black leading-tight tracking-tight">EduReport <span className="edureport-header-gold">Ghana</span></p>
-            <p className="edureport-header-description mt-1 text-justify text-xs font-medium leading-relaxed sm:text-sm">Manage Students. Simplify Assessments. Create Reports with Ease.</p>
+            <p className="edureport-header-description mt-1 text-center text-xs font-medium leading-relaxed sm:text-sm">Manage Students. Simplify Assessments. Create Reports with Ease.</p>
             <p className="edureport-header-gold mt-2 flex items-center gap-2 text-[0.7rem] font-semibold italic tracking-wide sm:text-xs"><span className="edureport-header-tagline-rule h-px w-5 shrink-0" aria-hidden="true" />Built by teachers, for teachers</p>
           </div>
         </div>
