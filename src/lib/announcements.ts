@@ -15,3 +15,9 @@ export function announcementError(title: string, body: string, phone: string): s
   if (phone && !/^[0-9]{8,15}$/.test(whatsappPhone(phone))) return "Enter a valid WhatsApp phone number.";
   return null;
 }
+
+/** A selected school is a scope on the existing all-staff audience. */
+export function announcementTarget(audience: string, schoolId: string, availableSchools: string[]): { audience: string; school_id: string | null } | null {
+  if (audience === "school") return schoolId && availableSchools.includes(schoolId) ? { audience: "all", school_id: schoolId } : null;
+  return AUDIENCES.some((a) => a.value === audience) ? { audience, school_id: null } : null;
+}

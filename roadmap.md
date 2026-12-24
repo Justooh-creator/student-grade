@@ -114,3 +114,6 @@
 
 ## Developer ten-day extension
 - [x] Add +10 days opposite −10 days for active dated school licences; developer-only RPC retains existing term count and print lock. Five helper tests pass; signed-in mobile/desktop check verified confirmation, action and refreshed expiry with isolated responses, without changing real school licences. Unpublished.
+
+## School-targeted developer announcements
+- [ ] Add specific-school selection, isolated in-app and phone recipients; verify mobile/desktop, audience rules and draft editing without broadcasting to real staff.

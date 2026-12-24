@@ -273,6 +273,7 @@ export type Database = {
           id: string
           kind: string
           revision: number
+          school_id: string | null
           title: string
           updated_at: string
           whatsapp_phone: string
@@ -287,6 +288,7 @@ export type Database = {
           id?: string
           kind?: string
           revision?: number
+          school_id?: string | null
           title: string
           updated_at?: string
           whatsapp_phone?: string
@@ -300,11 +302,20 @@ export type Database = {
           id?: string
           kind?: string
           revision?: number
+          school_id?: string | null
           title?: string
           updated_at?: string
           whatsapp_phone?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "developer_announcements_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       duty_roster_acks: {
         Row: {
@@ -1310,6 +1321,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      announcement_matches_user: {
+        Args: { _audience: string; _school: string; _user: string }
+        Returns: boolean
+      }
       attendance_access: { Args: { _school: string }; Returns: Json }
       build_school_backup: { Args: { _school: string }; Returns: Json }
       can_delete_student: {
@@ -1340,6 +1355,25 @@ export type Database = {
           to: "schools"
           isOneToOne: true
           isSetofReturn: false
+        }
+      }
+      dev_announcement_push_targets: {
+        Args: { _after?: string; _announcement: string }
+        Returns: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          school_id: string | null
+          updated_at: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "push_subscriptions"
+          isOneToOne: false
+          isSetofReturn: true
         }
       }
       dev_confirm_user: { Args: { _user: string }; Returns: undefined }
@@ -1439,6 +1473,7 @@ export type Database = {
           id: string
           kind: string
           revision: number
+          school_id: string | null
           title: string
           updated_at: string
           whatsapp_phone: string

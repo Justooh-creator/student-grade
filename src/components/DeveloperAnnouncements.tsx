@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/lib/auth";
-import { AUDIENCES, NOTICE_KINDS, announcementError, whatsappPhone, type Announcement } from "@/lib/announcements";
+import { AUDIENCES, NOTICE_KINDS, announcementError, announcementTarget, whatsappPhone, type Announcement } from "@/lib/announcements";
 import { sendAnnouncementPush } from "@/lib/push.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -92,6 +92,9 @@ export function DevAnnouncementPanel() {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [audience, setAudience] = useState("all");
+  const [schoolId, setSchoolId] = useState("");
+  const [schools, setSchools] = useState<{ id: string; name: string }[]>([]);
+  const [schoolsLoaded, setSchoolsLoaded] = useState(false);
   const [kind, setKind] = useState("update");
   const [phone, setPhone] = useState("");
   const pushNotice = useServerFn(sendAnnouncementPush);
@@ -103,21 +106,23 @@ export function DevAnnouncementPanel() {
   }, []);
   useEffect(() => {
     let alive = true;
-    void supabase.rpc("is_developer").then(({ data }) => { if (alive && data) { setIsDev(true); void load(); } });
+    void supabase.rpc("is_developer").then(({ data }) => { if (alive && data) { setIsDev(true); void load(); void supabase.rpc("dev_list_schools").then(({ data: list, error }) => { if (!alive) return; if (error) { toast.error("Could not load schools. Reopen Settings to try again."); return; } setSchools(list ?? []); setSchoolsLoaded(true); }); } });
     return () => { alive = false; };
   }, [load]);
-  const reset = () => { setEditing(null); setTitle(""); setBody(""); setAudience("all"); setKind("update"); setPhone(""); };
+  const reset = () => { setEditing(null); setTitle(""); setBody(""); setAudience("all"); setSchoolId(""); setKind("update"); setPhone(""); };
   const changed = () => { void load(); window.dispatchEvent(new Event(CHANGE)); };
   const save = async (active: boolean) => {
     const invalid = announcementError(title, body, phone);
     if (invalid) { toast.error(invalid); return; }
+    const target = announcementTarget(audience, schoolId, schools.map((s) => s.id));
+    if (!target) { toast.error("Choose a school before sending this announcement."); return; }
     setBusy(true);
-    const payload = { title: title.trim(), body: body.trim(), audience, kind, whatsapp_phone: whatsappPhone(phone), active };
-    const { error } = editing ? await supabase.from("developer_announcements").update(payload).eq("id", editing) : await supabase.from("developer_announcements").insert(payload);
+    const payload = { title: title.trim(), body: body.trim(), ...target, kind, whatsapp_phone: whatsappPhone(phone), active };
+    const { error, data: saved } = editing ? await supabase.from("developer_announcements").update(payload).eq("id", editing).select("id").single() : await supabase.from("developer_announcements").insert(payload).select("id").single();
     setBusy(false);
-    if (error) { toast.error(error.message); return; }
+    if (error || !saved) { toast.error(error?.message ?? "Could not save announcement."); return; }
     if (active) {
-      void pushNotice({ data: { title: payload.title, body: payload.body, audience: payload.audience, kind: payload.kind } }).catch(() => {});
+      void pushNotice({ data: { announcementId: saved.id } }).catch(() => toast.error("Announcement saved, but phone alerts could not be sent."));
     }
     toast.success(active ? "Announcement published." : "Draft saved."); reset(); changed();
   };
@@ -126,6 +131,7 @@ export function DevAnnouncementPanel() {
     const { error } = await supabase.from("developer_announcements").update({ active: !row.active }).eq("id", row.id);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
+    if (!row.active) void pushNotice({ data: { announcementId: row.id } }).catch(() => toast.error("Announcement activated, but phone alerts could not be sent."));
     changed();
   };
   const copyText = async (row: Announcement) => {
@@ -161,16 +167,17 @@ export function DevAnnouncementPanel() {
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void save(true); }}>
       <label className="block text-sm font-semibold">Headline<Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} required /></label>
       <label className="block text-sm font-semibold">Message<Textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} rows={4} required /></label>
-      <div className="grid gap-3 sm:grid-cols-2"><div><label id="announcement-audience-label" className="text-sm font-semibold">Audience</label><Select value={audience} onValueChange={setAudience}><SelectTrigger aria-labelledby="announcement-audience-label" className="w-full"><SelectValue /></SelectTrigger><SelectContent>{AUDIENCES.map((a) => <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>)}</SelectContent></Select></div>
+      <div className="grid gap-3 sm:grid-cols-2"><div><label id="announcement-audience-label" className="text-sm font-semibold">Audience</label><Select value={audience} onValueChange={(value) => { setAudience(value); setSchoolId(""); }}><SelectTrigger aria-labelledby="announcement-audience-label" className="w-full"><SelectValue /></SelectTrigger><SelectContent>{AUDIENCES.map((a) => <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>)}<SelectItem value="school">Specific School</SelectItem></SelectContent></Select></div>
         <div><label id="announcement-kind-label" className="text-sm font-semibold">Notice type</label><Select value={kind} onValueChange={setKind}><SelectTrigger aria-labelledby="announcement-kind-label" className="w-full"><SelectValue /></SelectTrigger><SelectContent>{NOTICE_KINDS.map((a) => <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>)}</SelectContent></Select></div></div>
+      {audience === "school" && <div className="space-y-1"><label id="announcement-school-label" className="text-sm font-semibold">School</label><Select value={schoolId} onValueChange={setSchoolId} disabled={!schoolsLoaded}><SelectTrigger aria-labelledby="announcement-school-label" className="w-full min-w-0"><SelectValue placeholder={schoolsLoaded ? "Choose a school" : "Loading schools…"} /></SelectTrigger><SelectContent>{schools.map((school) => <SelectItem key={school.id} value={school.id}>{school.name}</SelectItem>)}</SelectContent></Select><p className="text-xs text-muted-foreground">Only teachers and the headteacher belonging to this school will receive this notice.</p>{schoolsLoaded && !schools.length && <p className="text-xs text-muted-foreground">No schools with staff are available.</p>}</div>}
       <label className="block text-sm font-semibold">WhatsApp number (optional)<Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
       <div className="flex flex-wrap gap-2"><Button type="submit" disabled={busy}>{busy ? "Saving…" : editing ? "Publish changes" : "Publish"}</Button><Button type="button" variant="outline" disabled={busy} onClick={() => void save(false)}>Save draft</Button>{editing && <Button type="button" variant="ghost" onClick={reset}>Cancel edit</Button>}</div>
     </form>
     <div className="mt-5 space-y-3 border-t border-border pt-3"><h3 className="text-sm font-bold">Announcements</h3>{loading ? <p className="text-sm text-muted-foreground">Loading…</p> : !rows.length ? <p className="text-sm text-muted-foreground">No announcements yet.</p> : rows.map((row) => <article key={row.id} className="border-b border-border pb-3">
-      <p className="break-words text-sm font-bold">{row.title}</p><p className="text-xs text-muted-foreground">{row.active ? "Published" : "Draft / Inactive"} · {AUDIENCES.find((a) => a.value === row.audience)?.label} · {NOTICE_KINDS.find((a) => a.value === row.kind)?.label}</p>
+      <p className="break-words text-sm font-bold">{row.title}</p><p className="text-xs text-muted-foreground">{row.active ? "Published" : "Draft / Inactive"} · {row.school_id ? `Specific School: ${schools.find((s) => s.id === row.school_id)?.name ?? "School unavailable"}` : AUDIENCES.find((a) => a.value === row.audience)?.label} · {NOTICE_KINDS.find((a) => a.value === row.kind)?.label}</p>
       <p className="mt-1 whitespace-pre-wrap break-words text-sm">{row.body}</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <Button size="sm" variant="outline" disabled={busy} onClick={() => { setEditing(row.id); setTitle(row.title); setBody(row.body); setAudience(row.audience); setKind(row.kind); setPhone(row.whatsapp_phone); }}><Pencil className="size-3" />Edit</Button>
+        <Button size="sm" variant="outline" disabled={busy} onClick={() => { setEditing(row.id); setTitle(row.title); setBody(row.body); setAudience(row.school_id ? "school" : row.audience); setSchoolId(row.school_id ?? ""); setKind(row.kind); setPhone(row.whatsapp_phone); }}><Pencil className="size-3" />Edit</Button>
         <Button size="sm" variant="outline" disabled={busy} onClick={() => void toggle(row)}>{row.active ? "Deactivate" : "Publish"}</Button>
         <Button size="sm" variant="destructive" disabled={busy} onClick={() => void remove(row)}><Trash2 className="size-3" />Delete</Button>
         <Button size="sm" variant="outline" onClick={() => void copyText(row)}><Copy className="size-3" />Copy Text</Button>
