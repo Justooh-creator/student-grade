@@ -330,6 +330,13 @@
       "when": 1798059631017,
       "tag": "0046_license_reduce_and_vacation_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798077916094,
+      "tag": "0047_developer_add_ten_license_days",
+      "breakpoints": true
     }
   ]
 }

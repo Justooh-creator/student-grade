@@ -111,3 +111,6 @@
 ## Header and SPIP presentation
 - [x] Bold, fitted EduReport Ghana header, justified tagline and separate gold teacher subtitle checked on desktop, 366px and 320px phones; no overflow or page errors.
 - [x] Removed EMIS codes from shared SPIP document headings; saved school details unchanged. Build checked; signed-in SPIP print preview not exercised this turn. Unpublished.
+
+## Developer ten-day extension
+- [x] Add +10 days opposite −10 days for active dated school licences; developer-only RPC retains existing term count and print lock. Five helper tests pass; signed-in mobile/desktop check verified confirmation, action and refreshed expiry with isolated responses, without changing real school licences. Unpublished.
