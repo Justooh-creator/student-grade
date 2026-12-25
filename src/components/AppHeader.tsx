@@ -12,6 +12,8 @@ import { useAppData } from "@/lib/store";
 import { closedTermLabel, isTermClosed } from "@/lib/terms";
 import { fmt12, useLessonAlerts } from "@/lib/timetable";
 import { useTabSwipe } from "@/hooks/useTabSwipe";
+import { activeReportLearner } from "@/lib/reportNavigation";
+import { sortClassLearners } from "@/lib/register";
 import { AnnouncementBanner } from "@/components/DeveloperAnnouncements";
 
 
@@ -149,9 +151,11 @@ export function AppHeader({
   const cloud = useCloud();
   const { unread } = useStaffNotices();
   const { reminders: dutyReminders, reminderInfo } = useDutyRosters();
-  const { school: appSchool } = useAppData();
+  const { school: appSchool, students } = useAppData();
+  const search = useRouterState({ select: (s) => s.location.search });
   const { alerts: lessonAlerts, dismiss: dismissLessons } = useLessonAlerts(appSchool, cloud.schoolId ? cloud.userId : null, pathname.startsWith("/timetable"));
   const navClass = activeClass ?? "b4";
+  const reportLearner = activeReportLearner(pathname, navClass, typeof search["student"] === "string" ? search["student"] : undefined, sortClassLearners(students.filter((s) => s.classId === navClass), navClass));
   const [showFb, setShowFb] = useState(false);
   useEffect(() => {
     setShowFb(localStorage.getItem("edureport-fb-banner-v1") !== "dismissed");
@@ -167,7 +171,7 @@ export function AppHeader({
     { key: "sba", label: "SBA Details", active: (pathname === "/" || pathname === "/sba-details") },
     { key: "report", label: "Report", active: pathname.startsWith("/class-report") || pathname.startsWith("/report") },
   ] as const;
-  useTabSwipe((tabs.find((t) => t.active)?.key ?? null) as "setup" | "students" | "sba" | "report" | null, navClass);
+  useTabSwipe((tabs.find((t) => t.active)?.key ?? null) as "setup" | "students" | "sba" | "report" | null, navClass, reportLearner);
 
   return (
     <header className="no-print sticky top-0 z-40 border-b border-border bg-primary text-primary-foreground shadow-md">
@@ -209,6 +213,7 @@ export function AppHeader({
           if (t.key === "setup") return <Link key={t.key} to="/setup" search={{ class: navClass }} className={cls}>{t.label}</Link>;
           if (t.key === "students") return <Link key={t.key} to="/students" search={{ class: navClass }} className={cls}>{t.label}</Link>;
           if (t.key === "sba") return <Link key={t.key} to="/sba-details" search={{ class: navClass }} className={cls}>{t.label}</Link>;
+          if (reportLearner) return <Link key={t.key} to="/report/$studentId" params={{ studentId: reportLearner }} className={cls}>{t.label}</Link>;
           return <Link key={t.key} to="/class-report/$classId" params={{ classId: navClass }} className={cls}>{t.label}</Link>;
         })}
         {cloud.role === "headteacher" && (
@@ -253,13 +258,11 @@ export function AppHeader({
                 <Link to="/sba-details" search={{ class: navClass }} className={rowCls((pathname === "/" || pathname === "/sba-details"))}>
                   <RowCell icon={ICON.pencil} title="SBA Details" desc="Tests, project, group, exam marks" />
                 </Link>
-                <Link
-                  to="/class-report/$classId"
-                  params={{ classId: navClass }}
-                  className={rowCls(pathname.startsWith("/class-report") || pathname.startsWith("/report"))}
-                >
+                {reportLearner ? <Link to="/report/$studentId" params={{ studentId: reportLearner }} className={rowCls(false)}>
+                  <RowCell icon={ICON.file} title="Report" desc="Preview this learner’s report card" />
+                </Link> : <Link to="/class-report/$classId" params={{ classId: navClass }} className={rowCls(pathname.startsWith("/class-report") || pathname.startsWith("/report"))}>
                   <RowCell icon={ICON.file} title="Report" desc="Preview, save PDF, print class" />
-                </Link>
+                </Link>}
                 <Link to="/midterm-progress" search={{ class: navClass }} className={rowCls(pathname.startsWith("/midterm-progress"))}>
                   <RowCell icon={ICON.chat} title="Mid-Term WhatsApp" desc="Progress check-in to parents" />
                 </Link>

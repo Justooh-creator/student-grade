@@ -1,3 +1,4 @@
+import { useJoinSchool } from "@/hooks/useJoinSchool";
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Outlet, redirect, useLocation } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -12,6 +13,7 @@ const opening = <div className="flex min-h-screen items-center justify-center bg
 
 function AuthenticatedShell() {
   const cloud = useCloud();
+  const joinSchool = useJoinSchool();
   const { user } = Route.useRouteContext();
   const pathname = useLocation({ select: (l) => l.pathname });
   const [isDeveloper, setIsDeveloper] = useState<boolean | null>(null);
@@ -40,11 +42,18 @@ function AuthenticatedShell() {
     if (action === "wait") return;
     clearPendingJoin();
     if (action === "already-member") { toast.success(`You are already on the staff of ${cloud.schoolName || "this school"}.`); return; }
-    if (action === "other-school") { toast.info(`You already belong to ${cloud.schoolName || "another school"}. To move, open School Cloud and use "Joined the wrong school?".`); return; }
+    if (action === "other-school") {
+      void supabase.rpc("invite_matches_my_school", { _code: code }).then(({ data, error }) => {
+        if (error) toast.error("Could not check this invitation. Reopen the link when connected.");
+        else if (data) toast.success(`You are already on the staff of ${cloud.schoolName || "this school"}.`);
+        else toast.info(`You already belong to ${cloud.schoolName || "another school"}. To move, open School Cloud and use "Joined the wrong school?".`);
+      });
+      return;
+    }
     inviteBusy.current = true;
     setJoining(true);
     void (async () => {
-      const { error } = await supabase.rpc("join_school", { _code: code });
+      const { error } = await joinSchool(code);
       if (error) toast.error("This invite link did not work. Enter your School Code instead.");
       else { await loadSchool(user.id); toast.success("You have joined your school staff."); }
       inviteBusy.current = false;

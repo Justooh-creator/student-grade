@@ -1,7 +1,8 @@
+import { useJoinSchool } from "@/hooks/useJoinSchool";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { CheckCircle2, School, Share2, Users } from "lucide-react";
+import { CheckCircle2, School, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/lib/auth";
 import { loadSchool, useCloud } from "@/lib/cloud";
@@ -16,11 +17,11 @@ type RolePath = "head" | "teacher" | null;
 export function ConnectSchoolCard() {
   const { user, ready } = useUser();
   const cloud = useCloud();
+  const joinSchool = useJoinSchool();
   const [path, setPath] = useState<RolePath>(null);
   const [schoolName, setSchoolName] = useState("");
   const [joinCode, setJoinCode] = useState("");
   const [busy, setBusy] = useState(false);
-  const [justCreated, setJustCreated] = useState(false);
 
   if (!ready || !user || cloud.status === "loading") return null;
 
@@ -34,25 +35,9 @@ export function ConnectSchoolCard() {
             <p className="truncate font-semibold text-foreground">
               Connected to {cloud.schoolName || "School Cloud"}{" "}
               <span className="font-normal text-muted-foreground">({roleLabel})</span>
-              {cloud.joinCode && (
-                <span className="num ml-2 rounded bg-background px-1.5 py-0.5 text-xs font-bold tracking-wider text-primary">
-                  {cloud.joinCode}
-                </span>
-              )}
             </p>
           </div>
           <div className="flex items-center gap-2">
-            {justCreated && cloud.joinCode && (
-              <a
-                href={buildSchoolInviteUrl(cloud.schoolName ?? "", cloud.joinCode)}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:opacity-90"
-              >
-                <Share2 className="h-3.5 w-3.5" />
-                Share Code on WhatsApp
-              </a>
-            )}
             <Link to="/school-cloud" className="text-xs font-bold text-primary underline">
               School Cloud
             </Link>
@@ -70,7 +55,6 @@ export function ConnectSchoolCard() {
       toast.error(error.message);
     } else {
       await loadSchool(user.id);
-      setJustCreated(true);
       toast.success("School set up. Share your School Code with your teachers.");
     }
     setBusy(false);
@@ -79,7 +63,7 @@ export function ConnectSchoolCard() {
   async function handleJoin() {
     if (!user || joinCode.trim().length < 6) return;
     setBusy(true);
-    const { error } = await supabase.rpc("join_school", { _code: joinCode.trim().toUpperCase() });
+    const { error } = await joinSchool(joinCode.trim().toUpperCase());
     if (error) {
       toast.error(error.message);
     } else {

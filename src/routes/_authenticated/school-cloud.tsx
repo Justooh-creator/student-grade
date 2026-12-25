@@ -1,11 +1,13 @@
+import { useJoinSchool } from "@/hooks/useJoinSchool";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/lib/auth";
 import { useAppData } from "@/lib/store";
 import { AppHeader } from "@/components/AppHeader";
 import { useCloud, loadSchool, hasLocalBackup, uploadLocalBackup } from "@/lib/cloud";
+import { canInviteStaff } from "@/lib/reportNavigation";
 import { SchoolAdmin } from "@/components/SchoolAdmin";
 import { LicenseCard } from "@/components/LicenseCard";
 import { useLicense } from "@/lib/license";
@@ -30,7 +32,19 @@ function SchoolCloudPage() {
   const { school } = useAppData();
   const { user, ready } = useUser();
   const cloud = useCloud();
+  const joinSchool = useJoinSchool();
   const lic = useLicense(user?.id);
+  const canInvite = canInviteStaff(cloud.role, lic.source === "developer");
+  const [inviteCode, setInviteCode] = useState("");
+  useEffect(() => {
+    setInviteCode("");
+    if (!cloud.schoolId || !canInvite) return;
+    let alive = true;
+    void supabase.rpc("school_invite_code", { _school: cloud.schoolId }).then(({ data, error }) => {
+      if (alive && !error && data) setInviteCode(data);
+    });
+    return () => { alive = false; };
+  }, [cloud.schoolId, canInvite, cloud.joinCode]);
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -46,7 +60,7 @@ function SchoolCloudPage() {
   async function join() {
     if (!user || !code.trim()) return;
     setBusy(true);
-    const { error } = await supabase.rpc("join_school", { _code: code.trim() });
+    const { error } = await joinSchool(code.trim());
     if (error) toast.error(error.message); else { await loadSchool(user.id); toast.success("You joined the school."); }
     setBusy(false);
   }
@@ -62,7 +76,7 @@ function SchoolCloudPage() {
     if (!confirm("Leave this school and join the school with this code? Records stay in the current school cloud.")) return;
     setBusy(true);
     await supabase.from("school_members").delete().eq("user_id", user.id);
-    const { error } = await supabase.rpc("join_school", { _code: code.trim() });
+    const { error } = await joinSchool(code.trim());
     if (error) toast.error(error.message); else toast.success("You joined the school.");
     await loadSchool(user.id);
     setCode("");
@@ -96,15 +110,17 @@ function SchoolCloudPage() {
             <div className={card}>
               <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Connected school</p>
               <p className="mt-1 text-lg font-bold">{cloud.schoolName || "Unnamed school"}</p>
-              <p className="mt-3 text-sm">Share this School Code with your teachers:</p>
-              <p className="num mt-1 text-3xl font-bold tracking-[0.3em] text-primary">{cloud.joinCode}</p>
+              {canInvite && inviteCode && <>
+                <p className="mt-3 text-sm">Share this School Code with your teachers:</p>
+                <p className="num mt-1 text-3xl font-bold tracking-[0.3em] text-primary">{inviteCode}</p>
+              </>}
               <p className="mt-3 text-sm text-muted-foreground">
                 Status: <b>{cloud.status === "saving" ? "Saving…" : cloud.status === "offline" ? "Not saved — check internet" : "All changes saved"}</b>
               </p>
               <p className="mt-2 text-sm text-muted-foreground">Every learner, mark and school detail from KG 1 to Basic 9 now saves live for all teachers in this school.</p>
             </div>
-            {cloud.role === "headteacher" ? (
-              <SchoolAdmin schoolId={cloud.schoolId} schoolName={cloud.schoolName ?? ""} joinCode={cloud.joinCode ?? ""} userId={user.id} />
+            {canInvite ? (
+              <SchoolAdmin schoolId={cloud.schoolId} schoolName={cloud.schoolName ?? ""} joinCode={inviteCode} userId={user.id} />
             ) : (
               <p className="text-sm text-muted-foreground">Your role: <b>Teacher</b>. Ask your headteacher to manage teachers.</p>
             )}

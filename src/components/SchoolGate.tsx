@@ -1,10 +1,11 @@
+import { useJoinSchool } from "@/hooks/useJoinSchool";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { ArrowRight, CheckCircle2, School, Share2, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { loadSchool, useCloud } from "@/lib/cloud";
-import { buildHeadInviteUrl, buildSchoolInviteUrl, normalizeJoinCode } from "@/lib/invite";
+import { buildHeadInviteUrl, normalizeJoinCode } from "@/lib/invite";
 import { Button } from "@/components/ui/button";
 
 type Path = "setup" | "join";
@@ -12,6 +13,7 @@ type Path = "setup" | "join";
 /** First step after sign-up: set the school up or join its staff before the main tabs open. */
 export function SchoolGate({ userId, userName, onHold }: { userId: string; userName?: string; onHold: (hold: boolean) => void }) {
   const cloud = useCloud();
+  const joinSchool = useJoinSchool();
   const [path, setPath] = useState<Path | null>(null);
   const [schoolName, setSchoolName] = useState("");
   const [code, setCode] = useState("");
@@ -33,7 +35,7 @@ export function SchoolGate({ userId, userName, onHold }: { userId: string; userN
     const joinCode = normalizeJoinCode(code);
     if (!joinCode || busy) return;
     setBusy(true);
-    const { error } = await supabase.rpc("join_school", { _code: joinCode });
+    const { error } = await joinSchool(joinCode);
     if (error) toast.error(/not found/i.test(error.message) ? "That School Code was not found. Check it with your headteacher." : error.message);
     else { await loadSchool(userId); toast.success("You have joined your school staff."); }
     setBusy(false);
@@ -56,14 +58,7 @@ export function SchoolGate({ userId, userName, onHold }: { userId: string; userN
             <CheckCircle2 className="mx-auto h-10 w-10 text-primary" aria-hidden="true" />
             <h1 className="mt-2 font-display text-2xl font-black text-foreground">Your school is set up</h1>
             <p className="mt-1 text-sm text-muted-foreground">{cloud.schoolName}</p>
-            <p className="mt-4 text-sm font-bold text-foreground">Your School Code</p>
-            <p className="num mt-1 text-4xl font-black tracking-[0.3em] text-primary">{cloud.joinCode}</p>
-            <p className="mt-3 text-sm text-muted-foreground">Send it to your teachers. One tap on the link adds them to your staff.</p>
-            {cloud.joinCode && (
-              <Button asChild className="mt-4 h-12 w-full text-base font-bold">
-                <a href={buildSchoolInviteUrl(cloud.schoolName ?? "", cloud.joinCode)} target="_blank" rel="noreferrer"><Share2 />Share Code on WhatsApp</a>
-              </Button>
-            )}
+            <p className="mt-3 text-sm text-muted-foreground">Invite your teachers from School Cloud after completing School Details.</p>
             <Button variant="outline" className="mt-3 h-12 w-full text-base font-bold" onClick={() => onHold(false)}>Continue to School Details<ArrowRight /></Button>
           </section>
         ) : (

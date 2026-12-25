@@ -64,7 +64,8 @@ export async function loadSchool(userId: string) {
   setCloud({ status: "loading" }, true);
   // No internet: keep working with the school remembered on this device so edits are still queued.
   const offline = () => {
-    const cached = readMembership(userId);
+    const saved = readMembership(userId);
+    const cached = saved ? { schoolId: saved.schoolId, ...(saved.schoolName ? { schoolName: saved.schoolName } : {}), ...(saved.role ? { role: saved.role } : {}), ...(saved.pioneer ? { pioneer: saved.pioneer } : {}) } : null;
     setCloud(cached ? { status: "offline", ...cached, userId, cached: true } : { status: "offline" }, true);
     return cached?.schoolId ?? null;
   };
@@ -93,7 +94,7 @@ export async function loadSchool(userId: string) {
   // Moved to another school: unsent changes for the old school must never be sent or kept here.
   if (before && before.schoolId !== m.school_id) forgetSchoolOnDevice(userId, before.schoolId);
   const [{ data: school, error: sErr }, { data: rows, error: rErr }, { data: badge }] = await Promise.all([
-    supabase.from("schools").select("*").eq("id", m.school_id).single(),
+    supabase.from("schools").select("id, name, details, created_by, updated_at, license_expires_at, license_permanent, license_terms, print_term_key, first_printed_at").eq("id", m.school_id).single(),
     supabase.from("school_students").select("data").eq("school_id", m.school_id),
     supabase.from("pioneer_schools").select("academic_year, granted_at").eq("school_id", m.school_id).maybeSingle(),
   ]);
@@ -110,8 +111,9 @@ export async function loadSchool(userId: string) {
     students: withPendingEdits(cur.students, (rows ?? []).map((r) => normalizeStudent(r.data as unknown as Student)), pending),
   }));
   const pioneer = badge ? { pioneer: { year: badge.academic_year, granted: badge.granted_at } } : {};
-  writeMembership(userId, { schoolId: school.id, schoolName: school.name, joinCode: school.join_code, role: m.role, ...pioneer });
-  setCloud({ status: "synced", schoolId: school.id, schoolName: school.name, joinCode: school.join_code, role: m.role, userId, ...pioneer }, true);
+  // Never cache the invitation secret for regular staff. Code is read only in School Cloud.
+  writeMembership(userId, { schoolId: school.id, schoolName: school.name, role: m.role, ...pioneer });
+  setCloud({ status: "synced", schoolId: school.id, schoolName: school.name, role: m.role, userId, ...pioneer }, true);
   return school.id;
 }
 

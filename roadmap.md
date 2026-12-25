@@ -117,3 +117,10 @@
 
 ## School-targeted developer announcements
 - [ ] Add specific-school selection, isolated in-app and phone recipients; verify mobile/desktop, audience rules and draft editing without broadcasting to real staff.
+
+## Package 1 — current
+- [ ] Fix school-targeted broadcast compilation and verify audience isolation.
+- [ ] Hide School Code in School Details; invitation controls only for heads/developer in School Cloud.
+- [ ] Durable private new-staff notices and headteacher phone alerts on all join paths.
+- [ ] SBA active learner → Report (tab, menu and swipe); normal browsing keeps class list.
+- [ ] Run regression tests and phone/desktop checks; keep unpublished.

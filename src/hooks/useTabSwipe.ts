@@ -18,7 +18,7 @@ function blocked(el: EventTarget | null): boolean {
   return false;
 }
 
-export function useTabSwipe(current: Tab | null, classId: string) {
+export function useTabSwipe(current: Tab | null, classId: string, reportLearner?: string) {
   const navigate = useNavigate();
   useEffect(() => {
     if (!current) return;
@@ -41,6 +41,7 @@ export function useTabSwipe(current: Tab | null, classId: string) {
       if (next === "setup") navigate({ to: "/setup", search });
       else if (next === "students") navigate({ to: "/students", search });
       else if (next === "sba") navigate({ to: "/sba-details", search });
+      else if (reportLearner) navigate({ to: "/report/$studentId", params: { studentId: reportLearner } });
       else navigate({ to: "/class-report/$classId", params: { classId } });
     };
     document.addEventListener("touchstart", start, { passive: true });
@@ -49,5 +50,5 @@ export function useTabSwipe(current: Tab | null, classId: string) {
       document.removeEventListener("touchstart", start);
       document.removeEventListener("touchend", end);
     };
-  }, [current, classId, navigate]);
+  }, [current, classId, reportLearner, navigate]);
 }

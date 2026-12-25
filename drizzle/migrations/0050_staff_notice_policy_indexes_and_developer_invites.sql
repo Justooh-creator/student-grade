@@ -1,0 +1,6 @@
+ALTER POLICY "Heads read own notice acknowledgements" ON public.staff_join_notice_reads USING(user_id=(select auth.uid()));
+ALTER POLICY "Heads acknowledge own staff notices" ON public.staff_join_notice_reads WITH CHECK(user_id=(select auth.uid()) AND EXISTS(SELECT 1 FROM public.staff_join_notices n WHERE n.id=notice_id AND (public.is_school_admin(n.school_id) OR public.is_developer())));
+CREATE INDEX staff_join_notice_reads_user ON public.staff_join_notice_reads(user_id,notice_id);
+CREATE INDEX staff_join_notices_teacher_date ON public.staff_join_notices(teacher_id,created_at DESC,id);
+CREATE OR REPLACE FUNCTION public.regenerate_join_code(_school uuid) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ DECLARE c text; BEGIN IF NOT (public.is_school_admin(_school) OR public.is_developer()) THEN RAISE EXCEPTION 'Only a headteacher or developer can do this' USING ERRCODE='42501'; END IF; LOOP c:=upper(substr(md5(random()::text),1,6)); EXIT WHEN NOT EXISTS(SELECT 1 FROM public.schools WHERE join_code=c); END LOOP; UPDATE public.schools SET join_code=c WHERE id=_school; RETURN c; END $$;
+REVOKE ALL ON FUNCTION public.regenerate_join_code(uuid) FROM PUBLIC,anon; GRANT EXECUTE ON FUNCTION public.regenerate_join_code(uuid) TO authenticated;

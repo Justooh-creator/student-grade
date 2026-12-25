@@ -1089,6 +1089,69 @@ export type Database = {
           },
         ]
       }
+      staff_join_notice_reads: {
+        Row: {
+          notice_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          notice_id: string
+          user_id: string
+        }
+        Update: {
+          notice_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_join_notice_reads_notice_id_fkey"
+            columns: ["notice_id"]
+            isOneToOne: false
+            referencedRelation: "staff_join_notices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_join_notices: {
+        Row: {
+          created_at: string
+          id: string
+          push_claimed_at: string | null
+          push_sent_at: string | null
+          school_id: string
+          teacher_id: string
+          teacher_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          push_claimed_at?: string | null
+          push_sent_at?: string | null
+          school_id: string
+          teacher_id: string
+          teacher_name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          push_claimed_at?: string | null
+          push_sent_at?: string | null
+          school_id?: string
+          teacher_id?: string
+          teacher_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_join_notices_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       staff_notice_reads: {
         Row: {
           notice_id: string
@@ -1335,6 +1398,24 @@ export type Database = {
         Args: { _class: string; _school: string }
         Returns: boolean
       }
+      claim_staff_join_push: {
+        Args: { _notice: string }
+        Returns: {
+          created_at: string
+          id: string
+          push_claimed_at: string | null
+          push_sent_at: string | null
+          school_id: string
+          teacher_id: string
+          teacher_name: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "staff_join_notices"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       create_school: {
         Args: { _name: string }
         Returns: {
@@ -1439,6 +1520,7 @@ export type Database = {
       fee_admin_ok: { Args: { _school: string }; Returns: boolean }
       get_my_license: { Args: Record<PropertyKey, never>; Returns: Json }
       health_counts: { Args: Record<PropertyKey, never>; Returns: Json }
+      invite_matches_my_school: { Args: { _code: string }; Returns: boolean }
       invite_school_name: { Args: { _code: string }; Returns: string }
       is_developer: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_school_admin: { Args: { _school: string }; Returns: boolean }
@@ -1447,6 +1529,10 @@ export type Database = {
       jsonb_set_deep: {
         Args: { _path: string[]; _target: Json; _value: Json }
         Returns: Json
+      }
+      latest_my_staff_join_notice: {
+        Args: Record<PropertyKey, never>
+        Returns: string
       }
       list_deleted_students: {
         Args: { _school: string }
@@ -1567,6 +1653,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      school_invite_code: { Args: { _school: string }; Returns: string }
       set_member_role: {
         Args: { _member: string; _role: string }
         Returns: undefined

@@ -27,7 +27,7 @@ export const sendAnnouncementPush = createServerFn({ method: "POST" })
     let after: string | null = null;
     let sent = 0;
     for (;;) {
-      const result = await context.supabase.rpc("dev_announcement_push_targets", { _announcement: notice.id, ...(after ? { _after: after } : {}) });
+      const result: { data: { id: string; endpoint: string; p256dh: string; auth: string }[] | null; error: { message: string } | null } = await context.supabase.rpc("dev_announcement_push_targets", { _announcement: notice.id, ...(after ? { _after: after } : {}) });
       const error = result.error;
       const targets: { id: string; endpoint: string; p256dh: string; auth: string }[] | null = result.data;
       if (error) throw new Error("Could not load announcement recipients");

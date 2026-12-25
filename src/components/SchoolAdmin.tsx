@@ -1,3 +1,5 @@
+import { StaffJoinNotices } from "@/components/StaffJoinNotices";
+import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 import { buildInviteMessage } from "@/lib/invite";
 import { toast } from "sonner";
@@ -9,6 +11,7 @@ import { CLASS_LEVELS, STREAM_LETTERS, classStream, getClassLevel, isJhs, school
 interface Member { id: string; user_id: string; role: string; name: string; email: string }
 
 export function SchoolAdmin({ schoolId, schoolName, joinCode, userId }: { schoolId: string; schoolName: string; joinCode: string; userId: string }) {
+  const queryClient = useQueryClient();
   const [members, setMembers] = useState<Member[]>([]);
   const [busy, setBusy] = useState(false);
   const { school, setSchool } = useAppData();
@@ -39,10 +42,10 @@ export function SchoolAdmin({ schoolId, schoolName, joinCode, userId }: { school
   useEffect(() => {
     load();
     const ch = supabase.channel(`members-${schoolId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "school_members", filter: `school_id=eq.${schoolId}` }, () => load())
+      .on("postgres_changes", { event: "*", schema: "public", table: "school_members", filter: `school_id=eq.${schoolId}` }, () => { void load(); void queryClient.invalidateQueries({ queryKey: ["staff-join-notices", schoolId, userId] }); })
       .subscribe();
     return () => { supabase.removeChannel(ch); };
-  }, [load, schoolId]);
+  }, [load, schoolId, userId, queryClient]);
 
   const msg = buildInviteMessage(schoolName, joinCode);
 
@@ -65,6 +68,7 @@ export function SchoolAdmin({ schoolId, schoolName, joinCode, userId }: { school
 
   return (
     <>
+      <StaffJoinNotices schoolId={schoolId} userId={userId} />
       <div className={card}>
         <p className="font-bold">School registration details</p>
         <label className="mt-3 block">
@@ -135,13 +139,13 @@ export function SchoolAdmin({ schoolId, schoolName, joinCode, userId }: { school
       <div className={card}>
         <p className="font-bold">Invite teachers</p>
         <p className="mt-1 text-sm text-muted-foreground">Teachers tap the link, sign in and are added to your staff automatically.</p>
-        <div className="mt-3 flex flex-wrap gap-2">
+        {joinCode ? <div className="mt-3 flex flex-wrap gap-2">
           <a className="rounded-md bg-primary px-4 py-2 text-sm font-bold text-primary-foreground" target="_blank" rel="noreferrer"
             href={`https://wa.me/?text=${encodeURIComponent(msg)}`}>Invite by WhatsApp</a>
           <a className="rounded-md border border-input px-4 py-2 text-sm font-bold"
             href={`mailto:?subject=${encodeURIComponent(`Join ${schoolName} on EduReport`)}&body=${encodeURIComponent(msg)}`}>Invite by email</a>
           <button className="rounded-md border border-input px-4 py-2 text-sm font-bold" disabled={busy} onClick={regenerate}>New School Code</button>
-        </div>
+        </div> : <p className="mt-3 text-sm text-muted-foreground">Reconnect to load your invitation code.</p>}
       </div>
       <div className={card}>
         <p className="font-bold">Teachers ({members.length})</p>
