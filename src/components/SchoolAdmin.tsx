@@ -9,10 +9,12 @@ import { useAppData } from "@/lib/store";
 import { CLASS_LEVELS, STREAM_LETTERS, classStream, getClassLevel, isJhs, schoolClassIds } from "@/lib/ges";
 
 interface Member { id: string; user_id: string; role: string; name: string; email: string }
+interface Removed { user_id: string; teacher_name: string; teacher_email: string; removed_at: string }
 
 export function SchoolAdmin({ schoolId, schoolName, joinCode, userId }: { schoolId: string; schoolName: string; joinCode: string; userId: string }) {
   const queryClient = useQueryClient();
   const [members, setMembers] = useState<Member[]>([]);
+  const [removed, setRemoved] = useState<Removed[]>([]);
   const [busy, setBusy] = useState(false);
   const { school, setSchool } = useAppData();
   const streamCount = school.streams ?? 1;
@@ -37,6 +39,8 @@ export function SchoolAdmin({ schoolId, schoolName, joinCode, userId }: { school
       const p = ps?.find((x) => x.id === m.user_id);
       return { ...m, name: p?.display_name || "Teacher", email: p?.email || "" };
     }).sort((a, b) => (a.role === b.role ? a.name.localeCompare(b.name) : a.role === "headteacher" ? -1 : 1)));
+    const { data: gone } = await supabase.from("school_removed_members").select("user_id, teacher_name, teacher_email, removed_at").eq("school_id", schoolId).order("removed_at", { ascending: false }).limit(100);
+    setRemoved(gone ?? []);
   }, [schoolId]);
 
   useEffect(() => {
@@ -69,14 +73,6 @@ export function SchoolAdmin({ schoolId, schoolName, joinCode, userId }: { school
   return (
     <>
       <StaffJoinNotices schoolId={schoolId} userId={userId} />
-      <div className={card}>
-        <p className="font-bold">School registration details</p>
-        <label className="mt-3 block">
-          <span className="text-[13px] font-bold uppercase tracking-[0.14em] text-foreground">School code</span>
-          <input value={school.emisCode ?? ""} onChange={(e) => setSchool({ emisCode: e.target.value })} placeholder="School code"
-            className="mt-1 h-10 w-full rounded-md border border-border bg-card px-3 text-sm outline-none focus:border-primary" />
-        </label>
-      </div>
       <div className={card}>
         <p className="font-bold">Class teachers</p>
         <p className="mt-1 text-sm text-muted-foreground">Pick a teacher for each class. The name shows on Student Details and report cards.</p>
@@ -172,6 +168,26 @@ export function SchoolAdmin({ schoolId, schoolName, joinCode, userId }: { school
           ))}
         </ul>
       </div>
+      {removed.length > 0 && (
+        <div className={card}>
+          <p className="font-bold">Removed teachers ({removed.length})</p>
+          <p className="mt-1 text-sm text-muted-foreground">These teachers cannot rejoin with the invitation link or code. Only you can add them back.</p>
+          <ul className="mt-3 divide-y divide-border">
+            {removed.map((r) => (
+              <li key={r.user_id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold">{r.teacher_name || "Teacher"}</p>
+                  <p className="truncate text-xs text-muted-foreground">{r.teacher_email}</p>
+                </div>
+                <button className={`${small} shrink-0`} disabled={busy}
+                  onClick={() => confirm(`Add ${r.teacher_name || "this teacher"} back to the school?`) && run(() => supabase.rpc("readmit_member", { _school: schoolId, _user: r.user_id }), "Teacher added back.")}>
+                  Add back
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </>
   );
 }

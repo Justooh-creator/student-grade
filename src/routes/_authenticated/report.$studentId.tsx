@@ -38,7 +38,7 @@ export const Route = createFileRoute("/_authenticated/report/$studentId")({
 
 function ReportPage() {
   const { studentId } = Route.useParams();
-  const { school, students, updateStudent } = useAppData();
+  const { school, students } = useAppData();
   const { user, ready: authReady } = useUser();
   const lic = useLicense(user?.id);
   const navigate = useNavigate();
@@ -75,20 +75,22 @@ function ReportPage() {
   return (
     <div className="min-h-screen bg-background pb-6">
       <AppHeader schoolName={school.name} term={school.term} year={school.academicYear} />
-      <div className="no-print mx-auto my-5 flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4">
-        <Link to="/sba-details" className="text-sm font-semibold text-primary hover:underline">
-          ← Back to score entry
-        </Link>
-        <div className="flex items-center gap-2">
-          <input
-            value={student.interest}
-            onChange={(e) => updateStudent(student.id, { interest: e.target.value })}
-            placeholder="Interest / hobby"
-            className="h-10 w-48 rounded-md border border-border bg-card px-3 text-sm outline-none focus:border-primary"
-          />
-          {wa ? (() => { const waLocked = authReady && !lic.loading && !lic.canPrint; return <a href={wa} onClick={(e) => { e.preventDefault(); if (waLocked) { toast.error("WhatsApp sharing needs an active license. Tap to activate."); navigate({ to: "/school-cloud" }); return; } openWhatsApp(wa); }} title={waLocked ? "WhatsApp sharing needs an active license. Tap to activate." : undefined} className={`inline-flex h-10 items-center rounded-md border border-border bg-card px-4 text-sm font-semibold ${waLocked ? "text-muted-foreground" : "text-primary"}`}>{waLocked ? "🔒 WhatsApp locked" : "Send via WhatsApp"}</a>; })() : <span className="text-xs text-muted-foreground">Add parent phone in Student Details to send via WhatsApp</span>}
-          {(() => { const sms = smsLink(student, students, school); if (!sms) return null; const waLocked = authReady && !lic.loading && !lic.canPrint; return <button onClick={() => { if (waLocked) { toast.error("SMS sharing needs an active license. Tap to activate."); navigate({ to: "/school-cloud" }); return; } openSms(sms); }} title={waLocked ? "SMS sharing needs an active license. Tap to activate." : "Number not on WhatsApp? Send the same summary as a text message."} className={`inline-flex h-10 items-center rounded-md border border-border bg-card px-4 text-sm font-semibold ${waLocked ? "text-muted-foreground" : "text-primary"}`}>{waLocked ? "🔒 SMS locked" : "Send via SMS"}</button>; })()}
-          <Link to="/class-report/$classId" params={{ classId: student.classId }} className="inline-flex h-10 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground">Print whole class</Link>
+      <div className="no-print mx-auto my-5 max-w-4xl space-y-3 px-4">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+          <Link to="/sba-details" className="min-w-0 text-sm font-semibold text-primary hover:underline">
+            ← Back to score entry
+          </Link>
+          <Link to="/class-report/$classId" params={{ classId: student.classId }} className="inline-flex h-10 shrink-0 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground">All class report</Link>
+        </div>
+        <div className="rounded-lg border border-border bg-card p-3 sm:flex sm:items-center sm:justify-between sm:gap-4">
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Report card · {level.name}</p>
+            <h1 data-testid="report-learner-name" className="break-words text-lg font-black leading-tight text-foreground sm:text-xl">{student.name}</h1>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-0 sm:shrink-0 sm:justify-end">
+            {wa ? (() => { const waLocked = authReady && !lic.loading && !lic.canPrint; return <a href={wa} onClick={(e) => { e.preventDefault(); if (waLocked) { toast.error("WhatsApp sharing needs an active license. Tap to activate."); navigate({ to: "/school-cloud" }); return; } openWhatsApp(wa); }} title={waLocked ? "WhatsApp sharing needs an active license. Tap to activate." : undefined} className={`inline-flex h-10 items-center rounded-md border border-border bg-card px-4 text-sm font-semibold ${waLocked ? "text-muted-foreground" : "text-primary"}`}>{waLocked ? "🔒 WhatsApp locked" : "Send via WhatsApp"}</a>; })() : <p className="text-xs leading-snug text-muted-foreground">Add a parent phone number in Student Details to send this report by WhatsApp.</p>}
+            {(() => { const sms = smsLink(student, students, school); if (!sms) return null; const waLocked = authReady && !lic.loading && !lic.canPrint; return <button onClick={() => { if (waLocked) { toast.error("SMS sharing needs an active license. Tap to activate."); navigate({ to: "/school-cloud" }); return; } openSms(sms); }} title={waLocked ? "SMS sharing needs an active license. Tap to activate." : "Number not on WhatsApp? Send the same summary as a text message."} className={`inline-flex h-10 items-center rounded-md border border-border bg-card px-4 text-sm font-semibold ${waLocked ? "text-muted-foreground" : "text-primary"}`}>{waLocked ? "🔒 SMS locked" : "Send via SMS"}</button>; })()}
+          </div>
         </div>
       </div>
 

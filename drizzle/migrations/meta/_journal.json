@@ -358,6 +358,13 @@
       "when": 1798170147974,
       "tag": "0050_staff_notice_policy_indexes_and_developer_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1798249722629,
+      "tag": "0051_block_removed_teacher_rejoin",
+      "breakpoints": true
     }
   ]
 }

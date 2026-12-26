@@ -217,13 +217,6 @@ function SetupPage() {
               onChange={(v) => setSchool({ motto: v })}
               placeholder="e.g. Knowledge and Discipline"
             />
-            <Field
-              locked={locked}
-              label="School code"
-              value={school.emisCode ?? ""}
-              onChange={(v) => setSchool({ emisCode: v })}
-              placeholder="School code"
-            />
             <label className="block">
               <span className="text-[13px] font-bold uppercase tracking-[0.14em] text-foreground">
                 Class streams

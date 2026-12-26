@@ -824,6 +824,42 @@ export type Database = {
           },
         ]
       }
+      school_removed_members: {
+        Row: {
+          removed_at: string
+          removed_by: string | null
+          school_id: string
+          teacher_email: string
+          teacher_name: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          removed_at?: string
+          removed_by?: string | null
+          school_id: string
+          teacher_email?: string
+          teacher_name?: string
+          user_id: string
+        }
+        Update: {
+          removed_at?: string
+          removed_by?: string | null
+          school_id?: string
+          teacher_email?: string
+          teacher_name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_removed_members_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       school_students: {
         Row: {
           class_id: string
@@ -1580,6 +1616,10 @@ export type Database = {
       print_window_closed: {
         Args: { _first: string; _key: string; _terms: number }
         Returns: boolean
+      }
+      readmit_member: {
+        Args: { _school: string; _user: string }
+        Returns: undefined
       }
       recalc_cat_entry: { Args: { _e: Json }; Returns: Json }
       record_print: { Args: { _term_key: string }; Returns: Json }
