@@ -124,3 +124,6 @@
 - [ ] Durable private new-staff notices and headteacher phone alerts on all join paths.
 - [ ] SBA active learner → Report (tab, menu and swipe); normal browsing keeps class list.
 - [ ] Run regression tests and phone/desktop checks; keep unpublished.
+
+## Staff & Cloud Privacy
+- [x] Teachers see licence status only (no plans, prices, pay buttons or gift/activation code); read-only Staff members list with classes and Basic 7–9 subjects; verified on phone as teacher and headteacher.

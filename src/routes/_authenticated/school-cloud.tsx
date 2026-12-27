@@ -9,6 +9,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { useCloud, loadSchool, hasLocalBackup, uploadLocalBackup } from "@/lib/cloud";
 import { canInviteStaff } from "@/lib/reportNavigation";
 import { SchoolAdmin } from "@/components/SchoolAdmin";
+import { StaffList } from "@/components/StaffList";
 import { LicenseCard } from "@/components/LicenseCard";
 import { useLicense } from "@/lib/license";
 import { BackupRestore } from "@/components/BackupRestore";
@@ -122,7 +123,7 @@ function SchoolCloudPage() {
             {canInvite ? (
               <SchoolAdmin schoolId={cloud.schoolId} schoolName={cloud.schoolName ?? ""} joinCode={inviteCode} userId={user.id} />
             ) : (
-              <p className="text-sm text-muted-foreground">Your role: <b>Teacher</b>. Ask your headteacher to manage teachers.</p>
+              <StaffList schoolId={cloud.schoolId} userId={user.id} />
             )}
             {cloud.role === "headteacher" && <StudentRecycleBin mode="head" schoolId={cloud.schoolId} userId={user.id} />}
             {backupCount > 0 && (

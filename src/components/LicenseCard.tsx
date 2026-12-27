@@ -5,6 +5,7 @@ import { PAYSTACK_PLANS, PAYSTACK_TEST_PLAN, canBuySchoolPlan, payWithPaystack }
 import { verifyPaystackPayment } from "@/lib/paystack.functions";
 import { useUser } from "@/lib/auth";
 import { useCloud } from "@/lib/cloud";
+import { canSeePayments } from "@/lib/staffList";
 
 /** License status + payment + gift/activation code entry. Shown on the School Cloud page. */
 export function LicenseCard({ lic, onActivated }: { lic: LicenseState; onActivated: (l: LicenseState) => void }) {
@@ -17,6 +18,8 @@ export function LicenseCard({ lic, onActivated }: { lic: LicenseState; onActivat
   const [planId, setPlanId] = useState(PAYSTACK_PLANS[0]!.id);
   const [paying, setPaying] = useState(false);
   const canBuy = canBuySchoolPlan(cloud.role);
+  // Class teachers only see the licence status; plans, prices and codes are for the headteacher.
+  const showPayments = canSeePayments(cloud.schoolId, cloud.role, lic.source === "developer");
 
   async function activate() {
     if (!code.trim()) return;
@@ -86,7 +89,7 @@ export function LicenseCard({ lic, onActivated }: { lic: LicenseState; onActivat
 
   return (
     <div className="rounded-lg border border-border bg-card p-5">
-      <p className="font-bold">License &amp; activation</p>
+      <p className="font-bold">{showPayments ? "License & activation" : "License"}</p>
       <p className="mt-1 text-sm">
         Status: <b className={lic.canPrint ? "text-primary" : "text-destructive"}>{licenseLabel(lic, showDate)}</b>
       </p>
@@ -94,6 +97,7 @@ export function LicenseCard({ lic, onActivated }: { lic: LicenseState; onActivat
         Entering learners, marks and previewing report cards is always free. Save/Print PDF needs an active license.
       </p>
 
+      {showPayments ? (<>
       <div className="mt-4 rounded-md border border-border p-3">
         <p className="text-sm font-bold">Pay MTN Mobile Money</p>
         <div role="note" className="mt-2 rounded-md border-l-4 border-accent bg-accent/15 p-3 text-sm shadow-sm">
@@ -154,6 +158,9 @@ export function LicenseCard({ lic, onActivated }: { lic: LicenseState; onActivat
       >
         {busy ? "Checking…" : "Activate"}
       </button>
+      </>) : (
+        <p role="note" className="mt-3 text-sm text-muted-foreground">Your headteacher manages the school license. You never pay.</p>
+      )}
     </div>
   );
 }
