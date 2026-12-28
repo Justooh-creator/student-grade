@@ -1,6 +1,7 @@
 import { getClassLevel, isJhs, isKg, type ClassId } from "./ges";
 import { KG_RATINGS, kgMilestones, kgProgress } from "./kgMilestones";
-import { subjectSummary, type BroadsheetRow } from "./broadsheet";
+import { overallRankList, subjectSummary, type BroadsheetRow } from "./broadsheet";
+import { ordinal } from "./ges";
 
 type Cell = { value?: string | number; fontWeight?: "bold"; columnSpan?: number; backgroundColor?: string; textColor?: string; align?: "left" | "center" | "right"; wrap?: boolean } | null;
 export type SheetRows = Cell[][];
@@ -52,8 +53,13 @@ export function broadsheetRows(rows: BroadsheetRow[], classId: ClassId, school: 
     const sm = subjectSummary(rows, s);
     return [bold(s), num(sm.highest), { value: sm.top.join(", ") || "—", wrap: true }, num(sm.average), num(sm.graded)];
   });
-  const widths = [5, 28, 14, ...subjects.flatMap(() => [8, 7, 8, 7, 8, 6]), ...tail.map(() => 9)];
-  return { data: [title, sub, [], header1, header2, ...body, [], [bold("Subject summary · Top performers")], summaryHead, ...summary, ...footer], widths };
+  const rankHead = [head("Overall Position"), head("Name of Learner"), head("Subjects"), head("Total Marks"), head("Overall Grade")];
+  const rank = overallRankList(rows).map((r) => [
+    { value: r.position != null ? ordinal(r.position) : "—", fontWeight: "bold" as const, align: "center" as const },
+    bold(r.student.name), r.subjects ? num(r.subjects) : num(null), num(r.totalMarks), num(r.grade),
+  ]);
+  const widths = [9, 28, 14, ...subjects.flatMap(() => [8, 7, 8, 7, 8, 6]), ...tail.map(() => 9)];
+  return { data: [title, sub, [], [bold("Overall class rank")], rankHead, ...rank, [], [bold("Master score sheet")], header1, header2, ...body, [], [bold("Subject summary · Top performers")], summaryHead, ...summary, ...footer], widths };
 }
 
 export function broadsheetFileName(className: string, year?: string, term?: string) {

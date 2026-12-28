@@ -1,4 +1,4 @@
-import { isKg, type ClassId } from "./ges";
+import { gradeFor, isKg, isValidTotal, type ClassId } from "./ges";
 import { sortClassLearners } from "./register";
 import { classRanking } from "./results";
 import type { Student } from "./store";
@@ -66,4 +66,32 @@ export function subjectMeritList(rows: BroadsheetRow[], subject: string): Subjec
     return { ...item, position: pos };
   });
   return [...ranked, ...ungraded.map((u) => ({ ...u, position: null }))];
+}
+
+
+export interface OverallRankRow {
+  student: Student;
+  position: number | null;
+  /** How many subjects have a mark for this learner. */
+  subjects: number;
+  totalMarks: number | null;
+  /** GES grade of the learner's average across the graded subjects. */
+  grade: number | null;
+}
+
+/** Whole-class order of merit, 1st to last, on total marks across all subjects; tied learners share a position and unmarked learners follow at the bottom. */
+export function overallRankList(rows: BroadsheetRow[]): OverallRankRow[] {
+  const graded = rows.filter((r) => r.result.gradedCount > 0 && r.position != null);
+  const rest = rows.filter((r) => !graded.includes(r));
+  // rows arrive in roster order and sort is stable, so ties keep roster order.
+  const ranked = [...graded].sort((a, b) => a.position! - b.position!);
+  return [
+    ...ranked.map(({ student, result, position }) => ({
+      student, position,
+      subjects: result.gradedCount,
+      totalMarks: result.totalMarks,
+      grade: isValidTotal(result.average) ? gradeFor(result.average).grade : null,
+    })),
+    ...rest.map(({ student }) => ({ student, position: null, subjects: 0, totalMarks: null, grade: null })),
+  ];
 }

@@ -37,3 +37,25 @@ describe("subject top performers", () => {
     expect(text).toEqual(expect.arrayContaining(["Ama", "Kofi", "Esi", "Yaw", "Subject summary · Top performers", "Ama, Kofi"]));
   });
 });
+
+import { overallRankList } from "./broadsheet";
+describe("overall class rank", () => {
+  const rows = buildBroadsheet([
+    base("Yaw", "b4", {}),
+    base("Esi", "b4", { Mathematics: { sba: 30, exam: 30 }, Science: { sba: 20, exam: 20 } }),
+    base("Ama", "b4", { Mathematics: { sba: 45, exam: 45 }, Science: { sba: 40, exam: 40 } }),
+    base("Kofi", "b4", { Mathematics: { sba: 40, exam: 40 }, Science: { sba: 45, exam: 45 } }),
+    base("Abu", "b4", { Mathematics: { sba: 50, exam: 45 } }),
+  ], "b4");
+  const list = overallRankList(rows);
+  it("orders learners 1st to last on total marks across all subjects, with ties sharing a position", () => {
+    expect(list.map((r) => [r.student.name, r.position, r.totalMarks])).toEqual([
+      ["Ama", 1, 170], ["Kofi", 1, 170], ["Esi", 3, 100], ["Abu", 4, 95], ["Yaw", null, null],
+    ]);
+  });
+  it("shows the number of marked subjects and the grade of the overall average", () => {
+    expect(list.map((r) => [r.student.name, r.subjects, r.grade])).toEqual([
+      ["Ama", 2, 1], ["Kofi", 2, 1], ["Esi", 2, 6], ["Abu", 1, 1], ["Yaw", 0, null],
+    ]);
+  });
+});

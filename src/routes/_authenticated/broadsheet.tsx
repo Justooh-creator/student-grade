@@ -8,7 +8,7 @@ import { useAppData } from "@/lib/store";
 import { validateClassSearch } from "@/lib/classSearch";
 import { getClassLevel, isKg, isJhs } from "@/lib/ges";
 import { ordinal } from "@/lib/ges";
-import { buildBroadsheet, subjectMeritList, subjectSummary } from "@/lib/broadsheet";
+import { buildBroadsheet, overallRankList, subjectMeritList, subjectSummary } from "@/lib/broadsheet";
 import { downloadBroadsheetXlsx } from "@/lib/broadsheetExcel";
 import { KG_RATINGS, kgMilestones, kgProgress } from "@/lib/kgMilestones";
 
@@ -90,7 +90,15 @@ function BroadsheetPage() {
             <div className="mt-3 flex justify-between text-xs"><span>Class teacher: {school.classTeachers?.[classId] || "________________"}</span><span>Headteacher: {school.headTeacher || "________________"}</span></div>
           </section>
         </div>
-      ) : <div className="broadsheet-pages space-y-6 overflow-x-auto">{groups.map((subjects, index) => <section className="broadsheet-page bg-paper text-foreground" key={index}>
+      ) : <div className="broadsheet-pages space-y-6 overflow-x-auto">{!kg && <section className="broadsheet-page overall-rank-page bg-paper text-foreground">
+        <div className="mb-3 flex items-end justify-between gap-4"><div><h2 className="font-display text-base font-bold">{school.name || "EduReport Ghana"}</h2><p className="text-xs">{level.name} · {school.academicYear} · {school.term} · {rows.length} learners</p></div><p className="text-xs font-bold uppercase tracking-wider">Overall Class Rank</p></div>
+        <table className="broadsheet-table subject-performance-table overall-rank-table">
+          <colgroup><col className="w-[16%]" /><col className="w-[42%]" /><col className="w-[12%]" /><col className="w-[16%]" /><col className="w-[14%]" /></colgroup>
+          <thead><tr><th>Overall Position</th><th className="learner-name">Name of Learner</th><th>Subjects</th><th>Total Marks</th><th>Overall Grade</th></tr></thead>
+          <tbody>{overallRankList(rows).map((r) => <tr key={r.student.id}><td className="font-bold">{r.position != null ? ordinal(r.position) : "—"}</td><th className="learner-name">{r.student.name}</th><td>{r.subjects || "—"}</td><td className="font-bold">{mark(r.totalMarks)}</td><td>{r.grade ?? "—"}</td></tr>)}</tbody>
+        </table>
+        <div className="mt-3 flex justify-between text-xs"><span>Class teacher: {school.classTeachers?.[classId] || "________________"}</span><span>Headteacher: {school.headTeacher || "________________"}</span></div>
+      </section>}{groups.map((subjects, index) => <section className="broadsheet-page bg-paper text-foreground" key={index}>
         <div className="mb-2 flex items-end justify-between gap-4"><div><h2 className="font-display text-base font-bold">{school.name || "EduReport Ghana"}</h2><p className="text-xs">{level.name} · {school.academicYear} · {school.term} · {rows.length} learners</p></div><p className="text-xs">Master Score Sheet · {index + 1} / {groups.length}</p></div>
         {kg ? <>
           <table className="broadsheet-table"><thead><tr><th>No.</th><th className="learner-name">Learner / Admission no.</th>{kgItems.map((m) => <th key={m.key}>{m.n}</th>)}{KG_RATINGS.map((r) => <th key={r.code}>{r.code}</th>)}<th>Rated</th></tr></thead>
@@ -105,7 +113,7 @@ function BroadsheetPage() {
             return [r?.sbaRaw, r?.sba, r?.examRaw, r?.exam, r?.total, r?.grade].map((v, n) => <td key={subject + n}>{mark(v)}</td>);
           })}{!kg && <><td>{result.gradedCount ? mark(result.totalMarks) : "—"}</td><td>{result.gradedCount ? mark(result.average) : "—"}</td><td>{position ?? "—"}</td>{jhs && <td>{result.bestSix?.subjects.length === 6 ? result.bestSix.aggregate : "—"}</td>}</>}</tr>)}</tbody>
           <tfoot className="broadsheet-summary">{(() => { const sums = subjects.map((s) => subjectSummary(rows, s)); const tail = jhs ? 4 : 3; return <>
-            <tr><th colSpan={2} className="learner-name">Highest mark · Top learner</th>{sums.map((sm) => <td key={sm.subject} colSpan={6}>{sm.highest == null ? "—" : <><b>{mark(sm.highest)}</b> — {sm.top.join(", ")}</>}</td>)}<td colSpan={tail} /></tr>
+            <tr><th colSpan={2} className="learner-name">Highest mark</th>{sums.map((sm) => <td key={sm.subject} colSpan={6}>{sm.highest == null ? "—" : <b>{mark(sm.highest)}</b>}</td>)}<td colSpan={tail} /></tr>
             <tr><th colSpan={2} className="learner-name">Class average · Graded</th>{sums.map((sm) => <td key={sm.subject} colSpan={6}>{sm.average == null ? "—" : <><b>{mark(sm.average)}</b> · {sm.graded} of {rows.length} graded</>}</td>)}<td colSpan={tail} /></tr>
           </>; })()}</tfoot>
         </table>}

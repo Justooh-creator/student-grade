@@ -127,3 +127,6 @@
 
 ## Staff & Cloud Privacy
 - [x] Teachers see licence status only (no plans, prices, pay buttons or gift/activation code); read-only Staff members list with classes and Basic 7–9 subjects; verified on phone as teacher and headteacher.
+
+## Master broadsheet overall rank
+- [x] Overall Class Rank sheet first (position, name, subjects, total marks, overall grade); best learner names removed from main broadsheet footer; Excel includes rank block.
