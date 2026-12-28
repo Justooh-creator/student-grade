@@ -302,6 +302,9 @@ h1,h2,h3,h4,h5,h6,legend,th{font-weight:700;}
 .subject-performance-table { font-size: 12px; }
 .subject-performance-table th:first-child { width: auto; text-align: left; }
 .subject-performance-table td, .subject-performance-table th { padding: 7px 6px; }
+.overall-rank-table { width: auto; max-width: 100%; table-layout: auto; }
+.overall-rank-table col { width: auto; }
+.broadsheet-table.overall-rank-table .learner-name { width: auto; }
 @media print {
   @page broadsheet { size: A4 landscape; margin: 8mm; }
   body:has(.broadsheet-page) main { max-width: none; padding: 0; }
