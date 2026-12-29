@@ -8,6 +8,7 @@ import { KG_RATINGS, kgProgress } from "@/lib/kgMilestones";
 import { KgChecklist } from "@/components/KgChecklist";
 import { classRanking, computeStudentResult } from "@/lib/results";
 import { sortClassLearners } from "@/lib/register";
+import { learnerOptionLabel } from "@/lib/learnerOption";
 import { validateClassSearch } from "@/lib/classSearch";
 import { useAppData } from "@/lib/store";
 import { ClassLock, useCanEditSubject } from "@/components/ClassLock";
@@ -36,6 +37,7 @@ function Index() {
   const cat = usesCat(classId);
   const classStudents = useMemo(() => sortClassLearners(students.filter((s) => s.classId === classId), classId), [students, classId]);
   const ranking = useMemo(() => classRanking(students, classId), [students, classId]);
+  const graded = useMemo(() => new Set(ranking.entries.filter((e) => e.result.gradedCount > 0).map((e) => e.student.id)), [ranking]);
   const selected = classStudents.find((s) => s.id === search.student) ?? classStudents[0] ?? null;
   const canSubject = useCanEditSubject(classId);
   const result = selected ? computeStudentResult(selected) : null;
@@ -94,7 +96,7 @@ function Index() {
                       className="h-12 w-full min-w-0 appearance-none truncate rounded-lg border-2 border-border bg-card pl-3 pr-11 text-base font-bold outline-hidden focus:border-primary"
                     >
                       {classStudents.map((s, i) => (
-                        <option key={s.id} value={s.id}>{i + 1}. {s.name}{s.admissionNo ? ` (${s.admissionNo})` : ""}</option>
+                        <option key={s.id} value={s.id}>{learnerOptionLabel({ roll: i + 1, name: s.name, admissionNo: s.admissionNo, ranked: cat, position: graded.has(s.id) ? ranking.positions.get(s.id) : null })}</option>
                       ))}
                     </select>
                     <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-6 w-6 -translate-y-1/2 text-foreground" strokeWidth={3} aria-hidden />
@@ -144,16 +146,16 @@ function Index() {
                     {result.subjects.map((row) => {
                       const e = selected.scores?.[row.subject];
                       return (
-                       <tr key={row.subject} className="border-t border-border">
+                       <tr key={row.subject} className="border-t-2 border-border odd:bg-card even:bg-muted/70 focus-within:bg-accent/20 focus-within:[&>td:first-child]:shadow-[inset_4px_0_0_var(--accent)]">
                          <td className="px-3 py-1.5 font-bold">{row.subject}{!canSubject(row.subject) && <span className="ml-1 text-[12px] font-normal text-muted-foreground">(view only)</span>}</td>
                          {CAT_PARTS.map((p) => (
                            <td key={p.key} className="px-1 py-1.5 text-center"><ScoreInput disabled={!canSubject(row.subject)} max={p.max} value={e?.[p.key] ?? null} onChange={(v) => setCatScore(selected.id, row.subject, p.key, v)} /></td>
                          ))}
-                         <td className="num px-1 py-1.5 text-center text-muted-foreground">{row.sbaRaw ?? "—"}</td>
-                         <td className="num px-1 py-1.5 text-center">{row.sba ?? "—"}</td>
+                         <td className="num px-1 py-1.5 text-center font-bold text-muted-foreground">{row.sbaRaw ?? "—"}</td>
+                         <td className="num px-1 py-1.5 text-center font-bold">{row.sba ?? "—"}</td>
                          <td className="px-1 py-1.5 text-center"><ScoreInput disabled={!canSubject(row.subject)} max={100} value={e?.examRaw ?? null} onChange={(v) => setCatScore(selected.id, row.subject, "examRaw", v)} /></td>
-                        <td className="num px-1 py-1.5 text-center">{row.exam ?? "—"}</td>
-                        <td className="num px-1 py-1.5 text-center font-semibold">{row.total ?? "—"}</td>
+                        <td className="num px-1 py-1.5 text-center font-bold">{row.exam ?? "—"}</td>
+                        <td className="num px-1 py-1.5 text-center text-base font-extrabold text-primary">{row.total ?? "—"}</td>
                         <td className="px-2 py-1.5 text-center">
                           {row.grade ? (
                             <span className={row.grade <= 3 ? "num inline-block min-w-6 rounded bg-primary px-1.5 py-0.5 text-xs font-semibold text-primary-foreground" : row.grade <= 6 ? "num inline-block min-w-6 rounded bg-accent px-1.5 py-0.5 text-xs font-semibold text-accent-foreground" : "num inline-block min-w-6 rounded bg-destructive px-1.5 py-0.5 text-xs font-semibold text-destructive-foreground"}>{row.grade}</span>
@@ -163,7 +165,7 @@ function Index() {
                     );})}
                   </tbody>
                   <tfoot>
-                    <tr className="border-t border-border bg-primary/5 text-sm font-semibold">
+                    <tr className="border-t-2 border-border bg-primary/10 text-sm font-bold">
                       <td className="px-3 py-2" colSpan={9}>Total marks{result.bestSix ? <> · Best Six aggregate <span className="num text-accent">{result.bestSix.subjects.length === 6 ? result.bestSix.aggregate : "—"}</span></> : null}</td>
                       <td className="num px-1 py-2 text-center">{result.totalMarks}</td>
                       <td />
@@ -269,7 +271,7 @@ function ScoreInput({
       }}
       aria-invalid={!!invalid}
       title={invalid ?? undefined}
-      className={`num h-9 w-16 rounded-md border bg-background text-center text-sm outline-none focus:ring-2 ${invalid ? "border-2 border-destructive focus:border-destructive focus:ring-destructive/30" : "border-border focus:border-primary focus:ring-primary/20"}`}
+      className={`num h-9 w-16 rounded-md border bg-background text-center text-base font-bold outline-none focus:ring-2 ${invalid ? "border-2 border-destructive focus:border-destructive focus:ring-destructive/30" : "border-border focus:border-primary focus:ring-primary/20"}`}
       placeholder="—"
     />
     {invalid && <p role="alert" className="mt-0.5 max-w-24 text-[11px] leading-tight text-destructive">{invalid}</p>}

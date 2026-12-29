@@ -7,6 +7,8 @@ import { safeText } from "@/lib/safeText";
 import { useAppData } from "@/lib/store";
 import { openSms, openWhatsApp } from "@/lib/whatsapp";
 import { addDutyWeeks, dutyWeekNumber, nextDutyWeek } from "@/lib/dutyWeeks";
+import { buildDutyDraft, parseDutyDraft } from "@/lib/dutyDraft";
+import type { Json } from "@/integrations/supabase/types";
 import { DUTY_PRESETS, buildRosterText, mondayOf, useDutyRosters, weekLabel, type DutyEntry } from "@/lib/dutyRoster";
 
 export const Route = createFileRoute("/_authenticated/duty-roster")({
@@ -39,6 +41,7 @@ function DutyRosterPage() {
   const [plan, setPlan] = useState<Record<string, DutyEntry[]>>({});
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
+  const [draftAt, setDraftAt] = useState<string | null>(null);
   const [weeks, setWeeks] = useState(() => Array.from({ length: WEEKS }, (_, i) => addWeeks(nextWeek, i)));
   const initializedSchool = useRef<string | null>(null);
   const orderedRosters = [...rosters].sort((a, b) => a.week_start.localeCompare(b.week_start));
@@ -55,10 +58,7 @@ function DutyRosterPage() {
     })();
   }, [cloud.schoolId]);
 
-  // Hydrate once per school, so live updates cannot erase an unfinished plan.
-  useEffect(() => {
-    if (!loaded || !cloud.schoolId || initializedSchool.current === cloud.schoolId) return;
-    initializedSchool.current = cloud.schoolId;
+  const loadPublished = () => {
     const saved = [...rosters].sort((a, b) => a.week_start.localeCompare(b.week_start));
     const first = saved[0]?.week_start ?? nextWeek;
     const dates = saved.length ? saved.map((r) => r.week_start) : Array.from({ length: WEEKS }, (_, i) => addWeeks(first, i));
@@ -66,7 +66,22 @@ function DutyRosterPage() {
     setWeeks(dates);
     setPlan(Object.fromEntries(dates.map((ws) => [ws, saved.find((r) => r.week_start === ws)?.entries ?? [blankT(), blankT()]])));
     setNotes(saved[0]?.notes ?? "");
-  }, [rosters, loaded, cloud.schoolId, nextWeek]);
+  };
+
+  // Hydrate once per school, so live updates cannot erase an unfinished plan. A head's private draft wins over the published plan.
+  useEffect(() => {
+    if (!loaded || !cloud.schoolId || initializedSchool.current === cloud.schoolId) return;
+    const schoolId = cloud.schoolId;
+    initializedSchool.current = schoolId;
+    if (!isAdmin) { loadPublished(); return; }
+    void (async () => {
+      const { data } = await supabase.from("duty_roster_drafts").select("plan, updated_at").eq("school_id", schoolId).maybeSingle();
+      if (initializedSchool.current !== schoolId) return;
+      const draft = parseDutyDraft(data?.plan);
+      if (!draft || !data) { loadPublished(); return; }
+      setWeek1(draft.week1); setWeeks(draft.weeks); setPlan(draft.plan); setNotes(draft.notes); setDraftAt(data.updated_at);
+    })();
+  }, [rosters, loaded, cloud.schoolId, nextWeek, isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const startPlan = (first: string) => {
     const dates = Array.from({ length: weeks.length || WEEKS }, (_, i) => addWeeks(first, i));
@@ -123,8 +138,42 @@ function DutyRosterPage() {
     const { error } = await supabase.from("duty_rosters").upsert(rows, { onConflict: "school_id,week_start" });
     setBusy(false);
     if (error) { toast.error(error.message); return; }
-    toast.success(`${rows.length} week(s) published — teachers will get reminders`);
+    // The plan is now public, so the private draft has done its job.
+    await supabase.from("duty_roster_drafts").delete().eq("school_id", cloud.schoolId);
+    setDraftAt(null);
+    toast.success(`${rows.length} week(s) published to staff — teachers will get reminders`);
     reload();
+  };
+
+  const persistDraft = async (w: string[], p: Record<string, DutyEntry[]>) => {
+    if (!isAdmin || !cloud.schoolId || !cloud.userId) return false;
+    const at = new Date().toISOString();
+    const { error } = await supabase.from("duty_roster_drafts").upsert(
+      { school_id: cloud.schoolId, updated_by: cloud.userId, plan: buildDutyDraft(week1, w, p, notes) as unknown as NonNullable<Json>, updated_at: at },
+      { onConflict: "school_id" },
+    );
+    if (error) return false;
+    setDraftAt(at);
+    return true;
+  };
+
+  const saveDraft = async () => {
+    setBusy(true);
+    const ok = await persistDraft(weeks, plan);
+    setBusy(false);
+    if (ok) toast.success("Draft saved", { description: "Only you can see it. Staff see nothing until you publish." });
+    else toast.error("Could not save the draft. Check your connection and try again.");
+  };
+
+  const discardDraft = async () => {
+    if (!isAdmin || !cloud.schoolId || !confirm("Discard this draft? The roster already published to staff stays as it is.")) return;
+    setBusy(true);
+    const { error } = await supabase.from("duty_roster_drafts").delete().eq("school_id", cloud.schoolId);
+    setBusy(false);
+    if (error) { toast.error("Could not discard the draft. Try again."); return; }
+    setDraftAt(null);
+    loadPublished();
+    toast.success("Draft discarded.");
   };
 
   const removeWeek = async (ws: string) => {
@@ -137,8 +186,11 @@ function DutyRosterPage() {
       if (error || !data?.length) { toast.error("Could not delete this week. Try again."); return; }
       void reload();
     }
-    setWeeks((current) => current.filter((date) => date !== ws));
-    setPlan((current) => { const next = { ...current }; delete next[ws]; return next; });
+    const nextWeeks = weeks.filter((date) => date !== ws);
+    const nextPlan = { ...plan }; delete nextPlan[ws];
+    setWeeks(nextWeeks);
+    setPlan(nextPlan);
+    if (draftAt) void persistDraft(nextWeeks, nextPlan); // keep the saved draft from bringing the week back
     toast.success("Duty week deleted.");
   };
 
@@ -185,8 +237,14 @@ function DutyRosterPage() {
             <button disabled={busy} onClick={addWeek} className="h-10 rounded-md border border-primary text-sm font-bold text-primary">+ Add Week</button>
             <button onClick={autoStudents} className="h-10 rounded-md border border-primary text-sm font-bold text-primary hover:bg-muted">🎲 Auto-Assign Senior Students (Basic 6 & 9)</button>
             <textarea className={`${input} h-16 py-2`} placeholder="Note to staff (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} />
+            <p data-testid="draft-status" className="rounded-md bg-muted px-3 py-2 text-xs font-semibold text-foreground">
+              {draftAt
+                ? <>📝 Draft saved {new Date(draftAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} — only you can see it. Staff see nothing new until you tap Publish to Staff. <button type="button" disabled={busy} onClick={() => void discardDraft()} className="font-bold text-destructive underline">Discard draft</button></>
+                : "Save Draft keeps your plan private. Publish to Staff shows it to teachers and starts their reminders."}
+            </p>
             <div className="flex flex-wrap gap-2">
-              <button disabled={busy} onClick={save} className="h-10 rounded-md bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-60">{busy ? "Publishing…" : "Publish & remind teachers"}</button>
+              <button disabled={busy} onClick={() => void saveDraft()} className="h-10 rounded-md border-2 border-primary px-4 text-sm font-bold text-primary hover:bg-primary/10 disabled:opacity-60">Save Draft</button>
+              <button disabled={busy} onClick={save} className="h-10 rounded-md bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-60">Publish to Staff</button>
               <button onClick={() => openWhatsApp(`https://wa.me/?text=${encodeURIComponent(shareText)}`)} className="h-10 rounded-md border border-border px-4 text-sm font-bold hover:bg-muted">WhatsApp group</button>
               <button onClick={() => openSms(`sms:?body=${encodeURIComponent(shareText)}`)} className="h-10 rounded-md border border-border px-4 text-sm font-bold hover:bg-muted">SMS</button>
             </div>
@@ -195,7 +253,7 @@ function DutyRosterPage() {
 
         {mounted && cloud.schoolId && (
           <section className="mt-4 grid gap-3">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-foreground">Rosters</p>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-foreground">{isAdmin ? "Published to staff" : "Rosters"}</p>
             {rosters.length === 0 && <p className="text-sm text-muted-foreground">No duty roster yet.</p>}
             {orderedRosters.map((r, index) => {
               const numbered = { ...r, week_number: r.week_number ?? index + 1 };

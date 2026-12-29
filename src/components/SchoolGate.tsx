@@ -106,7 +106,7 @@ export function SchoolGate({ userId, userName, onHold }: { userId: string; userN
             </div>
 
             <p className="mt-6 text-sm text-muted-foreground">Anything already saved on this phone stays safe and can be added to your school afterwards.</p>
-            <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            <p className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-center text-sm">
               <Link to="/help" className="font-bold text-primary underline">Help</Link>
               <a href="https://wa.me/233530887628" target="_blank" rel="noreferrer" className="font-bold text-primary underline">Chat on WhatsApp</a>
               <Link to="/auth" className="font-bold text-primary underline">Use a different account</Link>

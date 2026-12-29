@@ -344,6 +344,36 @@ export type Database = {
           },
         ]
       }
+      duty_roster_drafts: {
+        Row: {
+          plan: NonNullable<Json>
+          school_id: string
+          updated_at: string
+          updated_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          plan?: NonNullable<Json>
+          school_id: string
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          plan?: NonNullable<Json>
+          school_id?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duty_roster_drafts_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: true
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       duty_rosters: {
         Row: {
           created_at: string
