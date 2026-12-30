@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { LICENSE_ADD_DAYS, LICENSE_REDUCE_DAYS, addedLicenseExpiry, canReduceLicense, reducedLicenseExpiry } from "@/lib/devLicense";
+import { LICENSE_ADD_DAYS, LICENSE_REDUCE_DAYS, LOCK_TERMS, addedLicenseExpiry, canReduceLicense, lockTermKey, lockYearOptions, reducedLicenseExpiry } from "@/lib/devLicense";
 
 type SchoolRow = {
   id: string; name: string; join_code: string; teacher_count: number;
@@ -37,6 +37,9 @@ export function DevSchoolLicensePanel() {
   const [selected, setSelected] = useState("");
   const [busy, setBusy] = useState(false);
   const [pioneers, setPioneers] = useState<Set<string>>(new Set());
+  const years = lockYearOptions();
+  const [lockYear, setLockYear] = useState(years[1] ?? "");
+  const [lockTerm, setLockTerm] = useState<string>(LOCK_TERMS[0]);
 
   const load = async () => {
     const { data, error } = await supabase.rpc("dev_list_schools");
@@ -71,6 +74,18 @@ export function DevSchoolLicensePanel() {
     setBusy(false);
     if (error) { toast.error("Could not update this school's license."); return; }
     toast.success(action === "add" ? `License extended by ${LICENSE_ADD_DAYS} days` : action === "reduce" ? `License reduced by ${LICENSE_REDUCE_DAYS} days` : action === "expire" ? "License expired" : action === "reset_lock" ? "Print lock cleared" : "License activated");
+    load();
+  };
+
+  const lockToTerm = async () => {
+    if (!s) return;
+    const key = lockTermKey(lockYear, lockTerm);
+    if (!window.confirm(`Lock ${s.name}'s printing to ${key}? Teachers will only print and save reports for that term. The license dates stay the same.`)) return;
+    setBusy(true);
+    const { error } = await supabase.rpc("dev_lock_school_term", { _school: s.id, _term_key: key });
+    setBusy(false);
+    if (error) { toast.error("Could not set this school's print lock."); return; }
+    toast.success(`Print lock set to ${key}`);
     load();
   };
 
@@ -122,6 +137,19 @@ export function DevSchoolLicensePanel() {
             <Button disabled={busy} variant="outline" onClick={() => run("reset_lock")}>Reset print lock</Button>
             <Button disabled={busy} variant="destructive" onClick={() => run("expire")}>Expire now</Button>
           </div>
+          <fieldset className="mt-3 rounded-md border border-border p-3 text-sm">
+            <legend className="px-1 font-bold">Lock to term</legend>
+            <div className="grid grid-cols-2 gap-2">
+              <select aria-label="Lock academic year" value={lockYear} onChange={(e) => setLockYear(e.target.value)} className="w-full rounded-md border border-input bg-background px-2 py-2 text-sm">
+                {years.map((y) => <option key={y} value={y}>{y}</option>)}
+              </select>
+              <select aria-label="Lock term" value={lockTerm} onChange={(e) => setLockTerm(e.target.value)} className="w-full rounded-md border border-input bg-background px-2 py-2 text-sm">
+                {LOCK_TERMS.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+            </div>
+            <Button className="mt-2 w-full" disabled={busy || (s.license_terms ?? 1) !== 1 || s.license_permanent} variant="outline" onClick={lockToTerm}>Lock to this term</Button>
+            <p className="mt-2 text-xs text-muted-foreground">For 1-term licenses: printing and saving reports stays limited to the chosen term until the license is renewed or the lock is reset.</p>
+          </fieldset>
           <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-border p-3 text-sm">
             <span>🎖️ Pioneer badge: <b>{pioneers.has(s.id) ? "On" : "Off"}</b></span>
             <Button size="sm" variant="outline" disabled={busy} onClick={togglePioneer}>{pioneers.has(s.id) ? "Remove badge" : "Give badge"}</Button>

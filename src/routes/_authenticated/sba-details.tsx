@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { LearnerPicker } from "@/components/LearnerPicker";
 import { AppHeader } from "@/components/AppHeader";
 import { ClassPicker } from "@/components/ClassPicker";
 import { CAT_PARTS, GRADE_BANDS, parseScore, getClassLevel, isKg, ordinal, usesCat } from "@/lib/ges";
@@ -88,19 +89,15 @@ function Index() {
                   <button type="button" disabled={idx <= 0} onClick={() => go(classStudents[idx - 1]!.id)} aria-label="Previous learner" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border-2 border-primary bg-card text-primary hover:bg-primary/10 disabled:border-border disabled:text-muted-foreground disabled:opacity-50">
                     <ChevronLeft className="h-7 w-7" strokeWidth={3.5} aria-hidden />
                   </button>
-                  <div className="relative min-w-0">
-                    <select
-                      aria-label="Select learner"
-                      value={selected.id}
-                      onChange={(e) => go(e.target.value)}
-                      className="h-12 w-full min-w-0 appearance-none truncate rounded-lg border-2 border-border bg-card pl-3 pr-11 text-base font-bold outline-hidden focus:border-primary"
-                    >
-                      {classStudents.map((s, i) => (
-                        <option key={s.id} value={s.id}>{learnerOptionLabel({ roll: i + 1, name: s.name, admissionNo: s.admissionNo, ranked: cat, position: graded.has(s.id) ? ranking.positions.get(s.id) : null })}</option>
-                      ))}
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-6 w-6 -translate-y-1/2 text-foreground" strokeWidth={3} aria-hidden />
-                  </div>
+                  <LearnerPicker
+                    value={selected.id}
+                    onChange={go}
+                    items={classStudents.map((s, i) => ({
+                      id: s.id,
+                      label: learnerOptionLabel({ roll: i + 1, name: s.name, admissionNo: s.admissionNo, ranked: false }),
+                      position: cat ? (graded.has(s.id) ? ordinal(ranking.positions.get(s.id) ?? 1) : "—") : undefined,
+                    }))}
+                  />
                   <button type="button" disabled={idx >= classStudents.length - 1} onClick={() => go(classStudents[idx + 1]!.id)} aria-label="Next learner" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border-2 border-primary bg-card text-primary hover:bg-primary/10 disabled:border-border disabled:text-muted-foreground disabled:opacity-50">
                     <ChevronRight className="h-7 w-7" strokeWidth={3.5} aria-hidden />
                   </button>
@@ -271,7 +268,7 @@ function ScoreInput({
       }}
       aria-invalid={!!invalid}
       title={invalid ?? undefined}
-      className={`num h-9 w-16 rounded-md border bg-background text-center text-base font-bold outline-none focus:ring-2 ${invalid ? "border-2 border-destructive focus:border-destructive focus:ring-destructive/30" : "border-border focus:border-primary focus:ring-primary/20"}`}
+      className={`num h-9 w-16 rounded-md border bg-transparent text-center text-base font-bold outline-none focus:ring-2 ${invalid ? "border-2 border-destructive focus:border-destructive focus:ring-destructive/30" : "border-border focus:border-primary focus:ring-primary/20"}`}
       placeholder="—"
     />
     {invalid && <p role="alert" className="mt-0.5 max-w-24 text-[11px] leading-tight text-destructive">{invalid}</p>}

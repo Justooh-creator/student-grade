@@ -58,4 +58,10 @@ describe("overall class rank", () => {
       ["Ama", 2, 1], ["Kofi", 2, 1], ["Esi", 2, 6], ["Abu", 1, 1], ["Yaw", 0, null],
     ]);
   });
+  it("lists each learner's total for every subject and leaves unmarked subjects out", () => {
+    expect(list.map((r) => [r.student.name, r.subjectTotals])).toEqual([
+      ["Ama", { Mathematics: 90, Science: 80 }], ["Kofi", { Mathematics: 80, Science: 90 }],
+      ["Esi", { Mathematics: 60, Science: 40 }], ["Abu", { Mathematics: 95 }], ["Yaw", {}],
+    ]);
+  });
 });

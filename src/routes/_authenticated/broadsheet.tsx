@@ -93,9 +93,8 @@ function BroadsheetPage() {
       ) : <div className="broadsheet-pages space-y-6 overflow-x-auto">{!kg && <section className="broadsheet-page overall-rank-page bg-paper text-foreground">
         <div className="mb-3 flex items-end justify-between gap-4"><div><h2 className="font-display text-base font-bold">{school.name || "EduReport Ghana"}</h2><p className="text-xs">{level.name} · {school.academicYear} · {school.term} · {rows.length} learners</p></div><p className="text-xs font-bold uppercase tracking-wider">Overall Class Rank</p></div>
         <table className="broadsheet-table subject-performance-table overall-rank-table">
-          <colgroup><col className="w-[20%]" /><col className="w-[60%]" /><col className="w-[20%]" /></colgroup>
-          <thead><tr><th>Overall Position</th><th className="learner-name">Name of Learner</th><th>Total Marks</th></tr></thead>
-          <tbody>{overallRankList(rows).map((r) => <tr key={r.student.id}><td className="font-bold">{r.position != null ? ordinal(r.position) : "—"}</td><th className="learner-name">{r.student.name}</th><td className="font-bold">{mark(r.totalMarks)}</td></tr>)}</tbody>
+          <thead><tr><th>Overall Position</th><th className="learner-name">Name of Learner</th><th className="sm:hidden print:hidden">Total Marks</th>{level.subjects.map((subject) => <th key={subject} className="rank-subject">{subject}</th>)}<th className="hidden sm:table-cell print:table-cell">Total Marks</th></tr></thead>
+          <tbody>{overallRankList(rows).map((r) => <tr key={r.student.id}><td className="font-bold">{r.position != null ? ordinal(r.position) : "—"}</td><th className="learner-name">{r.student.name}</th><td className="font-bold sm:hidden print:hidden">{mark(r.totalMarks)}</td>{level.subjects.map((subject) => <td key={subject}>{mark(r.subjectTotals[subject])}</td>)}<td className="hidden font-bold sm:table-cell print:table-cell">{mark(r.totalMarks)}</td></tr>)}</tbody>
         </table>
         <div className="mt-3 flex justify-between text-xs"><span>Class teacher: {school.classTeachers?.[classId] || "________________"}</span><span>Headteacher: {school.headTeacher || "________________"}</span></div>
       </section>}{groups.map((subjects, index) => <section className="broadsheet-page bg-paper text-foreground" key={index}>

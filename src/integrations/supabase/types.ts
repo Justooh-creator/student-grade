@@ -1555,6 +1555,10 @@ export type Database = {
           teacher_count: number
         }[]
       }
+      dev_lock_school_term: {
+        Args: { _school: string; _term_key: string }
+        Returns: undefined
+      }
       dev_pulse_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       dev_registration_list:
         | { Args: { _offset?: number; _search?: string }; Returns: Json }

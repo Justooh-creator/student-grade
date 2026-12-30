@@ -77,6 +77,14 @@ export interface OverallRankRow {
   totalMarks: number | null;
   /** GES grade of the learner's average across the graded subjects. */
   grade: number | null;
+  /** Each subject's total /100 for this learner, keyed by subject name; unmarked subjects are absent. */
+  subjectTotals: Record<string, number>;
+}
+
+function subjectTotalsOf(result: BroadsheetRow["result"]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const s of result.subjects) if (isValidTotal(s.total)) out[s.subject] = s.total;
+  return out;
 }
 
 /** Whole-class order of merit, 1st to last, on total marks across all subjects; tied learners share a position and unmarked learners follow at the bottom. */
@@ -91,7 +99,8 @@ export function overallRankList(rows: BroadsheetRow[]): OverallRankRow[] {
       subjects: result.gradedCount,
       totalMarks: result.totalMarks,
       grade: isValidTotal(result.average) ? gradeFor(result.average).grade : null,
+      subjectTotals: subjectTotalsOf(result),
     })),
-    ...rest.map(({ student }) => ({ student, position: null, subjects: 0, totalMarks: null, grade: null })),
+    ...rest.map(({ student }) => ({ student, position: null, subjects: 0, totalMarks: null, grade: null, subjectTotals: {} })),
   ];
 }

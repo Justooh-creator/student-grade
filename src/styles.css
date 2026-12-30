@@ -302,7 +302,10 @@ h1,h2,h3,h4,h5,h6,legend,th{font-weight:700;}
 .subject-performance-table { font-size: 12px; }
 .subject-performance-table th:first-child { width: auto; text-align: left; }
 .subject-performance-table td, .subject-performance-table th { padding: 7px 6px; }
-.overall-rank-table { width: auto; max-width: 100%; table-layout: auto; }
+.overall-rank-table { width: auto; max-width: none; table-layout: auto; }
+.broadsheet-table.overall-rank-table th, .broadsheet-table.overall-rank-table td { overflow-wrap: normal; }
+.broadsheet-table.overall-rank-table tbody .learner-name { white-space: nowrap; }
+.overall-rank-table .rank-subject { min-width: 72px; }
 .overall-rank-table col { width: auto; }
 .broadsheet-table.overall-rank-table .learner-name { width: auto; }
 @media print {
@@ -320,8 +323,10 @@ h1,h2,h3,h4,h5,h6,legend,th{font-weight:700;}
   .subject-performance-table th:first-child { width: auto; }
   .subject-performance-table td, .subject-performance-table th { padding: 2mm; }
   .overall-rank-page { break-inside: auto; }
-  .overall-rank-table { font-size: 9pt; }
-  .overall-rank-table td, .overall-rank-table th { padding: 1mm 2mm; }
+  .overall-rank-table { font-size: 8pt; max-width: 100%; }
+  .overall-rank-table .rank-subject { min-width: 0; }
+  .broadsheet-table.overall-rank-table th, .broadsheet-table.overall-rank-table td { overflow-wrap: anywhere; }
+  .overall-rank-table td, .overall-rank-table th { padding: 1mm 1.2mm; }
   .overall-rank-table tr { break-inside: avoid; }
   .broadsheet-page, .broadsheet-table td, .broadsheet-table tbody th, .broadsheet-table .learner-name span { color: #000 !important; }
   .broadsheet-table th, .broadsheet-table td { border-color: #555; }

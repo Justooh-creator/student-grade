@@ -53,10 +53,10 @@ export function broadsheetRows(rows: BroadsheetRow[], classId: ClassId, school: 
     const sm = subjectSummary(rows, s);
     return [bold(s), num(sm.highest), { value: sm.top.join(", ") || "—", wrap: true }, num(sm.average), num(sm.graded)];
   });
-  const rankHead = [head("Overall Position"), head("Name of Learner"), head("Total Marks")];
+  const rankHead = [head("Overall Position"), head("Name of Learner"), ...subjects.map((sub) => head(sub)), head("Total Marks")];
   const rank = overallRankList(rows).map((r) => [
     { value: r.position != null ? ordinal(r.position) : "—", fontWeight: "bold" as const, align: "center" as const },
-    bold(r.student.name), num(r.totalMarks),
+    bold(r.student.name), ...subjects.map((sub) => num(r.subjectTotals[sub])), num(r.totalMarks),
   ]);
   const widths = [9, 28, 14, ...subjects.flatMap(() => [8, 7, 8, 7, 8, 6]), ...tail.map(() => 9)];
   return { data: [title, sub, [], [bold("Overall class rank")], rankHead, ...rank, [], [bold("Master score sheet")], header1, header2, ...body, [], [bold("Subject summary · Top performers")], summaryHead, ...summary, ...footer], widths };

@@ -372,6 +372,13 @@
       "when": 1798509660503,
       "tag": "0052_duty_roster_drafts",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1798590441119,
+      "tag": "0053_dev_lock_school_term",
+      "breakpoints": true
     }
   ]
 }
