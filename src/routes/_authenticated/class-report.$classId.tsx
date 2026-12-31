@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { ReportSheet } from "@/components/ReportSheet";
+import { PairedReportPages } from "@/components/PairedReportPages";
 import { PrintButton } from "@/components/PaymentGate";
 import { ClassTransfer } from "@/components/ClassTransfer";
 import { ClassWhatsAppShare } from "@/components/ClassWhatsAppShare";
@@ -34,6 +35,7 @@ function ClassReportPage() {
   const { user } = useUser();
   const lic = useLicense(user?.id);
   const [mounted, setMounted] = useState(false);
+  const [perPage, setPerPage] = useState<1 | 2>(1);
   useEffect(() => setMounted(true), []);
   const level = getClassLevel(classId as ClassId);
   const list = sortClassLearners(students.filter((s) => s.classId === classId), classId);
@@ -55,10 +57,18 @@ function ClassReportPage() {
           <ClassWhatsAppShare classId={classId} className={level.name} />
         </div>
       </div>
+      <div className="no-print mx-auto mb-5 max-w-4xl px-4">
+        <fieldset className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-3">
+          <legend className="px-1 text-sm font-bold">Report layout</legend>
+          <label className="flex items-center gap-2 text-sm font-semibold"><input type="radio" name="report-layout" checked={perPage === 1} onChange={() => setPerPage(1)} />1 per A4</label>
+          <label className="flex items-center gap-2 text-sm font-semibold"><input type="radio" name="report-layout" checked={perPage === 2} onChange={() => setPerPage(2)} />2 per A4</label>
+          <p className="w-full text-xs text-muted-foreground">{perPage === 2 ? "A4 landscape · two complete reports side by side · dashed cut line. Print at 100% / Actual size, without headers and footers." : "A4 portrait · one full-size report per sheet."}</p>
+        </fieldset>
+      </div>
       <ScrollJump firstId={list[0] && `report-${list[0].id}`} lastId={list.at(-1) && `report-${list.at(-1)!.id}`} />
-      <div className="overflow-x-auto px-4 pb-10">
+      <div className="class-report-content overflow-x-auto px-4 pb-10">
         {list.length === 0 && <p className="text-center text-sm text-muted-foreground">No learners in this class yet.</p>}
-        {list.map((s) => (
+        {perPage === 2 ? <PairedReportPages learners={list} students={students} school={school} watermark={!lic.loading && !lic.canPrint} /> : list.map((s) => (
           <div key={s.id} id={`report-${s.id}`} className="scroll-mt-24"><ReportSheet student={s} students={students} school={school} watermark={!lic.loading && !lic.canPrint} /></div>
         ))}
       </div>

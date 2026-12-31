@@ -422,3 +422,27 @@ html {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
 }
+
+/* Phone-style learner chooser: never runs behind the top/bottom safe areas. */
+.learner-picker-dialog { animation: none !important; max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+.learner-picker-list { max-height: min(65dvh, calc(100dvh - 7rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))); }
+
+/* Two unchanged portrait cards, uniformly reduced into safe A5 halves. */
+.report-pairs { width: 100%; max-width: 297mm; margin: 0 auto; }
+.report-pair-preview { width: calc(297mm * var(--report-preview-scale)); height: calc(210mm * var(--report-preview-scale)); margin: 0 auto 24px; }
+.report-pair-sheet { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 297mm; height: 210mm; background: var(--paper); color: #1b1a16; transform: scale(var(--report-preview-scale)); transform-origin: top left; box-shadow: 0 4px 20px rgb(0 0 0 / .15); }
+.report-pair-slot { position: relative; width: 148.5mm; height: 210mm; }
+.report-pair-card { position: absolute; left: 5mm; top: 7.06mm; width: 210mm; height: 297mm; transform: scale(.6595238095); transform-origin: top left; }
+.report-pair-card .print-sheet { width: 210mm; height: 297mm; min-height: 297mm; max-height: 297mm; margin: 0; box-shadow: none; }
+.report-cut-line { position: absolute; top: 5mm; bottom: 5mm; left: 50%; border-left: 1px dashed #aaa; pointer-events: none; }
+@media print {
+  @page report-pair { size: A4 landscape; margin: 0; }
+  body:has(.report-pairs) { page: report-pair; }
+  body:has(.report-pairs) .min-h-screen { min-height: 0 !important; padding: 0 !important; }
+  body:has(.report-pairs) .class-report-content { padding: 0 !important; overflow: visible !important; }
+  .report-pairs { width: 297mm; max-width: none; margin: 0; }
+  .report-pair-preview { page: report-pair; width: 297mm; height: 210mm; margin: 0; break-inside: avoid; break-after: page; }
+  .report-pair-preview:last-child { break-after: auto; }
+  .report-pair-sheet { transform: none; box-shadow: none; print-color-adjust: exact; }
+  .report-pair-card .print-sheet { break-after: auto !important; page-break-after: auto !important; break-inside: avoid; }
+}

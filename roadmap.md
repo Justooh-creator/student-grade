@@ -130,3 +130,11 @@
 
 ## Master broadsheet overall rank
 - [x] Overall Class Rank sheet first (position, name, total marks only); Subjects and Overall Grade removed from preview, print and Excel rank block; best learner names removed from main broadsheet footer.
+
+
+## Day 3 — current (unpublished)
+- [ ] Refine the SBA chooser: centred wide panel, larger names, dividers, gold positions and selection circles.
+- [ ] Add optional two-per-A4 class reports with safe margins, identical scaled cards and odd-last-page handling (KG and Basic).
+- [ ] Verify Day 1/2 duty draft/publish, rank phone/desktop/print order and developer Lock to term without altering real school records.
+- [ ] Remove the confirmed Day 1/2 test school, made-up learners and old test profiles only.
+- [ ] Run tests, inspect PDF output and save all completed work; do not publish.
