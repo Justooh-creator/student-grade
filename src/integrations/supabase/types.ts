@@ -1547,6 +1547,7 @@ export type Database = {
           first_printed_at: string
           id: string
           join_code: string
+          learner_count: number
           license_expires_at: string
           license_permanent: boolean
           license_terms: number

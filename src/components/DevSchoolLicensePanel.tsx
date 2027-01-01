@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { LICENSE_ADD_DAYS, LICENSE_REDUCE_DAYS, LOCK_TERMS, addedLicenseExpiry, canReduceLicense, lockTermKey, lockYearOptions, reducedLicenseExpiry } from "@/lib/devLicense";
 
 type SchoolRow = {
-  id: string; name: string; join_code: string; teacher_count: number;
+  id: string; name: string; join_code: string; teacher_count: number; learner_count: number;
   license_expires_at: string | null; license_permanent: boolean; license_terms: number | null;
   print_term_key: string | null; first_printed_at: string | null;
 };
@@ -117,7 +117,7 @@ export function DevSchoolLicensePanel() {
         <select aria-label="Registered schools" value={selected} onChange={(e) => setSelected(e.target.value)}
           className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
           {rows.map((r) => (
-            <option key={r.id} value={r.id}>{r.name || "Unnamed school"} · {r.join_code} · {r.teacher_count} teacher{r.teacher_count === 1 ? "" : "s"}</option>
+            <option key={r.id} value={r.id}>{r.name || "Unnamed school"} · {r.join_code} · {r.teacher_count} teacher{r.teacher_count === 1 ? "" : "s"} · {r.learner_count} learner{r.learner_count === 1 ? "" : "s"}</option>
           ))}
         </select>
       </label>
@@ -125,6 +125,7 @@ export function DevSchoolLicensePanel() {
         <>
           <dl className="mt-3 grid gap-1 rounded-md border border-border p-3 text-sm">
             <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Status</dt><dd className={`font-bold ${st.active ? "text-primary" : "text-destructive"}`}>{st.label}</dd></div>
+            <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Learners</dt><dd className="font-semibold">{s.learner_count} learner{s.learner_count === 1 ? "" : "s"}</dd></div>
             <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Expiry date</dt><dd className="font-semibold">{s.license_permanent ? "Never" : s.license_expires_at ? day(s.license_expires_at) : "—"}</dd></div>
             <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Print lock</dt><dd className="text-right font-semibold">{s.print_term_key ? `Locked to ${s.print_term_key}` : "Open"}</dd></div>
             <div className="flex justify-between gap-2"><dt className="text-muted-foreground">First print</dt><dd className="font-semibold">{s.first_printed_at ? day(s.first_printed_at) : "—"}</dd></div>

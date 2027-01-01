@@ -221,6 +221,42 @@ export function teacherRemarkFor(average: number): string {
   return "Below expectation. Serious effort and close support are required next term.";
 }
 
+export function headRemarkFor(average: number): string {
+  if (average >= 80) return "Outstanding performance! You make the school proud. Keep shining.";
+  if (average >= 70) return "Very good performance. Well done; aim even higher next term.";
+  if (average >= 60) return "Good work. You have what it takes to reach the top. Keep pushing.";
+  if (average >= 50) return "Satisfactory performance. Believe in yourself and work harder.";
+  return "Below expectation. Stay focused and seek close support to improve next term.";
+}
+
+const HIGH_PRAISE_TEACHER_PRESETS = new Set([
+  "excellent performance. keep it up!",
+  "very good work. aim higher.",
+  "good performance. can do better.",
+  "excellent performance",
+  "very good work",
+  "outstanding performance",
+]);
+
+/** Class teacher remark: auto-filled when blank, and high-praise presets are overridden when average < 50%. */
+export function effectiveTeacherRemark(remark: string | undefined, average: number, kg = false): string {
+  const trimmed = remark?.trim() ?? "";
+  if (kg) return trimmed;
+  if (!trimmed) return teacherRemarkFor(average);
+  if (average < 50 && HIGH_PRAISE_TEACHER_PRESETS.has(trimmed.toLowerCase())) {
+    return teacherRemarkFor(average);
+  }
+  return trimmed;
+}
+
+/** Headteacher remark: any custom/selected remark is always preserved; blank falls back to performance tier. */
+export function effectiveHeadRemark(headRemark: string | undefined, average: number, kg = false): string {
+  const trimmed = headRemark?.trim() ?? "";
+  if (trimmed) return trimmed;
+  if (kg) return "";
+  return headRemarkFor(average);
+}
+
 export const CONDUCT_PRESETS = [
   "Respectful and well behaved",
   "Punctual and regular",

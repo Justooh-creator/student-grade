@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import {
-  KG_LEVELS, getClassLevel, usesCat, nextClassName, ordinal, teacherRemarkFor,
+  KG_LEVELS, getClassLevel, usesCat, nextClassName, ordinal, effectiveTeacherRemark, effectiveHeadRemark,
 } from "@/lib/ges";
 import { classRanking, computeStudentResult } from "@/lib/results";
 import { filledFeeLines, reportSpacing, schoolHeaderClass } from "@/lib/reportLayout";
@@ -19,7 +19,8 @@ function TerminalReportSheet({ student, students, school, watermark = false }: {
   const position = ranking.positions.get(student.id) ?? 1;
   const cat = usesCat(student.classId);
   const kg = !cat;
-  const remark = student.remark?.trim() || (kg ? "—" : teacherRemarkFor(result.average));
+  const remark = effectiveTeacherRemark(student.remark, result.average, kg) || "—";
+  const headRemark = effectiveHeadRemark(student.headRemark, result.average, kg) || "—";
   const feeLines = filledFeeLines(student.fees);
   const { rowPad, gap, remarkGap } = reportSpacing(feeLines.length > 0);
   return (
@@ -224,7 +225,7 @@ function TerminalReportSheet({ student, students, school, watermark = false }: {
             </p>
             <p>
               <span className="font-bold text-[#1b1a16]">Headteacher's remark: </span>
-              {student.headRemark?.trim() || "—"}
+              {headRemark}
             </p>
           </div>
 
@@ -250,7 +251,7 @@ function TerminalReportSheet({ student, students, school, watermark = false }: {
             );
           })()}
 
-          <div className="mt-10 flex items-end justify-between gap-4 pt-3 text-[8.5pt]">
+          <div className="mt-auto flex items-end justify-between gap-4 pt-4 text-[8.5pt]">
             <div className="w-[60mm] text-left">
               <div className="flex h-[13mm] items-end justify-center">
                 {school.classTeacherSignatures?.[student.classId] && (

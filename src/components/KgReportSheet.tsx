@@ -110,7 +110,7 @@ export function KgReportSheet({ student, school, watermark = false }: { student:
         );
       })()}
 
-      <div className="mt-10 flex shrink-0 items-end justify-between gap-4 pt-2 text-[8.5pt]">
+      <div className="mt-auto flex shrink-0 items-end justify-between gap-4 pt-3 text-[8.5pt]">
         <div className="w-[60mm]">
           <div className="flex h-[12mm] items-end justify-center">
             {school.classTeacherSignatures?.[student.classId] && <img src={school.classTeacherSignatures[student.classId]} alt="Facilitator signature" className="max-h-[12mm] max-w-[55mm] object-contain" />}

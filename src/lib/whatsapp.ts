@@ -1,4 +1,4 @@
-import { getClassLevel, isJhs, isKg, ordinal, teacherRemarkFor } from "./ges";
+import { effectiveHeadRemark, effectiveTeacherRemark, getClassLevel, isJhs, isKg, ordinal } from "./ges";
 import { classRanking, computeStudentResult } from "./results";
 import type { School, Student } from "./store";
 import { kgProgress } from "./kgMilestones";
@@ -53,9 +53,10 @@ export function buildWhatsAppSummary(student: Student, students: Student[], scho
   }
   lines.push("");
   if (student.conduct) lines.push(`Conduct: ${student.conduct}`);
-  const remark = student.remark?.trim() || (kg ? "" : teacherRemarkFor(result.average));
+  const remark = effectiveTeacherRemark(student.remark, result.average, kg);
   if (remark) lines.push(`Teacher's remark: ${remark}`);
-  if (student.headRemark) lines.push(`Headteacher's remark: ${student.headRemark}`);
+  const headRemark = effectiveHeadRemark(student.headRemark, result.average, kg);
+  if (headRemark) lines.push(`Headteacher's remark: ${headRemark}`);
   if (school.reopeningDate) lines.push(`Reopening date: ${school.reopeningDate}`);
   return lines.join("\n");
 }
