@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VerifiedRouteImport } from './routes/verified'
 import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authenticated/attendance'
 import { Route as AuthenticatedBroadsheetRouteImport } from './routes/_authenticated/broadsheet'
@@ -63,6 +64,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerifiedRoute = VerifiedRouteImport.update({
@@ -212,6 +218,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
   '/verified': typeof VerifiedRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
   '/broadsheet': typeof AuthenticatedBroadsheetRoute
@@ -244,6 +251,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
   '/verified': typeof VerifiedRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
   '/broadsheet': typeof AuthenticatedBroadsheetRoute
@@ -278,6 +286,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
   '/verified': typeof VerifiedRoute
   '/_authenticated/attendance': typeof AuthenticatedAttendanceRoute
   '/_authenticated/broadsheet': typeof AuthenticatedBroadsheetRoute
@@ -312,6 +321,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/privacy'
     | '/reset-password'
+    | '/terms'
     | '/verified'
     | '/attendance'
     | '/broadsheet'
@@ -344,6 +354,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/privacy'
     | '/reset-password'
+    | '/terms'
     | '/verified'
     | '/attendance'
     | '/broadsheet'
@@ -377,6 +388,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/privacy'
     | '/reset-password'
+    | '/terms'
     | '/verified'
     | '/_authenticated/attendance'
     | '/_authenticated/broadsheet'
@@ -411,6 +423,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  TermsRoute: typeof TermsRoute
   VerifiedRoute: typeof VerifiedRoute
   ApiPublicJobsDailyHealthRoute: typeof ApiPublicJobsDailyHealthRoute
   ApiPublicJobsDutyRemindersRoute: typeof ApiPublicJobsDutyRemindersRoute
@@ -451,6 +464,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verified': {
@@ -699,6 +719,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  TermsRoute: TermsRoute,
   VerifiedRoute: VerifiedRoute,
   ApiPublicJobsDailyHealthRoute: ApiPublicJobsDailyHealthRoute,
   ApiPublicJobsDutyRemindersRoute: ApiPublicJobsDutyRemindersRoute,

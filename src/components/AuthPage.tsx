@@ -240,7 +240,7 @@ export function AuthPage({ inviteCode }: { inviteCode?: string | undefined } = {
       )}
       <div className="mx-auto w-full max-w-md px-5 pb-8">
         {!user && <footer className="pt-6 text-center text-xs text-muted-foreground"><p>🇬🇭 EduReport Ghana</p><p>A Product of <strong className="text-foreground">JA EduTech Solutions</strong></p><p>Practical digital tools for Ghanaian schools • South Tongu, Ghana</p><p className="mt-1"><a href="https://wa.me/233530887628" target="_blank" rel="noreferrer" className="font-bold text-primary underline">Chat on WhatsApp</a> • <a href="mailto:support@edureportghana.com" className="break-words font-bold text-primary underline">support@edureportghana.com</a></p></footer>}
-        <p className="mt-4 text-center text-sm"><Link to="/privacy" className="text-primary underline">Privacy Policy</Link></p>
+        <p className="mt-4 text-center text-sm"><Link to="/privacy" className="text-primary underline">Privacy Policy</Link> • <Link to="/terms" className="text-primary underline">Terms &amp; Conditions</Link></p>
         <p className="mt-4 border-t border-border pt-4 text-center text-xs text-muted-foreground">© 2026 JA EduTech Solutions. All rights reserved.</p>
       </div>
     </div>

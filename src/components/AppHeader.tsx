@@ -175,19 +175,18 @@ export function AppHeader({
 
   return (
     <header className="no-print sticky top-0 z-40 border-b border-border bg-primary text-primary-foreground shadow-md">
-      <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 pt-[calc(env(safe-area-inset-top)+2rem)]">
+      {/* Phones: menu + full school name, then term/year + cloud status. Wider screens: one row. */}
+      <div className="mx-auto grid max-w-5xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 pt-[calc(env(safe-area-inset-top)+2rem)] sm:gap-y-0">
         <Button
           onClick={() => setOpen(true)}
           aria-label="Open quick navigation"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-primary-foreground/25 hover:bg-primary-foreground/10"
+          className="col-start-1 row-start-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-primary-foreground/25 hover:bg-primary-foreground/10 sm:row-span-2"
         >
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
         </Button>
-        <div className="min-w-0 flex-1">
-          <p className="font-display text-base font-bold leading-tight truncate sm:text-lg">{schoolName || "SBA Report Cards"}</p>
-          <p className="num truncate text-[11px] uppercase tracking-[0.06em] sm:text-[12px] sm:tracking-[0.18em] text-primary-foreground/60">GES · {term} · {year}</p>
-        </div>
-        <Link to="/school-cloud" className="shrink-0 whitespace-nowrap rounded-full border border-primary-foreground/25 px-2.5 py-1 text-[11.5px] sm:text-[13px] font-bold">
+        <p className="col-span-2 col-start-2 row-start-1 min-w-0 font-display text-base font-bold leading-tight break-words sm:col-span-1 sm:self-end sm:truncate sm:text-lg">{schoolName || "SBA Report Cards"}</p>
+        <p className="num col-span-2 col-start-1 row-start-2 min-w-0 truncate text-[11px] uppercase tracking-[0.06em] text-primary-foreground/60 sm:col-span-1 sm:col-start-2 sm:self-start sm:text-[12px] sm:tracking-[0.18em]">GES · {term} · {year}</p>
+        <Link to="/school-cloud" className="col-start-3 row-start-2 shrink-0 whitespace-nowrap rounded-full border border-primary-foreground/25 px-2.5 py-1 text-[11.5px] font-bold sm:row-span-2 sm:row-start-1 sm:text-[13px]">
           {cloud.status === "synced" ? "● Cloud saved" : cloud.status === "saving" ? "○ Saving…" : cloud.status === "offline" ? "! Not saved" : cloud.status === "no-school" ? "Join school cloud" : cloud.status === "loading" ? "…" : "Offline mode"}
         </Link>
       </div>

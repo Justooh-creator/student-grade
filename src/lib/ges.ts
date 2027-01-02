@@ -249,12 +249,24 @@ export function effectiveTeacherRemark(remark: string | undefined, average: numb
   return trimmed;
 }
 
-/** Headteacher remark: any custom/selected remark is always preserved; blank falls back to performance tier. */
+const HIGH_PRAISE_HEAD_PRESETS = new Set([
+  "outstanding performance! you make the school proud. keep shining.",
+  "excellent results. your hard work is paying off. keep it up!",
+  "very good performance. well done; aim even higher next term.",
+  "good work. you have what it takes to reach the top. keep pushing.",
+  "a commendable effort. with more focus you will excel.",
+]);
+
+/**
+ * Headteacher remark: blank falls back to the performance tier, and a high-praise preset is replaced
+ * when the average is below 50%. Anything the headteacher typed is always kept as written.
+ */
 export function effectiveHeadRemark(headRemark: string | undefined, average: number, kg = false): string {
   const trimmed = headRemark?.trim() ?? "";
-  if (trimmed) return trimmed;
-  if (kg) return "";
-  return headRemarkFor(average);
+  if (kg) return trimmed;
+  if (!trimmed) return headRemarkFor(average);
+  if (average < 50 && HIGH_PRAISE_HEAD_PRESETS.has(trimmed.toLowerCase())) return headRemarkFor(average);
+  return trimmed;
 }
 
 export const CONDUCT_PRESETS = [

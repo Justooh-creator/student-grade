@@ -142,7 +142,7 @@ function FeedbackPage() {
             </div>
           </section>
         )}
-        <p className="text-center text-sm"><Link to="/privacy" className="text-primary underline">Privacy Policy</Link></p>
+        <p className="text-center text-sm"><Link to="/privacy" className="text-primary underline">Privacy Policy</Link> • <Link to="/terms" className="text-primary underline">Terms &amp; Conditions</Link></p>
       </main>
     </div>
   );

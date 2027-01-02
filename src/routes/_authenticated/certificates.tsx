@@ -13,6 +13,8 @@ import { useLicense } from "@/lib/license";
 import { ReopenPicker } from "@/components/DatePicker";
 import { format, isValid, parse } from "date-fns";
 import { useCloud } from "@/lib/cloud";
+import { extractSignature } from "@/lib/images";
+import { toast } from "sonner";
 import { getClassLevel, schoolClassIds, type ClassId } from "@/lib/ges";
 import {
   CERT_HEADINGS, CERT_TEXT_LINES, CERT_INK_COLOURS, clampTextScale, AWARD_PRESETS, STAFF_AWARD_PRESETS, CERT_THEMES, POSITION_AWARD, DEFAULT_DISPLAY, DISPLAY_LABELS, SIGNER_PRESETS, MEDALLIONS,
@@ -135,9 +137,7 @@ function CertificatesPage() {
   const editSigner = (key: string, value: { name?: string; signature?: string }) => setSignerEdits((old) => ({ ...old, [key]: { ...old[key], ...value } }));
   const uploadSignature = (key: string, file?: File) => {
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => editSigner(key, { signature: String(reader.result) });
-    reader.readAsDataURL(file);
+    void extractSignature(file).then((signature) => editSigner(key, { signature })).catch(() => toast.error("Could not read this signature image. Please try another photo."));
   };
   const occasion = `${school.term} · ${school.academicYear} Academic Year`;
   const size = paperSize(paper, orientation, customSize);

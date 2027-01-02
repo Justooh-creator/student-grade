@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { ReportSheet } from "@/components/ReportSheet";
 import { PairedReportPages } from "@/components/PairedReportPages";
+import { REPORT_LAYOUT_KEY, readReportLayout } from "@/lib/reportPages";
 import { PrintButton } from "@/components/PaymentGate";
 import { ClassTransfer } from "@/components/ClassTransfer";
 import { ClassWhatsAppShare } from "@/components/ClassWhatsAppShare";
@@ -35,11 +36,20 @@ function ClassReportPage() {
   const { user } = useUser();
   const lic = useLicense(user?.id);
   const [mounted, setMounted] = useState(false);
-  const [perPage, setPerPage] = useState<1 | 2>(1);
+  const [perPage, setPerPageState] = useState<1 | 2>(1);
+  const [pairActual, setPairActual] = useState(false);
   const [mobileFit, setMobileFit] = useState(false);
   const [singleScale, setSingleScale] = useState(1);
   const singleWrap = useRef<HTMLDivElement>(null);
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    // The last chosen layout is remembered on this device; printing rules are unaffected.
+    try { setPerPageState(readReportLayout(localStorage.getItem(REPORT_LAYOUT_KEY))); } catch { /* storage unavailable */ }
+    setMounted(true);
+  }, []);
+  const setPerPage = (value: 1 | 2) => {
+    setPerPageState(value);
+    try { localStorage.setItem(REPORT_LAYOUT_KEY, String(value)); } catch { /* storage unavailable */ }
+  };
   useEffect(() => {
     if (!mobileFit || perPage !== 1) return;
     const el = singleWrap.current;
@@ -76,9 +86,13 @@ function ClassReportPage() {
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <label className="flex items-center gap-2 text-sm font-semibold"><input type="radio" name="report-layout" checked={perPage === 1} onChange={() => setPerPage(1)} />1 per A4</label>
             <label className="flex items-center gap-2 text-sm font-semibold"><input type="radio" name="report-layout" checked={perPage === 2} onChange={() => setPerPage(2)} />2 per A4</label>
-            {perPage === 1 && (
+            {perPage === 1 ? (
               <Button type="button" size="sm" variant={mobileFit ? "default" : "outline"} aria-pressed={mobileFit} className="sm:hidden" onClick={() => setMobileFit((v) => !v)}>
                 {mobileFit ? "Actual size" : "Fit to phone"}
+              </Button>
+            ) : (
+              <Button type="button" size="sm" variant={pairActual ? "default" : "outline"} aria-pressed={pairActual} className="sm:hidden" onClick={() => setPairActual((v) => !v)}>
+                {pairActual ? "Fit to phone" : "Actual size"}
               </Button>
             )}
           </div>
@@ -88,7 +102,7 @@ function ClassReportPage() {
       <ScrollJump firstId={list[0] && `report-${list[0].id}`} lastId={list.at(-1) && `report-${list.at(-1)!.id}`} />
       <div className={`class-report-content px-4 pb-10 ${perPage === 1 && mobileFit ? "overflow-x-hidden sm:overflow-x-auto" : "overflow-x-auto"}`}>
         {list.length === 0 && <p className="text-center text-sm text-muted-foreground">No learners in this class yet.</p>}
-        {perPage === 2 ? <PairedReportPages learners={list} students={students} school={school} watermark={!lic.loading && !lic.canPrint} /> : (
+        {perPage === 2 ? <PairedReportPages actualSize={pairActual} learners={list} students={students} school={school} watermark={!lic.loading && !lic.canPrint} /> : (
           <div ref={singleWrap} className={mobileFit ? "report-single-fit" : undefined} style={mobileFit ? ({ "--report-single-scale": singleScale } as CSSProperties) : undefined}>
             {list.map((s) => (
               <div key={s.id} id={`report-${s.id}`} className={mobileFit ? "report-single-fit-item scroll-mt-24" : "scroll-mt-24"}>

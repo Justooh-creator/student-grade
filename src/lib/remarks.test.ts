@@ -13,7 +13,24 @@ describe("automatic headteacher remarks and under-50% override", () => {
 
   it("always preserves a custom headteacher remark even when average is below 50%", () => {
     expect(effectiveHeadRemark("Keep pushing, we see your effort.", 38)).toBe("Keep pushing, we see your effort.");
-    expect(effectiveHeadRemark("Excellent results. Your hard work is paying off. Keep it up!", 42)).toBe("Excellent results. Your hard work is paying off. Keep it up!");
+    expect(effectiveHeadRemark("Excellent pupil, but must read more at home.", 42)).toBe("Excellent pupil, but must read more at home.");
+  });
+
+  it("replaces high-praise headteacher presets when the average is below 50%", () => {
+    const low = "Below expectation. Stay focused and seek close support to improve next term.";
+    for (const preset of [
+      "Outstanding performance! You make the school proud. Keep shining.",
+      "Excellent results. Your hard work is paying off. Keep it up!",
+      "Very good performance. Well done; aim even higher next term.",
+      "Good work. You have what it takes to reach the top. Keep pushing.",
+      "A commendable effort. With more focus you will excel.",
+    ]) expect(effectiveHeadRemark(preset, 49.9)).toBe(low);
+  });
+
+  it("keeps headteacher presets at 50% or above and encouraging presets below 50%", () => {
+    expect(effectiveHeadRemark("Excellent results. Your hard work is paying off. Keep it up!", 50)).toBe("Excellent results. Your hard work is paying off. Keep it up!");
+    expect(effectiveHeadRemark("Keep trying. With extra support and practice you will improve.", 30)).toBe("Keep trying. With extra support and practice you will improve.");
+    expect(effectiveHeadRemark("Outstanding performance! You make the school proud. Keep shining.", 20, true)).toBe("Outstanding performance! You make the school proud. Keep shining.");
   });
 
   it("overrides high-praise class teacher presets when learner average is below 50%", () => {
